@@ -32,7 +32,8 @@ export function layout(settings, page, route) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff7f0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#120b10">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(page.description)}">
   ${page.noIndex ? '<meta name="robots" content="noindex, nofollow">' : '<link rel="canonical" href="' + esc(canonical) + '">'}
@@ -111,7 +112,7 @@ export function home(settings, works, posts = []) {
     </div></section>
     <section class="wrap home-secondary">
       <div class="feature-panel"><p class="eyebrow"><span></span> Custom commissions</p><h2>Something<br><em>just for you.</em></h2><p>Have a place, colour palette or story in mind? Share your ideas for a one-of-a-kind painting.</p><a class="button cream-button" href="/commissions/">Start a commission</a></div>
-      <div class="feature-panel light-panel"><p class="eyebrow"><span></span> Classes &amp; workshops</p><h2>Make space<br><em>to paint.</em></h2><p>Find upcoming art classes and workshops, or ask about future sessions.</p><a class="button outline" href="/workshops/">Explore workshops</a></div>
+      <div class="feature-panel workshop-panel"><p class="eyebrow"><span></span> Classes &amp; workshops</p><h2>Make space<br><em>to paint.</em></h2><p>Find upcoming art classes and workshops, or ask about future sessions.</p><a class="button outline" href="/workshops/">Explore workshops</a></div>
     </section>
     ${posts.length ? `<section class="journal-section" aria-labelledby="journal-title"><div class="wrap">
       <div class="section-head"><div><p class="eyebrow"><span></span> Blog</p><h2 id="journal-title">From the <em>studio.</em></h2></div><a class="button outline" href="/blog/">Read the blog</a></div>
