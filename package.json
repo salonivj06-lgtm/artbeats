@@ -1,0 +1,12 @@
+{
+  "name": "art-beats-by-saloni",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "npm run build && node scripts/preview.mjs",
+    "dev": "npm run build && npx wrangler pages dev dist --d1 STUDIO_DB --port 8788"
+  },
+  "engines": { "node": ">=22" }
+}

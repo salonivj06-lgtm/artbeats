@@ -1,0 +1,254 @@
+const esc = (value = "") => String(value).replace(/[&<>"']/g, (char) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+
+const whatsapp = (settings, message) => settings.whatsapp
+  ? "https://wa.me/" + settings.whatsapp + "?text=" + encodeURIComponent(message)
+  : "/contact/";
+const chatLink = (url, label, className = "button primary") =>
+  '<a class="' + className + '" href="' + esc(url) + '"' +
+  (url.startsWith("https://wa.me/") ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + esc(label) + "</a>";
+const artworkUrl = (item) => "/artwork/" + item.id + "/";
+const contactUrl = (key, value) => "/contact/?" + key + "=" + encodeURIComponent(value);
+const price = (item) => item.price == null ? "Price on request" :
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: item.currency || "INR", maximumFractionDigits: 2 }).format(item.price);
+const availability = { preview: "Preview artwork", available: "Available", reserved: "Reserved", sold: "Sold" };
+const sampleNotice = "The artwork shown in this preview is illustrative. Saloni’s original paintings will be added here.";
+const navigation = [["/#gallery", "Gallery"], ["/commissions/", "Commissions"], ["/workshops/", "Workshops"], ["/contact/", "Contact"]];
+
+function navLinks(current) {
+  return navigation.map(([href, name]) =>
+    '<a href="' + href + '"' + (href === current ? ' aria-current="page"' : "") + ">" + name + "</a>").join("");
+}
+
+export function layout(settings, page, route) {
+  const title = page.title ? page.title + " | " + settings.name : settings.name + " | Paintings by Saloni Vijay";
+  const canonical = new URL(route, settings.domain);
+  const ogImage = new URL(page.image || (settings.previewArt ? "/art/studio-hero.webp" : "/assets/mark.svg"), settings.domain);
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ed">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(page.description)}">
+  ${page.noIndex ? '<meta name="robots" content="noindex, nofollow">' : '<link rel="canonical" href="' + esc(canonical) + '">'}
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(page.description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:image" content="${esc(ogImage)}">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/main.js"></script>
+</head>
+<body${page.type ? ' data-page="' + page.type + '"' : ""}>
+  <a href="#main" class="skip-link">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="${esc(settings.name)} home"><span class="brand-symbol"><img src="/assets/mark.svg" width="35" height="35" alt=""></span><span>Art Beats <i>by Saloni</i></span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+      <nav class="nav" id="main-nav" aria-label="Main navigation">${navLinks(route)}</nav>
+      ${page.type === "studio" ? "" : chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), settings.whatsapp ? "Chat on WhatsApp" : "Contact the studio", "button outline header-cta")}
+    </div>
+  </header>
+  <main id="main" tabindex="-1">${page.body}</main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div><a class="brand footer-brand" href="/"><img src="/assets/mark.svg" width="35" height="35" alt=""><span>Art Beats <i>by Saloni</i></span></a><p>The painting studio of Saloni Vijay.</p></div>
+      <nav class="footer-nav" aria-label="Footer navigation">${navLinks(route)}${settings.instagram ? '<a href="' + esc(settings.instagram) + '">Instagram</a>' : ""}</nav>
+      <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/privacy/">Privacy</a><a href="/studio/">Studio inbox</a></div>
+    </div>
+  </footer>
+</body>
+</html>`;
+}
+
+function artCard(item) {
+  return `<article class="art-card" data-art-card data-category="${esc(item.category)}">
+    <a href="${artworkUrl(item)}" class="art-link">
+      <div class="art-image tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" loading="lazy" width="600" height="650"><span class="availability">${availability[item.status]}</span></div>
+      <div class="art-card-copy"><div><h3>${esc(item.title)}</h3><p>${esc(item.category)} · ${esc(item.medium)}</p></div><span class="art-price">${item.status === "available" ? esc(price(item)) : "View artwork"}</span></div>
+    </a>
+  </article>`;
+}
+
+export function home(settings, works) {
+  const featured = works.find((item) => item.status !== "preview");
+  const hero = featured?.image || (settings.previewArt ? "/art/studio-hero.webp" : "");
+  const categories = [...new Set(works.map((item) => item.category))];
+  return {
+    type: "home",
+    description: "Explore paintings by Saloni Vijay, request a custom commission, and hear about upcoming art workshops.",
+    image: hero,
+    body: `<section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> The studio of Saloni Vijay</p>
+        <h1>Art that<br>feels like <em>home.</em></h1>
+        <p class="hero-description">Original paintings and personal commissions for spaces, stories, and people you love.</p>
+        <div class="actions"><a class="button primary" href="#gallery">Explore the gallery</a><a class="button text-button" href="/commissions/">Commission a piece</a></div>
+      </div>
+      <figure class="hero-figure">
+        ${hero ? `<div class="hero-image tilt ${featured ? "real-hero" : ""}" data-tilt><img src="${esc(hero)}" alt="${esc(featured?.alt || "Framed poppy painting study on a sunlit plaster gallery wall")}" width="1200" height="900" fetchpriority="high"></div>` : '<div class="hero-image studio-mark"><img src="/assets/mark.svg" width="140" height="140" alt=""></div>'}
+        ${featured ? '<figcaption><span>' + esc(featured.title) + '</span><a href="' + artworkUrl(featured) + '">Artwork details</a></figcaption>' : hero ? '<figcaption><span>Studio gallery preview</span><span>Illustrative artwork</span></figcaption>' : ""}
+      </figure>
+    </section>
+    <section class="gallery-section" id="gallery" aria-labelledby="gallery-title"><div class="wrap">
+      <div class="section-head">
+        <div><p class="eyebrow"><span></span> The gallery</p><h2 id="gallery-title">On the <em>studio wall.</em></h2></div>
+        ${categories.length > 1 ? '<div class="filters" aria-label="Filter paintings"><button type="button" data-filter="all" aria-pressed="true">All works</button>' + categories.map((category) => '<button type="button" data-filter="' + esc(category) + '" aria-pressed="false">' + esc(category) + "</button>").join("") + "</div>" : ""}
+      </div>
+      ${works.length && works.every((item) => item.status === "preview") ? '<p class="preview-note">' + sampleNotice + "</p>" : ""}
+      ${works.length ? '<div class="gallery-grid">' + works.map(artCard).join("") + '</div><p class="sr-only" id="gallery-status" aria-live="polite"></p>' : '<p>Original paintings are coming to the gallery. <a href="/contact/">Contact the studio</a> for availability.</p>'}
+    </div></section>
+    <section class="wrap home-secondary">
+      <div class="feature-panel"><p class="eyebrow"><span></span> Custom commissions</p><h2>Something<br><em>just for you.</em></h2><p>Have a place, colour palette or story in mind? Share your ideas for a one-of-a-kind painting.</p><a class="button cream-button" href="/commissions/">Start a commission</a></div>
+      <div class="feature-panel light-panel"><p class="eyebrow"><span></span> Classes &amp; workshops</p><h2>Make space<br><em>to paint.</em></h2><p>Find upcoming art classes and workshops, or ask about future sessions.</p><a class="button outline" href="/workshops/">Explore workshops</a></div>
+    </section>`,
+  };
+}
+
+const heading = (label, title, text) => `<div class="page-intro"><p class="eyebrow"><span></span> ${label}</p><h1>${title}</h1><p>${text}</p></div>`;
+const nameEmail = `<div class="form-row"><label>Your name <input name="name" autocomplete="name" required maxlength="100"></label><label>Email address <input type="email" name="email" autocomplete="email" required maxlength="254"></label></div>`;
+const formEnd = (label) => `<div class="trap" aria-hidden="true"><label>Leave this field empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <noscript><p class="form-note">Enable JavaScript to submit this form, or contact Saloni on WhatsApp.</p></noscript>
+  <p class="form-note">Your details are used to reply to this inquiry. <a href="/privacy/">Privacy details</a></p>
+  <button type="submit" class="button primary">${label}</button>
+  <p class="form-status" data-status role="status"></p>`;
+
+export function artworkPage(settings, item) {
+  const canBuy = item.status === "available";
+  const preview = item.status === "preview";
+  const message = `Hi Saloni! I’d like to purchase “${item.title}”${item.price == null ? "" : " (" + price(item) + ")"}. Could you confirm availability, shipping and payment details?\n${new URL(artworkUrl(item), settings.domain)}`;
+  return {
+    title: item.title,
+    description: item.description,
+    image: item.image,
+    noIndex: preview,
+    type: "artwork",
+    body: `<div class="wrap detail-page">
+      <a class="back-link" href="/#gallery">Back to the gallery</a>
+      <div class="detail-grid">
+        <div class="art-viewer">
+          <div class="detail-image tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="720" height="800"></div>
+          <button type="button" class="button outline view-button" data-zoom>View artwork up close</button>
+        </div>
+        <section class="detail-copy">
+          <p class="eyebrow"><span></span> ${availability[item.status]}</p>
+          <h1>${esc(item.title)}</h1><p>${esc(item.description)}</p>
+          <dl class="art-facts"><div><dt>Medium</dt><dd>${esc(item.medium)}</dd></div><div><dt>Style</dt><dd>${esc(item.category)}</dd></div>${item.size ? "<div><dt>Size</dt><dd>" + esc(item.size) + "</dd></div>" : ""}</dl>
+          ${canBuy ? '<p class="price-large">' + esc(price(item)) + '</p><div class="actions">' + chatLink(whatsapp(settings, message), settings.whatsapp ? "Checkout on WhatsApp" : "Ask about buying") + '<a class="button outline" href="' + contactUrl("artwork", item.title) + '">Inquire on the website</a></div><p class="form-note">Confirm availability, delivery and payment with Saloni in WhatsApp.</p>' : preview ? '<p class="form-note">' + sampleNotice + '</p><a class="button primary" href="/commissions/">Ask about a similar piece</a>' : '<a class="button primary" href="/commissions/">Commission a similar piece</a>'}
+        </section>
+      </div>
+      <dialog class="art-dialog" aria-label="${esc(item.title)} close-up"><form method="dialog"><button class="button cream-button" autofocus>Close</button></form><img src="${esc(item.image)}" alt="${esc(item.alt)}"></dialog>
+    </div>`,
+  };
+}
+
+export function commission(works) {
+  const examples = works.slice(0, 3);
+  return {
+    title: "Commissions",
+    description: "Request a custom painting from Saloni Vijay. Share your idea, size, budget and references.",
+    body: `<div class="wrap page-shell">
+      ${heading("Custom paintings", "A piece <em>of your own.</em>", "Tell me what you’d like painted, where it will live, and what you want it to feel like.")}
+      <div class="form-layout">
+        <aside class="side-panel">
+          <h2>Find a starting point</h2>
+          <p>Use a gallery piece as a reference, or bring your own idea.</p>
+          ${examples.length ? '<div class="reference-grid">' + examples.map((item) => '<button class="reference" type="button" data-reference="' + esc(item.title) + '" aria-pressed="false"><img src="' + esc(item.image) + '" alt="" width="120" height="112" loading="lazy"><span>' + esc(item.title) + '</span></button>').join("") + "</div>" : ""}
+          ${examples.some((item) => item.status === "preview") ? '<p class="form-note">Preview references are illustrative studies.</p>' : ""}
+          <h3>How it works</h3>
+          <ol class="process-list"><li>Share your idea and any reference links.</li><li>Discuss size, materials, timing and price with Saloni.</li><li>Arrange payment and delivery on WhatsApp.</li></ol>
+        </aside>
+        <form class="form-card" data-inquiry="commission" method="post" action="/api/inquiries">
+          <h2>Commission request</h2>${nameEmail}
+          <label>Type of painting <select name="commissionType" required><option value="">Choose a style</option><option>Botanical / floral</option><option>Landscape / seascape</option><option>Abstract</option><option>Portrait</option><option>Something else</option></select></label>
+          <label>Tell me about your idea <textarea name="message" rows="5" maxlength="2500" required placeholder="Subject, colours, occasion or anything you have in mind"></textarea></label>
+          <div class="form-row"><label>Preferred size <input name="size" maxlength="100" placeholder="Optional"></label><label>Approximate budget <input name="budget" maxlength="100" placeholder="Optional, in INR"></label></div>
+          <label>Target date <input type="date" name="date"></label>
+          <label>Gallery reference <input name="galleryReference" maxlength="180" placeholder="Optional"></label>
+          <label>Reference links <textarea name="references" rows="2" maxlength="800" placeholder="Optional. Paste links to images Saloni can view."></textarea></label>
+          ${formEnd("Send commission request")}
+        </form>
+      </div>
+    </div>`,
+  };
+}
+
+export function workshops(events) {
+  return {
+    title: "Workshops",
+    description: "Find upcoming painting classes and workshops from Art Beats by Saloni.",
+    body: `<div class="wrap page-shell">
+      ${heading("Classes &amp; workshops", "Make space<br><em>to paint.</em>", "Explore upcoming workshops and painting sessions with Saloni.")}
+      ${events.length ? '<div class="event-grid">' + events.map((event) => `<article class="form-card event"><p class="eyebrow"><span></span> ${esc(event.date)}</p><h2>${esc(event.title)}</h2><p class="event-place">${esc(event.location)}</p><p>${esc(event.description)}</p><a class="button primary" href="${contactUrl("workshop", event.title)}">Ask about this workshop</a></article>`).join("") + "</div>" : `<section class="empty-panel"><span class="empty-icon" aria-hidden="true">✦</span><h2>New dates coming soon</h2><p>Ask about future painting sessions or tell Saloni what you’d like to learn.</p><a class="button primary" href="/contact/?workshop=Upcoming%20workshops">Ask about workshops</a></section>`}
+    </div>`,
+  };
+}
+
+export function contact(works, settings) {
+  return {
+    title: "Contact",
+    description: "Ask Art Beats by Saloni about paintings, commissions, and workshops by website inquiry or WhatsApp.",
+    body: `<div class="wrap page-shell">
+      ${heading("Contact the studio", "Let’s <em>talk art.</em>", "Ask about a painting, a custom piece, or an upcoming workshop.")}
+      <div class="form-layout">
+        <aside class="side-panel"><h2>Chat with Saloni</h2><p>For availability, delivery and payment arrangements, start a WhatsApp conversation with the studio.</p>
+        ${settings.whatsapp ? chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), "Chat on WhatsApp", "button outline") : ""}
+        <p>For a custom painting, the <a href="/commissions/">commission form</a> has space for your ideas and references.</p></aside>
+        <form class="form-card" data-inquiry="general" method="post" action="/api/inquiries">
+          <h2>Send an inquiry</h2>${nameEmail}
+          <label>Topic <select name="kind"><option value="general">General inquiry</option><option value="purchase">Buying a painting</option><option value="workshop">Classes and workshops</option></select></label>
+          <label>Subject <input name="subject" maxlength="180" list="artwork-options" placeholder="Optional"></label>
+          <datalist id="artwork-options">${works.filter((item) => item.status !== "preview").map((item) => "<option value=\"" + esc(item.title) + "\"></option>").join("")}</datalist>
+          <label>Message <textarea name="message" rows="6" maxlength="2500" required></textarea></label>
+          ${formEnd("Send inquiry")}
+        </form>
+      </div>
+    </div>`,
+  };
+}
+
+export function studio() {
+  return {
+    title: "Studio inbox",
+    description: "Private inbox for inquiries sent to Art Beats by Saloni.",
+    noIndex: true,
+    type: "studio",
+    body: `<div class="wrap page-shell">
+      ${heading("Studio access", "Your <em>inbox.</em>", "Read and reply to the messages visitors send from the website.")}
+      <form class="form-card studio-login" data-studio-login method="post">
+        <label>Studio access key <input type="password" name="token" minlength="32" maxlength="200" autocomplete="current-password" required></label>
+        <button type="submit" class="button primary">Open inbox</button><p class="form-status" role="status"></p>
+      </form>
+      <section class="studio-inbox" hidden data-inbox>
+        <div class="actions"><button class="button outline" type="button" data-refresh>Refresh messages</button><button class="button outline" type="button" data-signout>Sign out</button></div>
+        <p class="form-status" role="status"></p><div class="message-list" data-messages></div><button class="button outline" type="button" data-more hidden>Load older messages</button>
+      </section>
+    </div>`,
+  };
+}
+
+export function privacy() {
+  return {
+    title: "Privacy",
+    description: "How Art Beats by Saloni handles website inquiries.",
+    body: `<div class="wrap page-shell prose">
+      ${heading("Art Beats by Saloni", "Privacy", "How the studio handles what you share through this website.")}
+      <h2>Website inquiries</h2><p>When you submit a form, the studio receives your name, email address, message and any commission details or reference links you provide. This information is stored by Cloudflare for Saloni to review and reply to your request. A scrambled identifier helps limit spam.</p>
+      <h2>WhatsApp</h2><p>WhatsApp links open a chat with the studio. Messages you send there are handled in WhatsApp. Arrange payment details directly with Saloni in that chat.</p>
+      <h2>Contact</h2><p>Use the <a href="/contact/">contact page</a> to ask about or request deletion of a website inquiry.</p>
+    </div>`,
+  };
+}
+
+export function notFound() {
+  return {
+    title: "Page unavailable", description: "Return to the Art Beats by Saloni gallery.", noIndex: true,
+    body: `<div class="wrap page-shell">${heading("Art Beats by Saloni", "Page unavailable", "The page you requested may have moved.")}<a class="button primary" href="/">Back to the studio</a></div>`,
+  };
+}

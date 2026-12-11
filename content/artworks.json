@@ -1,0 +1,41 @@
+[
+  {
+    "id": "wild-bloom",
+    "title": "Wild Bloom",
+    "category": "Botanical",
+    "medium": "Oil painting study",
+    "size": "",
+    "price": null,
+    "currency": "INR",
+    "status": "preview",
+    "image": "/art/wild-bloom.webp",
+    "alt": "Loose vermilion poppies and sage stems against cream linen",
+    "description": "An expressive botanical study with loose brushwork and warm poppy reds. This display sample shows how original paintings will be presented in the gallery."
+  },
+  {
+    "id": "green-reverie",
+    "title": "Green Reverie",
+    "category": "Abstract",
+    "medium": "Oil painting study",
+    "size": "",
+    "price": null,
+    "currency": "INR",
+    "status": "preview",
+    "image": "/art/green-reverie.webp",
+    "alt": "Layered emerald and moss-green leaves in a gestural abstract painting",
+    "description": "A palette study in moss, jade and cream, with shapes that suggest leaves and a garden in shadow."
+  },
+  {
+    "id": "where-the-tide-rests",
+    "title": "Where the Tide Rests",
+    "category": "Landscape",
+    "medium": "Oil painting study",
+    "size": "",
+    "price": null,
+    "currency": "INR",
+    "status": "preview",
+    "image": "/art/tide-rests.webp",
+    "alt": "An atmospheric blue-grey seascape under a lavender and peach sky",
+    "description": "An atmospheric seascape study in dusk blue and muted peach, with soft horizon lines and thick painted marks."
+  }
+]

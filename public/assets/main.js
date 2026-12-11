@@ -1,0 +1,257 @@
+document.documentElement.classList.add("js");
+
+const menu = document.querySelector(".menu-toggle");
+const nav = document.querySelector("#main-nav");
+menu?.addEventListener("click", () => {
+  const open = menu.getAttribute("aria-expanded") === "true";
+  nav.classList.toggle("is-open", !open);
+  menu.setAttribute("aria-expanded", String(!open));
+});
+nav?.addEventListener("click", (event) => {
+  if (event.target.closest("a")) {
+    nav.classList.remove("is-open");
+    menu.setAttribute("aria-expanded", "false");
+  }
+});
+
+const tiltEffects = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+for (const item of document.querySelectorAll("[data-tilt]")) {
+  let bounds;
+  item.addEventListener("pointerenter", () => {
+    if (!tiltEffects.matches) return;
+    bounds = item.getBoundingClientRect();
+    item.classList.add("is-moving");
+  });
+  item.addEventListener("pointermove", (event) => {
+    if (!bounds || !tiltEffects.matches) return;
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    item.style.setProperty("--tilt-x", (-y * 8).toFixed(2) + "deg");
+    item.style.setProperty("--tilt-y", (x * 8).toFixed(2) + "deg");
+  });
+  item.addEventListener("pointerleave", () => {
+    bounds = null;
+    item.classList.remove("is-moving");
+    item.style.removeProperty("--tilt-x");
+    item.style.removeProperty("--tilt-y");
+  });
+}
+
+const filters = [...document.querySelectorAll("[data-filter]")];
+const cards = [...document.querySelectorAll("[data-art-card]")];
+for (const button of filters) {
+  button.addEventListener("click", () => {
+    for (const filter of filters) filter.setAttribute("aria-pressed", String(filter === button));
+    for (const card of cards) card.hidden = button.dataset.filter !== "all" && card.dataset.category !== button.dataset.filter;
+    const count = cards.filter((card) => !card.hidden).length;
+    document.querySelector("#gallery-status").textContent = count + (count === 1 ? " artwork shown." : " artworks shown.");
+  });
+}
+
+const artDialog = document.querySelector(".art-dialog");
+document.querySelector("[data-zoom]")?.addEventListener("click", () => artDialog.showModal());
+artDialog?.addEventListener("click", (event) => {
+  if (event.target === artDialog) artDialog.close();
+});
+
+const referenceField = document.querySelector("[name=galleryReference]");
+const referenceButtons = document.querySelectorAll("[data-reference]");
+function syncReferenceButtons() {
+  for (const button of referenceButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.reference === referenceField.value));
+  }
+}
+referenceField?.addEventListener("input", syncReferenceButtons);
+for (const button of referenceButtons) {
+  button.addEventListener("click", () => {
+    referenceField.value = referenceField.value === button.dataset.reference ? "" : button.dataset.reference;
+    syncReferenceButtons();
+  });
+}
+
+function showStatus(element, message, isError = false) {
+  element.textContent = message;
+  element.classList.toggle("error", isError);
+}
+
+async function api(url, options) {
+  const response = await fetch(url, options);
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result) {
+    const error = new Error(result?.error || "The site couldn’t connect. Please try again.");
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
+
+function setInquiryTopic(form) {
+  if (form.dataset.inquiry !== "general") return;
+  const params = new URLSearchParams(location.search);
+  const artwork = params.get("artwork");
+  const workshop = params.get("workshop");
+  if (artwork || workshop) {
+    form.elements.kind.value = artwork ? "purchase" : "workshop";
+    form.elements.subject.value = (artwork || workshop).slice(0, 180);
+  }
+}
+
+for (const form of document.querySelectorAll("[data-inquiry]")) {
+  setInquiryTopic(form);
+  const status = form.querySelector("[data-status]");
+  const button = form.querySelector("[type=submit]");
+  let previousPayload;
+  let requestId;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+    const input = Object.fromEntries(new FormData(form));
+    input.kind = input.kind || form.dataset.inquiry;
+    const payload = JSON.stringify(input);
+    if (previousPayload !== payload) {
+      previousPayload = payload;
+      requestId = crypto.randomUUID();
+    }
+    button.disabled = true;
+    showStatus(status, "Sending…");
+    try {
+      await api("/api/inquiries", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...input, requestId }),
+      });
+      form.reset();
+      setInquiryTopic(form);
+      if (referenceField) syncReferenceButtons();
+      previousPayload = null;
+      showStatus(status, "Your message reached the studio. Saloni can reply to the email you shared.");
+    } catch (error) {
+      showStatus(status, error.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+const login = document.querySelector("[data-studio-login]");
+if (login) {
+  const inbox = document.querySelector("[data-inbox]");
+  const loginStatus = login.querySelector("[role=status]");
+  const inboxStatus = inbox.querySelector("[role=status]");
+  const list = inbox.querySelector("[data-messages]");
+  const more = inbox.querySelector("[data-more]");
+  const refresh = inbox.querySelector("[data-refresh]");
+  let token = "";
+  let next = null;
+  let activeLoad;
+  const labels = {
+    general: "General inquiry", purchase: "Painting purchase", commission: "Commission", workshop: "Workshop",
+  };
+  const detailLabels = {
+    commissionType: "Style", size: "Size", budget: "Budget", date: "Target date", galleryReference: "Gallery reference", references: "Reference links",
+  };
+  const element = (tag, text, className) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  const headers = () => ({ authorization: "Bearer " + token, "content-type": "application/json" });
+
+  function signOut(message = "") {
+    activeLoad?.abort();
+    activeLoad = null;
+    token = "";
+    next = null;
+    inbox.hidden = true;
+    list.replaceChildren();
+    login.hidden = false;
+    login.reset();
+    showStatus(loginStatus, message, Boolean(message));
+    login.elements.token.focus();
+  }
+
+  function renderMessage(row) {
+    const card = element("article", "", "message");
+    card.classList.toggle("is-unread", !row.read_at);
+    const time = new Date(row.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    card.append(
+      element("p", labels[row.kind] + " · " + time, "message-meta"),
+      element("h2", row.subject || labels[row.kind]),
+      element("p", row.name + " · " + row.email, "message-meta"),
+      element("p", row.message, "message-body"),
+    );
+    const entries = Object.entries(row.details || {});
+    if (entries.length) {
+      const details = document.createElement("ul");
+      for (const [key, value] of entries) details.append(element("li", (detailLabels[key] || key) + ": " + value));
+      card.append(details);
+    }
+    const actions = element("div", "", "actions");
+    const reply = element("a", "Reply by email", "button outline");
+    reply.href = "mailto:" + encodeURIComponent(row.email).replace("%40", "@") + "?subject=" + encodeURIComponent("Re: " + (row.subject || labels[row.kind]));
+    actions.append(reply);
+    if (!row.read_at) {
+      const mark = element("button", "Mark as read", "button outline");
+      actions.append(mark);
+      mark.addEventListener("click", async () => {
+        mark.disabled = true;
+        try {
+          await api("/api/studio/inquiries", {
+            method: "PATCH", headers: headers(), body: JSON.stringify({ id: row.id }),
+          });
+          card.classList.remove("is-unread");
+          mark.remove();
+          showStatus(inboxStatus, "Message marked as read.");
+        } catch (error) {
+          if (error.status === 401) signOut("Enter your studio access key again.");
+          else showStatus(inboxStatus, error.message, true);
+          mark.disabled = false;
+        }
+      });
+    }
+    card.append(actions);
+    return card;
+  }
+
+  async function loadInbox(append = false) {
+    activeLoad?.abort();
+    const controller = new AbortController();
+    activeLoad = controller;
+    const params = append && next ? "?before=" + encodeURIComponent(next) : "";
+    more.disabled = refresh.disabled = true;
+    const status = login.hidden ? inboxStatus : loginStatus;
+    showStatus(status, "Loading messages…");
+    try {
+      const result = await api("/api/studio/inquiries" + params, { headers: headers(), signal: controller.signal });
+      if (activeLoad !== controller) return;
+      if (!append) list.replaceChildren();
+      list.append(...result.inquiries.map(renderMessage));
+      next = result.next;
+      more.hidden = !next;
+      inbox.hidden = false;
+      login.hidden = true;
+      login.reset();
+      showStatus(inboxStatus, list.childElementCount ? "" : "Your inbox is empty.");
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      if (error.status === 401) signOut("The studio access key is incorrect.");
+      else showStatus(status, error.message, true);
+    } finally {
+      if (activeLoad === controller) activeLoad = null;
+      more.disabled = refresh.disabled = false;
+    }
+  }
+
+  login.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    token = login.elements.token.value.trim();
+    const submit = login.querySelector("button");
+    submit.disabled = true;
+    await loadInbox();
+    submit.disabled = false;
+  });
+  more.addEventListener("click", () => loadInbox(true));
+  refresh.addEventListener("click", () => loadInbox());
+  inbox.querySelector("[data-signout]").addEventListener("click", () => signOut());
+}
