@@ -1,0 +1,54 @@
+[
+  {
+    "id": "choosing-a-painting-for-your-space",
+    "title": "Choosing a painting for your space",
+    "category": "Collecting art",
+    "date": "2026-12-11",
+    "coverArtwork": "wild-bloom",
+    "summary": "A simple way to think about scale, colour, and where you’ll see a painting every day.",
+    "sections": [
+      {
+        "title": "Try the size on your wall",
+        "paragraphs": [
+          "If you’re deciding between sizes, outline the dimensions on the wall with painter’s tape. Step back to the place where you most often see that wall, such as the sofa or the doorway. The outline will help you judge whether the painting has enough room around it.",
+          "Allow for the frame when you measure. A portrait shape can work beautifully between two windows, while a landscape can sit comfortably over a wide piece of furniture."
+        ]
+      },
+      {
+        "title": "Look at the room in different light",
+        "paragraphs": [
+          "Look at the wall in the morning and again in the evening. A warm painting may feel softer under a lamp, and a piece with subtle colour can get lost on a wall that stays in deep shadow.",
+          "If a painting caught your eye first, start there. Pick a place where you’ll enjoy seeing it, then check the dimensions and lighting before you decide."
+        ]
+      }
+    ],
+    "ctaLabel": "Explore the gallery",
+    "ctaUrl": "/#gallery"
+  },
+  {
+    "id": "references-for-a-portrait-commission",
+    "title": "What to share for a portrait commission",
+    "category": "Commissions",
+    "date": "2026-12-11",
+    "coverArtwork": "quiet-in-rose",
+    "summary": "The photos and personal details that help give a custom portrait its character.",
+    "sections": [
+      {
+        "title": "Choose one clear photo to start",
+        "paragraphs": [
+          "Pick a photo where the face is in focus and the light shows the features clearly. If you want a particular expression, hairstyle, or angle, point out which parts of the photo matter most to you.",
+          "A second photo can help show eye colour or a detail that’s hard to see. Use pictures you have permission to share and add their links to the commission form."
+        ]
+      },
+      {
+        "title": "Describe the feeling you want",
+        "paragraphs": [
+          "A few words can go a long way. You might want a relaxed portrait with warm light, a formal portrait with a dark backdrop, or a lively piece with visible strokes and a favourite colour.",
+          "If it’s a gift, share the occasion and the date you need it. You can also include the wall dimensions or the size you’re considering so the studio can discuss what fits."
+        ]
+      }
+    ],
+    "ctaLabel": "Request a portrait",
+    "ctaUrl": "/commissions/"
+  }
+]

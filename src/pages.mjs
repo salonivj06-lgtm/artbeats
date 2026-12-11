@@ -8,16 +8,19 @@ const chatLink = (url, label, className = "button primary") =>
   '<a class="' + className + '" href="' + esc(url) + '"' +
   (url.startsWith("https://wa.me/") ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + esc(label) + "</a>";
 const artworkUrl = (item) => "/artwork/" + item.id + "/";
+const postUrl = (post) => "/blog/" + post.id + "/";
 const contactUrl = (key, value) => "/contact/?" + key + "=" + encodeURIComponent(value);
+const dateLabel = (date) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date));
 const price = (item) => item.price == null ? "Price on request" :
   new Intl.NumberFormat("en-IN", { style: "currency", currency: item.currency || "INR", maximumFractionDigits: 2 }).format(item.price);
 const availability = { preview: "Preview artwork", available: "Available", reserved: "Reserved", sold: "Sold" };
 const sampleNotice = "The artwork shown in this preview is illustrative. Saloni’s original paintings will be added here.";
-const navigation = [["/#gallery", "Gallery"], ["/commissions/", "Commissions"], ["/workshops/", "Workshops"], ["/contact/", "Contact"]];
+const navigation = [["/#gallery", "Gallery"], ["/commissions/", "Commissions"], ["/workshops/", "Workshops"], ["/blog/", "Blog"], ["/contact/", "Contact"]];
 
 function navLinks(current) {
+  const parent = current.startsWith("/blog/") ? "/blog/" : current;
   return navigation.map(([href, name]) =>
-    '<a href="' + href + '"' + (href === current ? ' aria-current="page"' : "") + ">" + name + "</a>").join("");
+    '<a href="' + href + '"' + (href === parent ? ' aria-current="' + (href === current ? "page" : "location") + '"' : "") + ">" + name + "</a>").join("");
 }
 
 export function layout(settings, page, route) {
@@ -29,7 +32,7 @@ export function layout(settings, page, route) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f5ed">
+  <meta name="theme-color" content="#fff7f0">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(page.description)}">
   ${page.noIndex ? '<meta name="robots" content="noindex, nofollow">' : '<link rel="canonical" href="' + esc(canonical) + '">'}
@@ -51,14 +54,16 @@ export function layout(settings, page, route) {
     <div class="wrap header-inner">
       <a class="brand" href="/" aria-label="${esc(settings.name)} home"><span class="brand-symbol"><img src="/assets/mark.svg" width="35" height="35" alt=""></span><span>Art Beats <i>by Saloni</i></span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
-      <nav class="nav" id="main-nav" aria-label="Main navigation">${navLinks(route)}</nav>
+      <nav class="nav" id="main-nav" aria-label="Main navigation">${navLinks(route)}
+        ${page.type !== "studio" && settings.whatsapp ? chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), "Chat on WhatsApp", "button outline mobile-chat") : ""}
+      </nav>
       ${page.type === "studio" ? "" : chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), settings.whatsapp ? "Chat on WhatsApp" : "Contact the studio", "button outline header-cta")}
     </div>
   </header>
   <main id="main" tabindex="-1">${page.body}</main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div><a class="brand footer-brand" href="/"><img src="/assets/mark.svg" width="35" height="35" alt=""><span>Art Beats <i>by Saloni</i></span></a><p>The painting studio of Saloni Vijay.</p></div>
+      <div><a class="brand footer-brand" href="/"><img src="/assets/mark.svg" width="35" height="35" alt=""><span>Art Beats <i>by Saloni</i></span></a><p>The painting studio of Saloni Vijay.</p>${settings.email ? '<a class="footer-email" href="mailto:' + esc(settings.email) + '">' + esc(settings.email) + '</a>' : ""}</div>
       <nav class="footer-nav" aria-label="Footer navigation">${navLinks(route)}${settings.instagram ? '<a href="' + esc(settings.instagram) + '">Instagram</a>' : ""}</nav>
       <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/privacy/">Privacy</a><a href="/studio/">Studio inbox</a></div>
     </div>
@@ -76,7 +81,7 @@ function artCard(item) {
   </article>`;
 }
 
-export function home(settings, works) {
+export function home(settings, works, posts = []) {
   const featured = works.find((item) => item.status !== "preview");
   const hero = featured?.image || (settings.previewArt ? "/art/studio-hero.webp" : "");
   const categories = [...new Set(works.map((item) => item.category))];
@@ -107,7 +112,11 @@ export function home(settings, works) {
     <section class="wrap home-secondary">
       <div class="feature-panel"><p class="eyebrow"><span></span> Custom commissions</p><h2>Something<br><em>just for you.</em></h2><p>Have a place, colour palette or story in mind? Share your ideas for a one-of-a-kind painting.</p><a class="button cream-button" href="/commissions/">Start a commission</a></div>
       <div class="feature-panel light-panel"><p class="eyebrow"><span></span> Classes &amp; workshops</p><h2>Make space<br><em>to paint.</em></h2><p>Find upcoming art classes and workshops, or ask about future sessions.</p><a class="button outline" href="/workshops/">Explore workshops</a></div>
-    </section>`,
+    </section>
+    ${posts.length ? `<section class="journal-section" aria-labelledby="journal-title"><div class="wrap">
+      <div class="section-head"><div><p class="eyebrow"><span></span> Blog</p><h2 id="journal-title">From the <em>studio.</em></h2></div><a class="button outline" href="/blog/">Read the blog</a></div>
+      <div class="post-grid">${posts.slice(0, 2).map((post) => postCard(post, works)).join("")}</div>
+    </div></section>` : ""}`,
   };
 }
 
@@ -119,10 +128,12 @@ const formEnd = (label) => `<div class="trap" aria-hidden="true"><label>Leave th
   <button type="submit" class="button primary">${label}</button>
   <p class="form-status" data-status role="status"></p>`;
 
-export function artworkPage(settings, item) {
+export function artworkPage(settings, item, works = []) {
   const canBuy = item.status === "available";
   const preview = item.status === "preview";
   const message = `Hi Saloni! I’d like to purchase “${item.title}”${item.price == null ? "" : " (" + price(item) + ")"}. Could you confirm availability, shipping and payment details?\n${new URL(artworkUrl(item), settings.domain)}`;
+  const index = works.findIndex((work) => work.id === item.id);
+  const next = index === -1 || works.length < 2 ? null : works[(index + 1) % works.length];
   return {
     title: item.title,
     description: item.description,
@@ -143,13 +154,15 @@ export function artworkPage(settings, item) {
           ${canBuy ? '<p class="price-large">' + esc(price(item)) + '</p><div class="actions">' + chatLink(whatsapp(settings, message), settings.whatsapp ? "Checkout on WhatsApp" : "Ask about buying") + '<a class="button outline" href="' + contactUrl("artwork", item.title) + '">Inquire on the website</a></div><p class="form-note">Confirm availability, delivery and payment with Saloni in WhatsApp.</p>' : preview ? '<p class="form-note">' + sampleNotice + '</p><a class="button primary" href="/commissions/">Ask about a similar piece</a>' : '<a class="button primary" href="/commissions/">Commission a similar piece</a>'}
         </section>
       </div>
+      ${next ? `<nav class="artwork-next" aria-label="Keep exploring"><div><p class="eyebrow"><span></span> Next artwork</p><h2>${esc(next.title)}</h2></div><a class="button outline" href="${artworkUrl(next)}">View next artwork</a></nav>` : ""}
       <dialog class="art-dialog" aria-label="${esc(item.title)} close-up"><form method="dialog"><button class="button cream-button" autofocus>Close</button></form><img src="${esc(item.image)}" alt="${esc(item.alt)}"></dialog>
     </div>`,
   };
 }
 
 export function commission(works) {
-  const examples = works.slice(0, 3);
+  const portrait = works.find((item) => item.category === "Portrait");
+  const examples = portrait ? [portrait, ...works.filter((item) => item !== portrait).slice(0, 2)] : works.slice(0, 3);
   return {
     title: "Commissions",
     description: "Request a custom painting from Saloni Vijay. Share your idea, size, budget and references.",
@@ -199,6 +212,7 @@ export function contact(works, settings) {
       <div class="form-layout">
         <aside class="side-panel"><h2>Chat with Saloni</h2><p>For availability, delivery and payment arrangements, start a WhatsApp conversation with the studio.</p>
         ${settings.whatsapp ? chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), "Chat on WhatsApp", "button outline") : ""}
+        ${settings.email ? `<div class="email-panel"><h3>Email the studio</h3><a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a></div>` : ""}
         <p>For a custom painting, the <a href="/commissions/">commission form</a> has space for your ideas and references.</p></aside>
         <form class="form-card" data-inquiry="general" method="post" action="/api/inquiries">
           <h2>Send an inquiry</h2>${nameEmail}
@@ -210,6 +224,42 @@ export function contact(works, settings) {
         </form>
       </div>
     </div>`,
+  };
+}
+
+function postCard(post, works) {
+  const cover = works.find((item) => item.id === post.coverArtwork);
+  return `<article class="post-card"><a href="${postUrl(post)}" class="post-link">
+    ${cover ? `<div class="post-image"><img src="${esc(cover.image)}" alt="" width="560" height="416" loading="lazy"></div>` : ""}
+    <div class="post-copy"><p class="post-meta">${esc(post.category)} <span>·</span> <time datetime="${esc(post.date)}">${dateLabel(post.date)}</time></p>
+    <h3>${esc(post.title)}</h3><p>${esc(post.summary)}</p><span class="post-action">Read article</span></div>
+  </a></article>`;
+}
+
+export function blog(posts, works) {
+  return {
+    title: "Blog",
+    description: "Notes from Art Beats by Saloni on choosing paintings, commissioning portraits, and making space for art.",
+    body: `<div class="wrap page-shell">
+      ${heading("The studio blog", "Notes on <em>art &amp; making.</em>", "Ideas for living with paintings, choosing a piece, and planning a commission.")}
+      ${posts.length ? '<div class="post-grid blog-grid">' + posts.map((post) => postCard(post, works)).join("") + '</div>' : '<p>Studio notes are coming soon.</p>'}
+    </div>`,
+  };
+}
+
+export function blogPost(post, works) {
+  const cover = works.find((item) => item.id === post.coverArtwork);
+  return {
+    title: post.title,
+    description: post.summary,
+    image: cover?.image,
+    body: `<article class="wrap page-shell blog-post">
+      <a class="back-link" href="/blog/">Back to the blog</a>
+      <header class="post-heading"><p class="eyebrow"><span></span> ${esc(post.category)}</p><h1>${esc(post.title)}</h1><p>${esc(post.summary)}</p><time datetime="${esc(post.date)}">${dateLabel(post.date)}</time></header>
+      ${cover ? `<figure class="post-figure"><img src="${esc(cover.image)}" alt="${esc(cover.alt)}" width="880" height="500"><figcaption>${esc(cover.title)}${cover.status === "preview" ? " · Illustrative artwork" : ""}</figcaption></figure>` : ""}
+      <div class="post-body">${post.sections.map((section) => `<section><h2>${esc(section.title)}</h2>${section.paragraphs.map((paragraph) => "<p>" + esc(paragraph) + "</p>").join("")}</section>`).join("")}
+      ${post.ctaUrl && post.ctaLabel ? '<a class="button primary" href="' + esc(post.ctaUrl) + '">' + esc(post.ctaLabel) + '</a>' : ""}</div>
+    </article>`,
   };
 }
 

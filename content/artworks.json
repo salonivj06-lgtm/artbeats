@@ -13,6 +13,19 @@
     "description": "An expressive botanical study with loose brushwork and warm poppy reds. This display sample shows how original paintings will be presented in the gallery."
   },
   {
+    "id": "quiet-in-rose",
+    "title": "Quiet in Rose",
+    "category": "Portrait",
+    "medium": "Oil painting study",
+    "size": "",
+    "price": null,
+    "currency": "INR",
+    "status": "preview",
+    "image": "/art/quiet-in-rose.webp",
+    "alt": "Painted profile of a woman with dark hair, burgundy fabric, and a rose-toned background",
+    "description": "A study in profile, built around the light on a cheek and the deep rose tones of a softly painted background."
+  },
+  {
     "id": "green-reverie",
     "title": "Green Reverie",
     "category": "Abstract",
@@ -24,6 +37,19 @@
     "image": "/art/green-reverie.webp",
     "alt": "Layered emerald and moss-green leaves in a gestural abstract painting",
     "description": "A palette study in moss, jade and cream, with shapes that suggest leaves and a garden in shadow."
+  },
+  {
+    "id": "in-the-peach-light",
+    "title": "In the Peach Light",
+    "category": "Portrait",
+    "medium": "Oil painting study",
+    "size": "",
+    "price": null,
+    "currency": "INR",
+    "status": "preview",
+    "image": "/art/in-the-peach-light.webp",
+    "alt": "A painted portrait in peach and terracotta with loose floral brushstrokes",
+    "description": "Warm peach and terracotta brushwork bring a soft, late-afternoon glow to this portrait study."
   },
   {
     "id": "where-the-tide-rests",

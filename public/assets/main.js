@@ -13,6 +13,13 @@ nav?.addEventListener("click", (event) => {
     menu.setAttribute("aria-expanded", "false");
   }
 });
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && menu?.getAttribute("aria-expanded") === "true") {
+    nav.classList.remove("is-open");
+    menu.setAttribute("aria-expanded", "false");
+    menu.focus();
+  }
+});
 
 const tiltEffects = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
 for (const item of document.querySelectorAll("[data-tilt]")) {

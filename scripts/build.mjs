@@ -1,15 +1,20 @@
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { artworkPage, home, commission, workshops, contact, studio, privacy, notFound, layout } from "../src/pages.mjs";
+import { artworkPage, home, commission, workshops, contact, blog, blogPost, studio, privacy, notFound, layout } from "../src/pages.mjs";
 
 const root = new URL("../", import.meta.url);
 const path = (name) => new URL(name, root);
 const read = async (name) => JSON.parse(await readFile(path(name), "utf8"));
-const [settings, catalog, events] = await Promise.all([
+const [settings, catalog, events, posts] = await Promise.all([
   read("content/studio.json"),
   read("content/artworks.json"),
   read("content/workshops.json"),
+  read("content/blog.json"),
 ]);
+settings.email = process.env.STUDIO_CONTACT_EMAIL?.trim() || "";
+if (settings.email && !/^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/.test(settings.email)) {
+  throw new Error("Use a valid email address in STUDIO_CONTACT_EMAIL.");
+}
 
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ids = new Set();
@@ -24,6 +29,15 @@ for (const item of catalog) {
   if (item.status !== "preview" || settings.previewArt) await stat(path("public" + item.image));
 }
 if (settings.whatsapp && !/^[1-9]\d{6,14}$/.test(settings.whatsapp)) throw new Error("Use a WhatsApp number with its country code and digits only.");
+const postIds = new Set();
+for (const post of posts) {
+  if (!idPattern.test(post.id) || postIds.has(post.id)) throw new Error("Blog IDs must be unique lowercase slugs.");
+  postIds.add(post.id);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(post.date) || !Number.isFinite(Date.parse(post.date))) {
+    throw new Error("Use YYYY-MM-DD for the blog date in " + post.id);
+  }
+  if (!/^\/(?!\/)[a-z0-9/#-]*$/.test(post.ctaUrl || "/")) throw new Error("Use an internal page for the blog link in " + post.id);
+}
 
 const works = catalog.filter((item) => settings.previewArt || item.status !== "preview");
 const dist = path("dist/");
@@ -31,14 +45,16 @@ await rm(dist, { recursive: true, force: true });
 await cp(path("public/"), dist, { recursive: true });
 
 const pages = [
-  ["", home(settings, works)],
+  ["", home(settings, works, posts)],
   ["commissions/", commission(works)],
   ["workshops/", workshops(events)],
   ["contact/", contact(works, settings)],
+  ["blog/", blog(posts, works)],
   ["studio/", studio()],
   ["privacy/", privacy()],
   ["404.html", notFound()],
-  ...works.map((item) => ["artwork/" + item.id + "/", artworkPage(settings, item)]),
+  ...works.map((item) => ["artwork/" + item.id + "/", artworkPage(settings, item, works)]),
+  ...posts.map((post) => ["blog/" + post.id + "/", blogPost(post, works)]),
 ];
 for (const [route, page] of pages) {
   const target = new URL(route.endsWith(".html") ? route : route + "index.html", dist);
