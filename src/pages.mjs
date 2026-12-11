@@ -35,6 +35,7 @@ export function layout(settings, page, route) {
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#120b10">
   <title>${esc(title)}</title>
+  <meta name="author" content="${esc(settings.artist)}">
   <meta name="description" content="${esc(page.description)}">
   ${page.noIndex ? '<meta name="robots" content="noindex, nofollow">' : '<link rel="canonical" href="' + esc(canonical) + '">'}
   <meta property="og:title" content="${esc(title)}">
