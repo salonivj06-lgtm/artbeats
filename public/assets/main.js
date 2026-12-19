@@ -10,21 +10,36 @@ window.addEventListener("pageshow", syncHeaderShape);
 
 const menu = document.querySelector(".menu-toggle");
 const nav = document.querySelector("#main-nav");
+const galleryMenu = nav.querySelector(".gallery-menu");
+const gallerySummary = galleryMenu.querySelector("summary");
+
+function closeNavigation() {
+  galleryMenu.open = false;
+  nav.classList.remove("is-open");
+  menu.setAttribute("aria-expanded", "false");
+}
+
 menu?.addEventListener("click", () => {
-  const open = menu.getAttribute("aria-expanded") === "true";
-  nav.classList.toggle("is-open", !open);
-  menu.setAttribute("aria-expanded", String(!open));
-});
-nav?.addEventListener("click", (event) => {
-  if (event.target.closest("a")) {
-    nav.classList.remove("is-open");
-    menu.setAttribute("aria-expanded", "false");
+  if (menu.getAttribute("aria-expanded") === "true") {
+    closeNavigation();
+  } else {
+    nav.classList.add("is-open");
+    menu.setAttribute("aria-expanded", "true");
   }
 });
+nav?.addEventListener("click", (event) => {
+  if (event.target.closest("a")) closeNavigation();
+});
+document.addEventListener("click", (event) => {
+  if (galleryMenu.open && !galleryMenu.contains(event.target)) galleryMenu.open = false;
+});
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && menu?.getAttribute("aria-expanded") === "true") {
-    nav.classList.remove("is-open");
-    menu.setAttribute("aria-expanded", "false");
+  if (event.key !== "Escape") return;
+  if (galleryMenu.open) {
+    galleryMenu.open = false;
+    gallerySummary.focus();
+  } else if (menu.getAttribute("aria-expanded") === "true") {
+    closeNavigation();
     menu.focus();
   }
 });

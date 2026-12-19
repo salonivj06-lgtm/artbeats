@@ -22,10 +22,16 @@ const price = (item) => item.price == null ? "Price on request" :
   new Intl.NumberFormat("en-IN", { style: "currency", currency: item.currency || "INR", maximumFractionDigits: 2 }).format(item.price);
 const availability = { preview: "Preview artwork", available: "Available", reserved: "Reserved", sold: "Sold" };
 const sampleNotice = "The artwork shown in this preview is illustrative. Saloni’s original paintings will be added here.";
-const navigation = [["/#gallery", "Original Paintings"], ["/prints/", "Prints"], ["/commissions/", "Commissions"], ["/workshops/", "Workshops"], ["/blog/", "Blog"], ["/contact/", "Contact"]];
+const navigation = [["/commissions/", "Commissions"], ["/workshops/", "Workshops"], ["/blog/", "Blog"], ["/contact/", "Contact"]];
+
+function collectionLinks(current) {
+  const originals = current === "/" || current.startsWith("/artwork/");
+  return `<a href="/#gallery"${originals ? ' aria-current="location"' : ""}>Original Paintings</a>
+    <a href="/prints/"${current === "/prints/" ? ' aria-current="page"' : ""}>Prints</a>`;
+}
 
 function navLinks(current) {
-  const parent = current.startsWith("/artwork/") ? "/#gallery" : current.startsWith("/blog/") ? "/blog/" : current;
+  const parent = current.startsWith("/blog/") ? "/blog/" : current;
   return navigation.map(([href, name]) =>
     '<a href="' + href + '"' + (href === parent ? ' aria-current="' + (href === current ? "page" : "location") + '"' : "") + ">" + name + "</a>").join("");
 }
@@ -66,7 +72,9 @@ export function layout(settings, page, route) {
     <div class="wrap header-inner">
       <a class="brand" href="/" aria-label="${esc(settings.name)} home"><img src="/assets/brand-mark.webp" width="84" height="84" alt="">${wordmark}</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
-      <nav class="nav" id="main-nav" aria-label="Main navigation">${navLinks(route)}
+      <nav class="nav" id="main-nav" aria-label="Main navigation">
+        <details class="gallery-menu"><summary>Gallery</summary><div class="gallery-submenu">${collectionLinks(route)}</div></details>
+        ${navLinks(route)}
         ${page.type !== "studio" && settings.whatsapp ? chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), "Chat on WhatsApp", "button outline mobile-chat") : ""}
       </nav>
       ${page.type === "studio" ? "" : chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), settings.whatsapp ? "Chat on WhatsApp" : "Contact the studio", "button outline header-cta")}
@@ -84,7 +92,7 @@ export function layout(settings, page, route) {
           ${settings.instagram ? instagramLink(settings.instagram) : ""}
         </div>
       </div>
-      <nav class="footer-nav" aria-label="Footer navigation">${navLinks(route)}</nav>
+      <nav class="footer-nav" aria-label="Footer navigation"><a href="/#gallery">Gallery</a>${navLinks(route)}</nav>
       <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/privacy/">Privacy</a><a href="/studio/">Studio inbox</a></div>
     </div>
   </footer>
@@ -122,18 +130,19 @@ export function home(settings, works, posts = []) {
         <p class="eyebrow"><span></span> The studio of Saloni Vijay</p>
         <h1>Art that<br>feels like <em>home.</em></h1>
         <p class="hero-description">Original paintings and personal commissions for spaces, stories, and people you love.</p>
-        <div class="actions"><a class="button primary" href="#gallery">Browse original paintings</a><a class="button outline" href="/prints/">Browse prints</a></div>
+        <div class="actions"><a class="button primary" href="#gallery">Explore the gallery</a></div>
       </div>
       <figure class="hero-figure">
         ${hero ? `<div class="hero-image tilt ${featured ? "real-hero" : ""}" data-tilt><img src="${esc(hero)}" alt="${esc(featured?.alt || "Framed poppy painting study on a sunlit plaster gallery wall")}" width="1200" height="900" fetchpriority="high"></div>` : '<div class="hero-image studio-mark"><img src="/assets/logo.png" width="280" height="280" alt=""></div>'}
         ${featured ? '<figcaption><span>' + esc(featured.title) + '</span><a href="' + artworkUrl(featured) + '">Artwork details</a></figcaption>' : hero ? '<figcaption><span>Studio gallery preview</span><span>Illustrative artwork</span></figcaption>' : ""}
       </figure>
     </section>
-    <section class="gallery-section" id="gallery" aria-labelledby="gallery-title" data-catalog><div class="wrap">
+    <section class="gallery-section" id="gallery" tabindex="-1" aria-labelledby="gallery-title" data-catalog><div class="wrap">
       <div class="section-head">
-        <h2 id="gallery-title">Original <em>paintings</em></h2>
-        ${catalogFilters(works, "Filter paintings")}
+        <h2 id="gallery-title">Gallery</h2>
+        <nav class="gallery-collections" aria-label="Gallery collections">${collectionLinks("/")}</nav>
       </div>
+      ${catalogFilters(works, "Filter paintings")}
       ${works.length && works.every((item) => item.status === "preview") ? '<p class="preview-note">' + sampleNotice + "</p>" : ""}
       ${works.length ? '<div class="gallery-grid">' + works.map(artCard).join("") + '</div><p class="sr-only" data-catalog-status aria-live="polite"></p>' : '<p>Original paintings are coming to the gallery. <a href="/contact/">Contact the studio</a> for availability.</p>'}
     </div></section>
@@ -172,10 +181,11 @@ export function prints(settings, works) {
     description: "Shop prints of original paintings by Saloni Vijay. See available sizes and prices for each artwork.",
     image: editions[0]?.image,
     body: `<section class="wrap page-shell" data-catalog>
-      ${heading("Shop", "Art <em>prints</em>", editions.length ? "Choose a size below each print." + (settings.whatsapp ? " Order through WhatsApp to arrange delivery and payment." : " Contact the studio to arrange delivery and payment.") : "Prints of selected original paintings will be listed here as they become available.")}
+      ${heading("Gallery", "Art <em>prints</em>", editions.length ? "Choose a size below each print." + (settings.whatsapp ? " Order through WhatsApp to arrange delivery and payment." : " Contact the studio to arrange delivery and payment.") : "Prints of selected original paintings will be listed here as they become available.")}
+      <nav class="gallery-collections" aria-label="Gallery collections">${collectionLinks("/prints/")}</nav>
       ${editions.length ? `${catalogFilters(editions, "Filter prints")}
         <div class="gallery-grid print-grid">${editions.map((item) => printCard(item, settings)).join("")}</div>
-        <p class="sr-only" data-catalog-status aria-live="polite"></p>` : `<a class="button outline" href="/#gallery">Browse original paintings</a>`}
+        <p class="sr-only" data-catalog-status aria-live="polite"></p>` : ""}
     </section>`,
   };
 }
