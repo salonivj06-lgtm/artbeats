@@ -9,6 +9,10 @@ const chatLink = (url, label, className = "button primary") =>
   (url.startsWith("https://wa.me/") ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + esc(label) + "</a>";
 const instagramLink = (handle) =>
   `<a href="https://www.instagram.com/${encodeURIComponent(handle)}/">@${esc(handle)}</a>`;
+const phoneLink = (number) => {
+  const display = number.replace(/^(91)(\d{5})(\d{5})$/, "$1 $2 $3");
+  return `<a href="tel:+${esc(number)}">+${esc(display)}</a>`;
+};
 const artworkUrl = (item) => "/artwork/" + item.id + "/";
 const postUrl = (post) => "/blog/" + post.id + "/";
 const contactUrl = (key, value) => "/contact/?" + key + "=" + encodeURIComponent(value);
@@ -75,6 +79,7 @@ export function layout(settings, page, route) {
         <p>The painting studio of Saloni Vijay.</p>
         <div class="footer-contacts">
           ${settings.email ? `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>` : ""}
+          ${settings.whatsapp ? phoneLink(settings.whatsapp) : ""}
           ${settings.instagram ? instagramLink(settings.instagram) : ""}
         </div>
       </div>
@@ -226,6 +231,7 @@ export function contact(works, settings) {
       <div class="form-layout">
         <aside class="side-panel"><h2>Chat with Saloni</h2><p>For availability, delivery and payment arrangements, start a WhatsApp conversation with the studio.</p>
         ${settings.whatsapp ? chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), "Chat on WhatsApp", "button outline") : ""}
+        ${settings.whatsapp ? `<div class="contact-method"><h3>Phone</h3>${phoneLink(settings.whatsapp)}</div>` : ""}
         ${settings.email ? `<div class="contact-method"><h3>Email the studio</h3><a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a></div>` : ""}
         ${settings.instagram ? `<div class="contact-method"><h3>Instagram</h3>${instagramLink(settings.instagram)}</div>` : ""}
         <p>For a custom painting, the <a href="/commissions/">commission form</a> has space for your ideas and references.</p></aside>

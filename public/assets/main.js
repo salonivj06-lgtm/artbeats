@@ -1,5 +1,13 @@
 document.documentElement.classList.add("js");
 
+const header = document.querySelector(".site-header");
+function syncHeaderShape() {
+  header.classList.toggle("is-scrolled", window.scrollY > 0);
+}
+syncHeaderShape();
+window.addEventListener("scroll", syncHeaderShape, { passive: true });
+window.addEventListener("pageshow", syncHeaderShape);
+
 const menu = document.querySelector(".menu-toggle");
 const nav = document.querySelector("#main-nav");
 menu?.addEventListener("click", () => {

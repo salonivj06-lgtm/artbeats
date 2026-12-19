@@ -15,12 +15,17 @@
   --control-border: #937965;
   --serif: "Instrument Serif", Georgia, serif;
   --sans: "DM Sans", "Segoe UI", sans-serif;
+  --page-inset: 54px;
+  --wrap-max: 1328px;
+  --header-height: 108px;
+  --header-gap: clamp(.65rem, 1.6vw, 1.5rem);
   color: var(--ink);
   background: var(--canvas);
   color-scheme: dark;
   font: 100%/1.6 var(--sans);
   font-synthesis: none;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + var(--header-gap));
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; min-width: 280px; }
@@ -36,34 +41,42 @@ img { display: block; max-width: 100%; }
 ::selection { background: var(--copper); color: var(--accent-ink); }
 :focus-visible { outline: 2px solid var(--brass); outline-offset: 4px; }
 main:focus { outline: 0; }
-.wrap { width: min(100% - 108px, 1328px); margin-inline: auto; }
+.wrap { width: min(100% - 2 * var(--page-inset), var(--wrap-max)); margin-inline: auto; }
 .sr-only, .trap { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip-link { position: fixed; top: .5rem; left: .5rem; z-index: 10; padding: .6rem 1rem; background: var(--panel); transform: translateY(-150%); }
 .skip-link:focus { transform: translateY(0); }
 
-.site-header { padding-top: clamp(.65rem, 1.6vw, 1.5rem); }
+.site-header {
+  --header-inset: max(var(--page-inset), (100% - var(--wrap-max)) / 2);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding-top: var(--header-gap);
+}
 .header-inner {
-  --header-height: 108px;
-  position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   grid-template-rows: var(--header-height);
   align-items: center;
   column-gap: 1.25rem;
   padding-inline: clamp(1.25rem, 2vw, 2rem);
+  transition: transform .3s ease;
 }
-.header-inner::before {
+.site-header::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
+  inset: var(--header-gap) var(--header-inset) auto;
   z-index: -1;
   height: var(--header-height);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: calc(var(--header-height) / 2);
   background: var(--deep);
   box-shadow: 0 8px 24px rgb(0 0 0 / .16);
+  pointer-events: none;
+  transition: inset .3s ease, height .3s ease, border-radius .3s ease;
 }
+.site-header.is-scrolled::before { inset: 0 0 auto; height: calc(var(--header-height) + var(--header-gap)); border-radius: 0; }
+.site-header.is-scrolled .header-inner { transform: translateY(calc(var(--header-gap) / -2)); }
 .brand { justify-self: start; display: inline-flex; align-items: center; gap: .85rem; white-space: nowrap; text-decoration: none; font-size: 2rem; line-height: .95; }
 .brand img { flex: 0 0 auto; }
 .brand img, .studio-mark img {
@@ -250,12 +263,13 @@ textarea { resize: vertical; min-height: 5rem; }
 .footer-bottom span { margin-right: auto; }
 
 @media (max-width: 1050px) {
-  .wrap { width: calc(100% - 62px); }
+  :root { --page-inset: 31px; }
   .hero { gap: 2rem; }
   .art-card-copy { flex-wrap: wrap; }
 }
 @media (max-width: 1080px) {
-  .header-inner { --header-height: 88px; grid-template-columns: minmax(0, 1fr) auto; column-gap: .5rem; }
+  :root { --header-height: 88px; }
+  .header-inner { grid-template-columns: minmax(0, 1fr) auto; column-gap: .5rem; }
   .header-inner .brand img { width: 68px; height: 68px; }
   .header-cta { display: none; }
   .menu-toggle { display: block; justify-self: end; }
@@ -264,7 +278,7 @@ textarea { resize: vertical; min-height: 5rem; }
   .js .nav:not(.is-open) { display: none; }
 }
 @media (max-width: 800px) {
-  .wrap { width: calc(100% - 38px); }
+  :root { --page-inset: 19px; }
   .hero { padding-block: 1.55rem 1.8rem; gap: 1.25rem; grid-template-columns: 1fr; }
   .hero-copy { padding-block: .35rem 0; }
   .hero h1 { font-size: clamp(4rem, 11.5vw, 6.5rem); }
@@ -280,7 +294,8 @@ textarea { resize: vertical; min-height: 5rem; }
   .post-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
-  .wrap { width: calc(100% - 30px); }
+  :root { --page-inset: 15px; }
+  .site-header { --header-inset: 8px; }
   .header-inner { width: calc(100% - 16px); padding-inline: .85rem; }
   .gallery-grid, .home-secondary, .form-row { grid-template-columns: minmax(0, 1fr); }
   .art-card-copy { flex-wrap: nowrap; }
