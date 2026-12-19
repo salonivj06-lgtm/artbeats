@@ -131,9 +131,10 @@ main:focus { outline: 0; }
 .eyebrow span { display: inline-block; width: .42rem; height: .42rem; background: var(--brass); transform: rotate(45deg); }
 
 body[data-page="home"] { background: radial-gradient(ellipse at 50% 0%, #392d24, var(--canvas) 72%); }
-.hero { position: relative; isolation: isolate; overflow: clip; padding-block: clamp(1.6rem, 3vw, 3rem) 1.85rem; background: radial-gradient(ellipse at 50% 45%, #52382b, var(--canvas) 78%); text-align: center; }
-.hero-backdrop { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(42px); opacity: .4; transform: scale(1.1); }
-.hero::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, #1b1b1990, #1b1b1940 51%, var(--canvas)); }
+.hero { position: relative; isolation: isolate; overflow: clip; padding-block: clamp(1.6rem, 3vw, 3rem) 1.85rem; text-align: center; }
+.hero-background { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, #52382b, var(--canvas) 78%); mask-image: linear-gradient(transparent, #000 clamp(7rem, 13vw, 11rem)); }
+.hero-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(42px); opacity: .4; transform: scale(1.1); }
+.hero-background::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #1b1b1990, #1b1b1940 51%, var(--canvas)); }
 .hero-copy .eyebrow { justify-content: center; }
 .hero h1 { margin-top: .6rem; font-size: clamp(3.15rem, 6.5vw, 6.6rem); }
 .hero-carousel { margin: .45rem auto 0; max-width: 1370px; }

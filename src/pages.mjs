@@ -130,7 +130,7 @@ export function home(settings, works, posts = []) {
     description: "Explore original paintings and art prints by Saloni Vijay, request a custom commission, and find upcoming workshops.",
     image: backdrop,
     body: `<section class="hero" aria-labelledby="home-title">
-      ${backdrop ? `<img class="hero-backdrop" src="${esc(backdrop)}" alt="" decoding="async" fetchpriority="low">` : ""}
+      <div class="hero-background" aria-hidden="true">${backdrop ? `<img class="hero-backdrop" src="${esc(backdrop)}" alt="" decoding="async" fetchpriority="low">` : ""}</div>
       <div class="wrap hero-copy">
         <p class="eyebrow"><span></span> The studio of Saloni Vijay</p>
         <h1 id="home-title">Art that feels like <em>home.</em></h1>
