@@ -44,6 +44,56 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+const carousel = document.querySelector("[data-carousel]");
+if (carousel) {
+  const slides = [...carousel.querySelectorAll(".hero-slide")];
+  const stage = carousel.querySelector("[data-carousel-stage]");
+  const counter = carousel.querySelector("[data-carousel-counter]");
+  const status = carousel.querySelector("[data-carousel-status]");
+  let current = 0;
+  let touchStart;
+
+  function showPainting(index) {
+    const wrap = (number) => (number + slides.length) % slides.length;
+    const next = wrap(index);
+    const previousSlide = slides[current];
+    if (previousSlide.contains(document.activeElement)) {
+      carousel.querySelector('[data-carousel-step="1"]').focus({ preventScroll: true });
+    }
+    current = next;
+    slides.forEach((slide, i) => {
+      const active = i === current;
+      slide.dataset.position = active ? "active" : i === wrap(current + 1) ? "next" : i === wrap(current - 1) ? "previous" : "away";
+      slide.querySelector("figcaption").inert = !active;
+      slide.querySelector("img").setAttribute("aria-hidden", String(!active));
+    });
+    counter.textContent = `${current + 1} / ${slides.length}`;
+    status.textContent = `${slides[current].querySelector("h2").textContent}, painting ${current + 1} of ${slides.length}.`;
+  }
+
+  carousel.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-carousel-step], [data-carousel-select]");
+    if (button) showPainting(button.hasAttribute("data-carousel-step") ? current + Number(button.dataset.carouselStep) : Number(button.dataset.carouselSelect));
+  });
+  carousel.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      showPainting(current + (event.key === "ArrowLeft" ? -1 : 1));
+    }
+  });
+  stage.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "touch") touchStart = { x: event.clientX, y: event.clientY };
+  });
+  stage.addEventListener("pointercancel", () => { touchStart = undefined; });
+  stage.addEventListener("pointerup", (event) => {
+    if (!touchStart || event.pointerType !== "touch") return;
+    const dx = event.clientX - touchStart.x;
+    const dy = event.clientY - touchStart.y;
+    touchStart = undefined;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) showPainting(current + (dx < 0 ? 1 : -1));
+  });
+}
+
 const tiltEffects = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
 for (const item of document.querySelectorAll("[data-tilt]")) {
   let bounds;

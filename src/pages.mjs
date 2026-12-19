@@ -119,23 +119,37 @@ function catalogFilters(items, label) {
 }
 
 export function home(settings, works, posts = []) {
-  const featured = works.find((item) => item.status !== "preview");
-  const hero = featured?.image || (settings.previewArt ? "/art/studio-hero.webp" : "");
+  const originals = works.filter((item) => item.status !== "preview");
+  const featured = (originals.length ? originals : works).slice(0, 5);
+  const backdrop = originals[0]?.image || (settings.previewArt && featured.length ? "/art/studio-hero.webp" : "");
   return {
     type: "home",
     description: "Explore original paintings and art prints by Saloni Vijay, request a custom commission, and find upcoming workshops.",
-    image: hero,
-    body: `<section class="hero wrap">
-      <div class="hero-copy">
+    image: backdrop,
+    body: `<section class="hero" aria-labelledby="home-title">
+      ${backdrop ? `<img class="hero-backdrop" src="${esc(backdrop)}" alt="" decoding="async" fetchpriority="low">` : ""}
+      <div class="wrap hero-copy">
         <p class="eyebrow"><span></span> The studio of Saloni Vijay</p>
-        <h1>Art that<br>feels like <em>home.</em></h1>
-        <p class="hero-description">Original paintings and personal commissions for spaces, stories, and people you love.</p>
-        <div class="actions"><a class="button primary" href="#gallery">Explore the gallery</a></div>
+        <h1 id="home-title">Art that feels like <em>home.</em></h1>
       </div>
-      <figure class="hero-figure">
-        ${hero ? `<div class="hero-image tilt ${featured ? "real-hero" : ""}" data-tilt><img src="${esc(hero)}" alt="${esc(featured?.alt || "Framed poppy painting study on a sunlit plaster gallery wall")}" width="1200" height="900" fetchpriority="high"></div>` : '<div class="hero-image studio-mark"><img src="/assets/logo.png" width="280" height="280" alt=""></div>'}
-        ${featured ? '<figcaption><span>' + esc(featured.title) + '</span><a href="' + artworkUrl(featured) + '">Artwork details</a></figcaption>' : hero ? '<figcaption><span>Studio gallery preview</span><span>Illustrative artwork</span></figcaption>' : ""}
-      </figure>
+      ${featured.length ? `<div class="hero-carousel"${featured.length > 1 ? ' data-carousel role="region" aria-roledescription="carousel" aria-label="Featured paintings"' : ""}>
+        <div class="hero-stage" data-carousel-stage>
+          ${featured.map((item, index) => {
+            const position = index === 0 ? "active" : index === 1 ? "next" : index === featured.length - 1 ? "previous" : "away";
+            return `<figure class="hero-slide" data-position="${position}">
+              <div class="hero-art"><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="600" height="650" ${index === 0 ? 'fetchpriority="high"' : 'decoding="async"'}${index ? ' aria-hidden="true"' : ""}></div>
+              <figcaption${index ? " inert" : ""}><div><p>${item.status === "preview" ? "Illustrative artwork · " : ""}${esc(item.category)}</p><h2>${esc(item.title)}</h2></div><a href="${artworkUrl(item)}">Artwork details <span aria-hidden="true">↗</span></a></figcaption>
+              ${featured.length > 1 ? `<button type="button" class="hero-select" data-carousel-select="${index}" tabindex="-1" aria-label="Show ${esc(item.title)}"></button>` : ""}
+            </figure>`;
+          }).join("")}
+        </div>
+        ${featured.length > 1 ? `<div class="hero-controls">
+          <button type="button" data-carousel-step="-1" aria-label="Previous painting">‹</button>
+          <span data-carousel-counter>1 / ${featured.length}</span>
+          <button type="button" data-carousel-step="1" aria-label="Next painting">›</button>
+        </div><p class="sr-only" data-carousel-status aria-live="polite"></p>` : ""}
+      </div>` : '<div class="hero-studio-mark"><img src="/assets/brand-mark.webp" width="280" height="280" alt=""></div>'}
+      <a class="hero-gallery-link" href="#gallery">Explore the gallery <span aria-hidden="true">↓</span></a>
     </section>
     <section class="gallery-section" id="gallery" tabindex="-1" aria-labelledby="gallery-title" data-catalog><div class="wrap">
       <div class="section-head">
