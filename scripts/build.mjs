@@ -1,4 +1,5 @@
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { artworkPage, home, prints, commission, workshops, contact, blog, blogPost, studio, privacy, notFound, layout } from "../src/pages.mjs";
 
@@ -12,6 +13,10 @@ const [settings, catalog, events, posts] = await Promise.all([
   read("content/blog.json"),
 ]);
 settings.email = process.env.STUDIO_CONTACT_EMAIL?.trim() || "";
+settings.assetVersion = createHash("sha256")
+  .update(await readFile(path("public/assets/style.css")))
+  .update(await readFile(path("public/assets/main.js")))
+  .digest("hex").slice(0, 12);
 if (settings.email && !/^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/.test(settings.email)) {
   throw new Error("Use a valid email address in STUDIO_CONTACT_EMAIL.");
 }

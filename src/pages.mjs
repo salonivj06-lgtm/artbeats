@@ -41,6 +41,7 @@ export function layout(settings, page, route) {
   const canonical = new URL(route, settings.domain);
   const ogImage = new URL(page.image || (settings.previewArt ? "/art/studio-hero.webp" : "/assets/logo.png"), settings.domain);
   const wordmark = `<span>Art Beats <i>by ${esc(settings.artist)}</i></span>`;
+  const assetVersion = settings.assetVersion ? `?v=${encodeURIComponent(settings.assetVersion)}` : "";
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -63,8 +64,8 @@ export function layout(settings, page, route) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/style.css">
-  <script type="module" src="/assets/main.js"></script>
+  <link rel="stylesheet" href="/assets/style.css${assetVersion}">
+  <script type="module" src="/assets/main.js${assetVersion}"></script>
 </head>
 <body${page.type ? ' data-page="' + page.type + '"' : ""}>
   <a href="#main" class="skip-link">Skip to content</a>
