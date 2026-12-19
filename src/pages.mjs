@@ -24,9 +24,10 @@ function navLinks(current) {
 }
 
 export function layout(settings, page, route) {
-  const title = page.title ? page.title + " | " + settings.name : settings.name + " | Paintings by Saloni Vijay";
+  const title = page.title ? page.title + " | " + settings.name : settings.name + " | Paintings & Commissions";
   const canonical = new URL(route, settings.domain);
   const ogImage = new URL(page.image || (settings.previewArt ? "/art/studio-hero.webp" : "/assets/logo.png"), settings.domain);
+  const wordmark = `<span>Art Beats <i>by ${esc(settings.artist)}</i></span>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -56,7 +57,7 @@ export function layout(settings, page, route) {
   <a href="#main" class="skip-link">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/" aria-label="${esc(settings.name)} home"><img src="/assets/brand-mark.webp" width="84" height="84" alt=""><span>Art Beats <i>by Saloni</i></span></a>
+      <a class="brand" href="/" aria-label="${esc(settings.name)} home"><img src="/assets/brand-mark.webp" width="84" height="84" alt="">${wordmark}</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
       <nav class="nav" id="main-nav" aria-label="Main navigation">${navLinks(route)}
         ${page.type !== "studio" && settings.whatsapp ? chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), "Chat on WhatsApp", "button outline mobile-chat") : ""}
@@ -67,7 +68,7 @@ export function layout(settings, page, route) {
   <main id="main" tabindex="-1">${page.body}</main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div><a class="brand footer-brand" href="/"><img src="/assets/brand-mark.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><span>Art Beats <i>by Saloni</i></span></a><p>The painting studio of Saloni Vijay.</p>${settings.email ? '<a class="footer-email" href="mailto:' + esc(settings.email) + '">' + esc(settings.email) + '</a>' : ""}</div>
+      <div><a class="brand footer-brand" href="/"><img src="/assets/brand-mark.webp" width="64" height="64" alt="" loading="lazy" decoding="async">${wordmark}</a><p>The painting studio of Saloni Vijay.</p>${settings.email ? '<a class="footer-email" href="mailto:' + esc(settings.email) + '">' + esc(settings.email) + '</a>' : ""}</div>
       <nav class="footer-nav" aria-label="Footer navigation">${navLinks(route)}${settings.instagram ? '<a href="' + esc(settings.instagram) + '">Instagram</a>' : ""}</nav>
       <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/privacy/">Privacy</a><a href="/studio/">Studio inbox</a></div>
     </div>
@@ -199,7 +200,7 @@ export function commission(works) {
 export function workshops(events) {
   return {
     title: "Workshops",
-    description: "Find upcoming painting classes and workshops from Art Beats by Saloni.",
+    description: "Find upcoming painting classes and workshops from Art Beats by Saloni Vijay.",
     body: `<div class="wrap page-shell">
       ${heading("Classes &amp; workshops", "Make space<br><em>to paint.</em>", "Explore upcoming workshops and painting sessions with Saloni.")}
       ${events.length ? '<div class="event-grid">' + events.map((event) => `<article class="form-card event"><p class="eyebrow"><span></span> ${esc(event.date)}</p><h2>${esc(event.title)}</h2><p class="event-place">${esc(event.location)}</p><p>${esc(event.description)}</p><a class="button primary" href="${contactUrl("workshop", event.title)}">Ask about this workshop</a></article>`).join("") + "</div>" : `<section class="empty-panel"><span class="empty-icon" aria-hidden="true">✦</span><h2>New dates coming soon</h2><p>Ask about future painting sessions or tell Saloni what you’d like to learn.</p><a class="button primary" href="/contact/?workshop=Upcoming%20workshops">Ask about workshops</a></section>`}
@@ -210,7 +211,7 @@ export function workshops(events) {
 export function contact(works, settings) {
   return {
     title: "Contact",
-    description: "Ask Art Beats by Saloni about paintings, commissions, and workshops by website inquiry or WhatsApp.",
+    description: "Ask Art Beats by Saloni Vijay about paintings, commissions, and workshops by website inquiry or WhatsApp.",
     body: `<div class="wrap page-shell">
       ${heading("Contact the studio", "Let’s <em>talk art.</em>", "Ask about a painting, a custom piece, or an upcoming workshop.")}
       <div class="form-layout">
@@ -243,7 +244,7 @@ function postCard(post, works) {
 export function blog(posts, works) {
   return {
     title: "Blog",
-    description: "Notes from Art Beats by Saloni on choosing paintings, commissioning portraits, and making space for art.",
+    description: "Notes from Art Beats by Saloni Vijay on choosing paintings, commissioning portraits, and making space for art.",
     body: `<div class="wrap page-shell">
       ${heading("The studio blog", "Notes on <em>art &amp; making.</em>", "Ideas for living with paintings, choosing a piece, and planning a commission.")}
       ${posts.length ? '<div class="post-grid blog-grid">' + posts.map((post) => postCard(post, works)).join("") + '</div>' : '<p>Studio notes are coming soon.</p>'}
@@ -270,7 +271,7 @@ export function blogPost(post, works) {
 export function studio() {
   return {
     title: "Studio inbox",
-    description: "Private inbox for inquiries sent to Art Beats by Saloni.",
+    description: "Private inbox for inquiries sent to Art Beats by Saloni Vijay.",
     noIndex: true,
     type: "studio",
     body: `<div class="wrap page-shell">
@@ -290,9 +291,9 @@ export function studio() {
 export function privacy() {
   return {
     title: "Privacy",
-    description: "How Art Beats by Saloni handles website inquiries.",
+    description: "How Art Beats by Saloni Vijay handles website inquiries.",
     body: `<div class="wrap page-shell prose">
-      ${heading("Art Beats by Saloni", "Privacy", "How the studio handles what you share through this website.")}
+      ${heading("Art Beats by Saloni Vijay", "Privacy", "How the studio handles what you share through this website.")}
       <h2>Website inquiries</h2><p>When you submit a form, the studio receives your name, email address, message and any commission details or reference links you provide. This information is stored by Cloudflare for Saloni to review and reply to your request. A scrambled identifier helps limit spam.</p>
       <h2>WhatsApp</h2><p>WhatsApp links open a chat with the studio. Messages you send there are handled in WhatsApp. Arrange payment details directly with Saloni in that chat.</p>
       <h2>Contact</h2><p>Use the <a href="/contact/">contact page</a> to ask about or request deletion of a website inquiry.</p>
@@ -302,7 +303,7 @@ export function privacy() {
 
 export function notFound() {
   return {
-    title: "Page unavailable", description: "Return to the Art Beats by Saloni gallery.", noIndex: true,
-    body: `<div class="wrap page-shell">${heading("Art Beats by Saloni", "Page unavailable", "The page you requested may have moved.")}<a class="button primary" href="/">Back to the studio</a></div>`,
+    title: "Page unavailable", description: "Return to the Art Beats by Saloni Vijay gallery.", noIndex: true,
+    body: `<div class="wrap page-shell">${heading("Art Beats by Saloni Vijay", "Page unavailable", "The page you requested may have moved.")}<a class="button primary" href="/">Back to the studio</a></div>`,
   };
 }
