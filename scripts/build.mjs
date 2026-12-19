@@ -13,6 +13,11 @@ const [settings, catalog, events, posts] = await Promise.all([
   read("content/blog.json"),
 ]);
 settings.email = process.env.STUDIO_CONTACT_EMAIL?.trim() || "";
+if (process.env.CF_PAGES_BRANCH === "main" && (process.env.STUDIO_ADMIN_TOKEN?.length ?? 0) < 32) {
+  console.warn(process.env.STUDIO_ADMIN_TOKEN
+    ? "Studio inbox configuration: STUDIO_ADMIN_TOKEN needs at least 32 characters."
+    : "Studio inbox configuration: STUDIO_ADMIN_TOKEN is missing from the production build environment.");
+}
 settings.assetVersion = createHash("sha256")
   .update(await readFile(path("public/assets/style.css")))
   .update(await readFile(path("public/assets/main.js")))
