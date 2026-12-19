@@ -33,7 +33,7 @@ export function layout(settings, page, route) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#120b10">
+  <meta name="theme-color" content="#171817">
   <title>${esc(title)}</title>
   <meta name="author" content="${esc(settings.artist)}">
   <meta name="description" content="${esc(page.description)}">
@@ -56,7 +56,7 @@ export function layout(settings, page, route) {
   <a href="#main" class="skip-link">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/" aria-label="${esc(settings.name)} home"><span class="brand-symbol"><img src="/assets/logo.png" width="46" height="46" alt="" decoding="async"></span><span>Art Beats <i>by Saloni</i></span></a>
+      <a class="brand" href="/" aria-label="${esc(settings.name)} home"><img src="/assets/brand-mark.webp" width="84" height="84" alt=""><span>Art Beats <i>by Saloni</i></span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
       <nav class="nav" id="main-nav" aria-label="Main navigation">${navLinks(route)}
         ${page.type !== "studio" && settings.whatsapp ? chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), "Chat on WhatsApp", "button outline mobile-chat") : ""}
@@ -67,7 +67,7 @@ export function layout(settings, page, route) {
   <main id="main" tabindex="-1">${page.body}</main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div><a class="brand footer-brand" href="/"><img src="/assets/logo.png" width="46" height="46" alt="" decoding="async"><span>Art Beats <i>by Saloni</i></span></a><p>The painting studio of Saloni Vijay.</p>${settings.email ? '<a class="footer-email" href="mailto:' + esc(settings.email) + '">' + esc(settings.email) + '</a>' : ""}</div>
+      <div><a class="brand footer-brand" href="/"><img src="/assets/brand-mark.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><span>Art Beats <i>by Saloni</i></span></a><p>The painting studio of Saloni Vijay.</p>${settings.email ? '<a class="footer-email" href="mailto:' + esc(settings.email) + '">' + esc(settings.email) + '</a>' : ""}</div>
       <nav class="footer-nav" aria-label="Footer navigation">${navLinks(route)}${settings.instagram ? '<a href="' + esc(settings.instagram) + '">Instagram</a>' : ""}</nav>
       <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/privacy/">Privacy</a><a href="/studio/">Studio inbox</a></div>
     </div>
