@@ -222,6 +222,20 @@ body[data-page="home"] { background: radial-gradient(ellipse at 50% 0%, #392d24,
 .feature-panel > p:not(.eyebrow) { margin: 1rem 0 1.4rem; max-width: 30ch; }
 .workshop-panel { background: linear-gradient(135deg, #2c3539, var(--section)); }
 .journal-section { padding: 2.65rem 0 3.5rem; border-top: 1px solid var(--line); background: var(--section); }
+.faq-section { padding-block: clamp(2rem, 5vw, 4rem); }
+.faq-section .section-head > a { color: var(--copper); }
+.faq-section, #ask-a-question { scroll-margin-top: 1rem; }
+.faq-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: clamp(1.25rem, 4vw, 3rem); }
+.faq-entry { border-bottom: 1px solid var(--line); }
+.faq-entry summary { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .85rem .2rem; list-style: none; font-weight: 600; cursor: pointer; }
+.faq-entry summary::-webkit-details-marker { display: none; }
+.faq-entry summary::after { content: "+"; color: var(--copper); }
+.faq-entry[open] summary::after { content: "−"; }
+.faq-entry p { color: var(--muted); padding: 0 .2rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.faq-layout .form-card h3 { font-size: 2.4rem; }
+.faq-layout .form-row { grid-template-columns: minmax(0, 1fr); }
+.faq-editor { display: grid; gap: .8rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.faq-editor .actions { margin-bottom: 0; }
 .post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
 .post-card { min-width: 0; }
 .post-link { display: flex; min-height: 100%; text-decoration: none; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--panel); transition: border-color .2s, box-shadow .2s; }
@@ -355,7 +369,7 @@ textarea { resize: vertical; min-height: 5rem; }
   .gallery-section { padding-block: 1.8rem 2.25rem; }
   .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem .85rem; }
   .home-secondary { padding-block: 1.8rem; }
-  .form-layout, .detail-grid { grid-template-columns: 1fr; }
+  .form-layout, .detail-grid, .faq-layout { grid-template-columns: 1fr; }
   .detail-page { padding-bottom: 2.8rem; }
   .footer-inner { grid-template-columns: 1fr; }
   .footer-nav { flex-wrap: wrap; }

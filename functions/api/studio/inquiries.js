@@ -16,6 +16,21 @@ export async function onRequest({ request, env }) {
     if (request.method === "PATCH") {
       const input = await body(request);
       if (!input || !requestIdPattern.test(input.id)) return json({ error: "Invalid message reference." }, 400);
+      if (input.faqAction === "publish" || input.faqAction === "unpublish") {
+        const publishing = input.faqAction === "publish";
+        const question = typeof input.question === "string" ? input.question.trim() : "";
+        const answer = typeof input.answer === "string" ? input.answer.trim() : "";
+        if (publishing && (!question || question.length > 500 || !answer || answer.length > 2000)) {
+          return json({ error: "Enter a public question and answer within the form limits." }, 400);
+        }
+        const query = publishing
+          ? env.STUDIO_DB.prepare(`UPDATE inquiries SET details = json_set(details, '$.publicQuestion', ?, '$.publicAnswer', ?)
+              WHERE id = ? AND json_extract(details, '$.faq') = 1`).bind(question, answer, input.id)
+          : env.STUDIO_DB.prepare(`UPDATE inquiries SET details = json_remove(details, '$.publicQuestion', '$.publicAnswer')
+              WHERE id = ? AND json_extract(details, '$.faq') = 1`).bind(input.id);
+        const result = await query.run();
+        return result.meta.changes ? json({ ok: true }) : json({ error: "This FAQ question no longer exists." }, 404);
+      }
       const result = await env.STUDIO_DB.prepare(`
         UPDATE inquiries SET read_at = coalesce(read_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
         WHERE id = ?

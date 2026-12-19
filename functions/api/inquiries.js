@@ -15,17 +15,19 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "The website inbox is being set up. Please contact Saloni on WhatsApp for now." }, 503);
   }
 
-  const { kind, requestId } = input;
+  const { requestId } = input;
+  const faq = input.kind === "faq";
+  const kind = faq ? "general" : input.kind;
   const name = clean(input.name);
   const email = clean(input.email);
-  const subject = clean(input.subject) || (kind === "commission" ? "Custom painting request" : "");
+  const subject = faq ? "Website FAQ question" : clean(input.subject) || (kind === "commission" ? "Custom painting request" : "");
   const message = clean(input.message);
   if (!requestIdPattern.test(requestId) || !kinds.has(kind) || !name || name.length > 100 ||
-      email.length > 254 || !emailPattern.test(email) || subject.length > 180 || !message || message.length > 2500) {
+      email.length > 254 || !emailPattern.test(email) || subject.length > 180 || !message || message.length > (faq ? 500 : 2500)) {
     return json({ error: "Enter your name, a valid email address, and a message within the form limits." }, 400);
   }
 
-  const details = {};
+  const details = faq ? { faq: true } : {};
   if (kind === "commission") {
     if (!commissionTypes.has(input.commissionType)) return json({ error: "Choose a type of painting." }, 400);
     for (const [key, max] of Object.entries(limits)) {

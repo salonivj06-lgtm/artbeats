@@ -239,6 +239,7 @@ for (const form of document.querySelectorAll("[data-inquiry]")) {
   setInquiryTopic(form);
   const status = form.querySelector("[data-status]");
   const button = form.querySelector("[type=submit]");
+  const questionFallback = form.querySelector("[data-faq-fallback]");
   let previousPayload;
   let requestId;
   form.addEventListener("submit", async (event) => {
@@ -252,6 +253,7 @@ for (const form of document.querySelectorAll("[data-inquiry]")) {
       requestId = crypto.randomUUID();
     }
     button.disabled = true;
+    if (questionFallback) questionFallback.hidden = true;
     showStatus(status, "Sending…");
     try {
       await api("/api/inquiries", {
@@ -263,9 +265,12 @@ for (const form of document.querySelectorAll("[data-inquiry]")) {
       setInquiryTopic(form);
       if (referenceField) syncReferenceButtons();
       previousPayload = null;
-      showStatus(status, "Your message reached the studio. Saloni can reply to the email you shared.");
+      showStatus(status, form.dataset.inquiry === "faq"
+        ? "Your question reached the studio for review. Published answers appear in the FAQ."
+        : "Your message reached the studio. Saloni can reply to the email you shared.");
     } catch (error) {
       showStatus(status, error.message, true);
+      if (questionFallback && error.status === 503) questionFallback.hidden = false;
     } finally {
       button.disabled = false;
     }
@@ -310,18 +315,75 @@ if (login) {
     login.elements.token.focus();
   }
 
+  function faqEditor(row) {
+    const form = element("form", "", "faq-editor");
+    const question = document.createElement("textarea");
+    question.name = "question";
+    question.rows = 2;
+    question.maxLength = 500;
+    question.required = true;
+    question.value = row.details.publicQuestion ?? row.message;
+    const answer = document.createElement("textarea");
+    answer.name = "answer";
+    answer.rows = 4;
+    answer.maxLength = 2000;
+    answer.required = true;
+    answer.value = row.details.publicAnswer ?? "";
+    const questionLabel = element("label", "Public question");
+    const answerLabel = element("label", "Public answer");
+    questionLabel.append(question);
+    answerLabel.append(answer);
+
+    const actions = element("div", "", "actions");
+    const publish = element("button", row.details.publicAnswer ? "Update FAQ answer" : "Publish FAQ answer", "button primary");
+    publish.type = "submit";
+    publish.value = "publish";
+    const unpublish = element("button", "Unpublish", "button outline");
+    unpublish.type = "submit";
+    unpublish.value = "unpublish";
+    unpublish.formNoValidate = true;
+    unpublish.hidden = !row.details.publicAnswer;
+    actions.append(publish, unpublish);
+    const status = element("p", row.details.publicAnswer ? "Published in the homepage FAQ." : "", "form-status");
+    status.setAttribute("role", "status");
+    form.append(questionLabel, answerLabel, element("p", "Remove names, contact details, and any private information before publishing.", "form-note"), actions, status);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const faqAction = event.submitter?.value ?? "publish";
+      publish.disabled = unpublish.disabled = true;
+      try {
+        await api("/api/studio/inquiries", {
+          method: "PATCH", headers: headers(),
+          body: JSON.stringify({ id: row.id, faqAction, question: question.value, answer: answer.value }),
+        });
+        const published = faqAction === "publish";
+        publish.textContent = published ? "Update FAQ answer" : "Publish FAQ answer";
+        unpublish.hidden = !published;
+        showStatus(status, published ? "Published in the homepage FAQ." : "Removed from the homepage FAQ.");
+      } catch (error) {
+        if (error.status === 401) signOut("Enter your studio access key again.");
+        else showStatus(status, error.message, true);
+      } finally {
+        publish.disabled = unpublish.disabled = false;
+      }
+    });
+    return form;
+  }
+
   function renderMessage(row) {
     const card = element("article", "", "message");
     card.classList.toggle("is-unread", !row.read_at);
     const time = new Date(row.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    const isFaq = row.details?.faq === true;
     card.append(
-      element("p", labels[row.kind] + " · " + time, "message-meta"),
+      element("p", (isFaq ? "FAQ question" : labels[row.kind]) + " · " + time, "message-meta"),
       element("h2", row.subject || labels[row.kind]),
       element("p", row.name + " · " + row.email, "message-meta"),
       element("p", row.message, "message-body"),
     );
     const entries = Object.entries(row.details || {});
-    if (entries.length) {
+    if (!isFaq && entries.length) {
       const details = document.createElement("ul");
       for (const [key, value] of entries) details.append(element("li", (detailLabels[key] || key) + ": " + value));
       card.append(details);
@@ -350,6 +412,7 @@ if (login) {
       });
     }
     card.append(actions);
+    if (isFaq) card.append(faqEditor(row));
     return card;
   }
 

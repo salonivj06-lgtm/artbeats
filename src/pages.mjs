@@ -1,3 +1,5 @@
+import { faqEntries } from "./faq.mjs";
+
 const esc = (value = "") => String(value).replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
@@ -94,7 +96,7 @@ export function layout(settings, page, route) {
         </div>
       </div>
       <nav class="footer-nav" aria-label="Footer navigation"><a href="/#gallery">Gallery</a>${navLinks(route)}</nav>
-      <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/privacy/">Privacy</a><a href="/studio/">Studio inbox</a></div>
+      <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/#faq">FAQ</a><a href="/privacy/">Privacy</a><a href="/studio/">Studio inbox</a></div>
     </div>
   </footer>
 </body>
@@ -169,7 +171,8 @@ export function home(settings, works, posts = []) {
     ${posts.length ? `<section class="journal-section" aria-labelledby="journal-title"><div class="wrap">
       <div class="section-head"><div><p class="eyebrow"><span></span> Blog</p><h2 id="journal-title">From the <em>studio.</em></h2></div><a class="button outline" href="/blog/">Read the blog</a></div>
       <div class="post-grid">${posts.slice(0, 2).map((post) => postCard(post, works)).join("")}</div>
-    </div></section>` : ""}`,
+    </div></section>` : ""}
+    ${faqSection(settings)}`,
   };
 }
 
@@ -206,11 +209,27 @@ export function prints(settings, works) {
   };
 }
 const nameEmail = `<div class="form-row"><label>Your name <input name="name" autocomplete="name" required maxlength="100"></label><label>Email address <input type="email" name="email" autocomplete="email" required maxlength="254"></label></div>`;
-const formEnd = (label) => `<div class="trap" aria-hidden="true"><label>Leave this field empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+const formEnd = (label, privacyNote = "Your details are used to reply to this inquiry.") => `<div class="trap" aria-hidden="true"><label>Leave this field empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
   <noscript><p class="form-note">Enable JavaScript to submit this form, or contact Saloni on WhatsApp.</p></noscript>
-  <p class="form-note">Your details are used to reply to this inquiry. <a href="/privacy/">Privacy details</a></p>
+  <p class="form-note">${privacyNote} <a href="/privacy/">Privacy details</a></p>
   <button type="submit" class="button primary">${label}</button>
   <p class="form-status" data-status role="status"></p>`;
+
+function faqSection(settings) {
+  return `<section class="faq-section wrap" id="faq" aria-labelledby="faq-title" itemscope itemtype="https://schema.org/FAQPage">
+    <div class="section-head"><h2 id="faq-title">Frequently asked <em>questions</em></h2><a href="#ask-a-question">Ask a question ↓</a></div>
+    <div class="faq-layout">
+      <div class="faq-entries">${faqEntries()}<div data-published-faq></div></div>
+      <form id="ask-a-question" class="form-card" data-inquiry="faq" method="post" action="/api/inquiries">
+        <h3>Ask Saloni</h3>
+        ${nameEmail}
+        <label>Your question <textarea name="message" rows="4" maxlength="500" required></textarea></label>
+        ${formEnd("Send question", "Saloni may publish an edited question and answer here. Your name and email stay private.")}
+        ${settings.whatsapp ? `<div data-faq-fallback hidden>${chatLink(whatsapp(settings, "Hi Saloni! I have a question about your art."), "Ask on WhatsApp", "button outline")}</div>` : ""}
+      </form>
+    </div>
+  </section>`;
+}
 
 export function artworkPage(settings, item, works = []) {
   const canBuy = item.status === "available";
@@ -357,7 +376,7 @@ export function studio() {
     noIndex: true,
     type: "studio",
     body: `<div class="wrap page-shell">
-      ${heading("Studio access", "Your <em>inbox.</em>", "Read and reply to the messages visitors send from the website.")}
+      ${heading("Studio access", "Your <em>inbox.</em>", "Read visitor messages and publish answers to FAQ questions.")}
       <form class="form-card studio-login" data-studio-login method="post">
         <label>Studio access key <input type="password" name="token" minlength="32" maxlength="200" autocomplete="current-password" required></label>
         <button type="submit" class="button primary">Open inbox</button><p class="form-status" role="status"></p>
@@ -377,6 +396,7 @@ export function privacy() {
     body: `<div class="wrap page-shell prose">
       ${heading("Art Beats by Saloni Vijay", "Privacy", "How the studio handles what you share through this website.")}
       <h2>Website inquiries</h2><p>When you submit a form, the studio receives your name, email address, message and any commission details or reference links you provide. This information is stored by Cloudflare for Saloni to review and reply to your request. A scrambled identifier helps limit spam.</p>
+      <h2>FAQ questions</h2><p>Saloni may publish an edited version of a question submitted through the FAQ with a public answer. The name and email fields stay in the private Studio inbox.</p>
       <h2>WhatsApp</h2><p>WhatsApp links open a chat with the studio. Messages you send there are handled in WhatsApp. Arrange payment details directly with Saloni in that chat.</p>
       <h2>Contact</h2><p>Use the <a href="/contact/">contact page</a> to ask about or request deletion of a website inquiry.</p>
     </div>`,

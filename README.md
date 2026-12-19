@@ -20,6 +20,8 @@ The Pages project uses `main` for production, `npm run build` as its build comma
 - To activate the inquiry forms and studio inbox, create an encrypted `STUDIO_ADMIN_TOKEN` in the production project’s **Variables and secrets**. Use a password manager to generate and save a random key of at least 32 characters. Redeploy, send a test inquiry, and confirm it appears in `/studio/`. [Cloudflare Pages secret settings](https://developers.cloudflare.com/pages/functions/bindings/#secrets)
 - After Cloudflare activates the DNS zone for `salonivijay.in`, add the domain from the Pages project’s **Custom domains** tab. Wait for the custom domain to show **Active**, then verify that it opens over HTTPS. [Cloudflare custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)
 
+Visitor questions submitted through the homepage FAQ appear as **FAQ question** in the Studio inbox. Open an entry, edit the public question to remove private details, write an answer, and choose **Publish FAQ answer**. You can update or unpublish the entry from the same inbox card.
+
 ## Update your paintings on GitHub
 
 Upload a photo to [public/art](public/art/) with **Add file → Upload files**. Then open [content/artworks.json](content/artworks.json), choose the pencil to edit, and add one object inside the list. You can copy this example and replace its values. The filename in `image` must match the uploaded filename exactly. Separate each object with a comma.

@@ -6,6 +6,7 @@ import { Readable } from "node:stream";
 import { extname } from "node:path";
 import { onRequestPost } from "../functions/api/inquiries.js";
 import { onRequest as studio } from "../functions/api/studio/inquiries.js";
+import { faqEntries, publishedFaq } from "../src/faq.mjs";
 
 const port = Number(process.env.ART_PREVIEW_PORT || 8788);
 const origin = "http://127.0.0.1:" + port;
@@ -71,7 +72,11 @@ createServer(async (req, res) => {
     const relativePath = pathname.replace(/^\/+/, "");
     const file = new URL(relativePath + (extname(relativePath) ? "" : (relativePath.endsWith("/") || !relativePath ? "" : "/") + "index.html"), dist);
     const allowed = file.href.startsWith(dist.href) && !relativePath.startsWith("_");
-    const content = allowed ? await readFile(file).catch(() => null) : null;
+    let content = allowed ? await readFile(file).catch(() => null) : null;
+    if (content && pathname === "/") {
+      const entries = faqEntries(await publishedFaq(env.STUDIO_DB));
+      content = content.toString().replace("<div data-published-faq></div>", () => `<div data-published-faq>${entries}</div>`);
+    }
     res.writeHead(content ? 200 : 404, {
       ...publicHeaders,
       "content-type": content ? contentTypes[extname(file.pathname)] || "application/octet-stream" : contentTypes[".html"],
