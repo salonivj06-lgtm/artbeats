@@ -18,6 +18,7 @@
   --page-inset: 54px;
   --wrap-max: 1328px;
   --header-height: 108px;
+  --header-scrolled-height: 72px;
   --header-gap: clamp(.65rem, 1.6vw, 1.5rem);
   color: var(--ink);
   background: var(--canvas);
@@ -25,7 +26,7 @@
   font: 100%/1.6 var(--sans);
   font-synthesis: none;
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-height) + var(--header-gap));
+  scroll-padding-top: var(--header-scrolled-height);
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; min-width: 280px; }
@@ -48,20 +49,26 @@ main:focus { outline: 0; }
 
 .site-header {
   --header-inset: max(var(--page-inset), (100% - var(--wrap-max)) / 2);
+  --header-scrolled-logo: 52px;
   position: sticky;
   top: 0;
   z-index: 5;
+  min-height: calc(var(--header-height) + var(--header-gap));
   padding-top: var(--header-gap);
+  pointer-events: none;
 }
 .header-inner {
+  position: relative;
+  top: 0;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   grid-template-rows: var(--header-height);
   align-items: center;
   column-gap: 1.25rem;
   padding-inline: clamp(1.25rem, 2vw, 2rem);
-  transition: transform .3s ease;
+  transition: top .3s ease, grid-template-rows .3s ease;
 }
+.header-inner > * { pointer-events: auto; }
 .site-header::before {
   content: "";
   position: absolute;
@@ -75,8 +82,10 @@ main:focus { outline: 0; }
   pointer-events: none;
   transition: inset .3s ease, height .3s ease, border-radius .3s ease;
 }
-.site-header.is-scrolled::before { inset: 0 0 auto; height: calc(var(--header-height) + var(--header-gap)); border-radius: 0; }
-.site-header.is-scrolled .header-inner { transform: translateY(calc(var(--header-gap) / -2)); }
+.site-header.is-scrolled::before { inset: 0 0 auto; height: var(--header-scrolled-height); border-radius: 0; }
+.site-header.is-scrolled .header-inner { top: calc(-1 * var(--header-gap)); grid-template-rows: var(--header-scrolled-height); }
+.header-inner .brand img { transition: width .3s ease, height .3s ease; }
+.site-header.is-scrolled .brand img { width: var(--header-scrolled-logo); height: var(--header-scrolled-logo); }
 .brand { justify-self: start; display: inline-flex; align-items: center; gap: .85rem; white-space: nowrap; text-decoration: none; font-size: 2rem; line-height: .95; }
 .brand img { flex: 0 0 auto; }
 .brand img, .studio-mark img {
@@ -268,7 +277,8 @@ textarea { resize: vertical; min-height: 5rem; }
   .art-card-copy { flex-wrap: wrap; }
 }
 @media (max-width: 1080px) {
-  :root { --header-height: 88px; }
+  :root { --header-height: 88px; --header-scrolled-height: 64px; }
+  .site-header { --header-scrolled-logo: 44px; }
   .header-inner { grid-template-columns: minmax(0, 1fr) auto; column-gap: .5rem; }
   .header-inner .brand img { width: 68px; height: 68px; }
   .header-cta { display: none; }
