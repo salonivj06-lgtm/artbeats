@@ -152,24 +152,44 @@ if (carousel) {
 const tiltEffects = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
 for (const item of document.querySelectorAll("[data-tilt]")) {
   let bounds;
-  item.addEventListener("pointerenter", () => {
-    if (!tiltEffects.matches) return;
+  let frame;
+  item.addEventListener("pointerenter", (event) => {
+    if (!tiltEffects.matches || event.pointerType === "touch") return;
     bounds = item.getBoundingClientRect();
     item.classList.add("is-moving");
   });
   item.addEventListener("pointermove", (event) => {
-    if (!bounds || !tiltEffects.matches) return;
-    const x = (event.clientX - bounds.left) / bounds.width - .5;
-    const y = (event.clientY - bounds.top) / bounds.height - .5;
-    item.style.setProperty("--tilt-x", (-y * 8).toFixed(2) + "deg");
-    item.style.setProperty("--tilt-y", (x * 8).toFixed(2) + "deg");
+    if (!bounds || !tiltEffects.matches || event.pointerType === "touch") return;
+    const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+    const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      item.style.setProperty("--tilt-x", (-(y - .5) * 11).toFixed(2) + "deg");
+      item.style.setProperty("--tilt-y", ((x - .5) * 11).toFixed(2) + "deg");
+      item.style.setProperty("--light-x", (x * 100).toFixed(1) + "%");
+      item.style.setProperty("--light-y", (y * 100).toFixed(1) + "%");
+    });
   });
-  item.addEventListener("pointerleave", () => {
+  function resetTilt() {
+    cancelAnimationFrame(frame);
     bounds = null;
     item.classList.remove("is-moving");
     item.style.removeProperty("--tilt-x");
     item.style.removeProperty("--tilt-y");
-  });
+  }
+  item.addEventListener("pointerleave", resetTilt);
+  item.addEventListener("pointercancel", resetTilt);
+}
+
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const reveal = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      if (!entry.target.matches(":focus-within")) entry.target.classList.add("is-revealed");
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: .12 });
+  document.querySelectorAll("[data-reveal]").forEach((item) => reveal.observe(item));
 }
 
 for (const catalog of document.querySelectorAll("[data-catalog]")) {

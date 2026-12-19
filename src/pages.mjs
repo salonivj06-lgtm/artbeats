@@ -104,10 +104,10 @@ export function layout(settings, page, route) {
 }
 
 function artCard(item) {
-  return `<article class="art-card" data-art-card data-category="${esc(item.category)}">
+  return `<article class="art-card" data-art-card data-reveal data-category="${esc(item.category)}">
     <a href="${artworkUrl(item)}" class="art-link">
-      <div class="art-image tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" loading="lazy" width="600" height="650"><span class="availability">${availability[item.status]}</span></div>
-      <div class="art-card-copy"><div><h3>${esc(item.title)}</h3><p>${esc(item.category)} · ${esc(item.medium)}</p></div><span class="art-price">${item.status === "available" ? esc(price(item)) : "View artwork"}</span></div>
+      <div class="art-image"><div class="art-mount tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" loading="lazy" width="600" height="650"></div><span class="availability">${availability[item.status]}</span></div>
+      <div class="art-card-copy"><div><h3>${esc(item.title)}</h3><p>${esc(item.category)} · ${esc(item.medium)}</p></div><span class="art-price">${item.status === "available" ? esc(price(item)) : "View artwork"}<span aria-hidden="true"> ↗</span></span></div>
     </a>
   </article>`;
 }
@@ -140,7 +140,7 @@ export function home(settings, works, posts = []) {
           ${featured.map((item, index) => {
             const position = index === 0 ? "active" : index === 1 ? "next" : index === featured.length - 1 ? "previous" : index === 2 ? "far-next" : "far-previous";
             return `<figure class="hero-slide" data-position="${position}">
-              <div class="hero-art"><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="600" height="650" ${index === 0 ? 'fetchpriority="high"' : 'decoding="async"'}${index ? ' aria-hidden="true"' : ""}></div>
+              <div class="hero-art"><div class="hero-mount tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="600" height="650" ${index === 0 ? 'fetchpriority="high"' : 'decoding="async"'}${index ? ' aria-hidden="true"' : ""}></div></div>
               <figcaption${index ? " inert" : ""}><div><p>${item.status === "preview" ? "Illustrative artwork · " : ""}${esc(item.category)}</p><h2>${esc(item.title)}</h2></div><a href="${artworkUrl(item)}">Artwork details <span aria-hidden="true">↗</span></a></figcaption>
               ${featured.length > 1 ? `<button type="button" class="hero-select" data-carousel-select="${index}" tabindex="-1" aria-label="Show ${esc(item.title)}"></button>` : ""}
             </figure>`;
@@ -165,8 +165,8 @@ export function home(settings, works, posts = []) {
       ${works.length ? '<div class="gallery-grid">' + works.map(artCard).join("") + '</div><p class="sr-only" data-catalog-status aria-live="polite"></p>' : '<p>Original paintings are coming to the gallery. <a href="/contact/">Contact the studio</a> for availability.</p>'}
     </div></section>
     <section class="wrap home-secondary">
-      <div class="feature-panel"><p class="eyebrow"><span></span> Custom commissions</p><h2>Something<br><em>just for you.</em></h2><p>Have a place, colour palette or story in mind? Share your ideas for a one-of-a-kind painting.</p><a class="button cream-button" href="/commissions/">Start a commission</a></div>
-      <div class="feature-panel workshop-panel"><p class="eyebrow"><span></span> Classes &amp; workshops</p><h2>Make space<br><em>to paint.</em></h2><p>Find upcoming art classes and workshops, or ask about future sessions.</p><a class="button outline" href="/workshops/">Explore workshops</a></div>
+      <div class="feature-panel" data-reveal><p class="eyebrow"><span></span> Custom commissions</p><h2>Something<br><em>just for you.</em></h2><p>Have a place, colour palette or story in mind? Share your ideas for a one-of-a-kind painting.</p><a class="button cream-button" href="/commissions/">Start a commission</a></div>
+      <div class="feature-panel workshop-panel" data-reveal><p class="eyebrow"><span></span> Classes &amp; workshops</p><h2>Make space<br><em>to paint.</em></h2><p>Find upcoming art classes and workshops, or ask about future sessions.</p><a class="button outline" href="/workshops/">Explore workshops</a></div>
     </section>
     ${posts.length ? `<section class="journal-section" aria-labelledby="journal-title"><div class="wrap">
       <div class="section-head"><div><p class="eyebrow"><span></span> Blog</p><h2 id="journal-title">From the <em>studio.</em></h2></div><a class="button outline" href="/blog/">Read the blog</a></div>
@@ -176,7 +176,7 @@ export function home(settings, works, posts = []) {
   };
 }
 
-const heading = (label, title, text) => `<div class="page-intro"><p class="eyebrow"><span></span> ${label}</p><h1>${title}</h1><p>${text}</p></div>`;
+const heading = (label, title, text) => `<div class="page-intro" data-reveal><p class="eyebrow"><span></span> ${label}</p><h1>${title}</h1><p>${text}</p></div>`;
 
 function printCard(item, settings) {
   const orders = item.prints.map((variant) => {
@@ -186,8 +186,8 @@ function printCard(item, settings) {
     const orderUrl = settings.whatsapp ? whatsapp(settings, message) : contactUrl("artwork", selection);
     return `<li><span>${esc(variant.size)} <strong>${esc(variantPrice)}</strong></span>${chatLink(orderUrl, `Order ${variant.size}`, "button outline")}</li>`;
   }).join("");
-  return `<article class="art-card print-card" id="${item.id}" data-art-card data-category="${esc(item.category)}">
-    <a class="print-image art-image" href="${artworkUrl(item)}" aria-label="View original painting ${esc(item.title)}"><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="600" height="650" loading="lazy"></a>
+  return `<article class="art-card print-card" id="${item.id}" data-art-card data-reveal data-category="${esc(item.category)}">
+    <a class="print-image art-image" href="${artworkUrl(item)}" aria-label="View original painting ${esc(item.title)}"><div class="art-mount tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="600" height="650" loading="lazy"></div></a>
     <div class="art-card-copy"><div><h3>${esc(item.title)}</h3><p>${esc(item.category)}</p></div></div>
     <ul class="print-options" aria-label="Print sizes and prices for ${esc(item.title)}">${orders}</ul>
   </article>`;
@@ -219,7 +219,7 @@ function faqSection(settings) {
   return `<section class="faq-section wrap" id="faq" aria-labelledby="faq-title" itemscope itemtype="https://schema.org/FAQPage">
     <div class="section-head"><h2 id="faq-title">Frequently asked <em>questions</em></h2><a href="#ask-a-question">Ask a question ↓</a></div>
     <div class="faq-layout">
-      <div class="faq-entries">${faqEntries()}<div data-published-faq></div></div>
+      <div class="faq-entries" data-reveal>${faqEntries()}<div data-published-faq></div></div>
       <form id="ask-a-question" class="form-card" data-inquiry="faq" method="post" action="/api/inquiries">
         <h3>Ask Saloni</h3>
         ${nameEmail}
@@ -246,11 +246,11 @@ export function artworkPage(settings, item, works = []) {
     body: `<div class="wrap detail-page">
       <a class="back-link" href="/#gallery">Back to the gallery</a>
       <div class="detail-grid">
-        <div class="art-viewer">
+        <div class="art-viewer" data-reveal>
           <div class="detail-image tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="720" height="800"></div>
           <button type="button" class="button outline view-button" data-zoom>View artwork up close</button>
         </div>
-        <section class="detail-copy">
+        <section class="detail-copy" data-reveal>
           <p class="eyebrow"><span></span> ${availability[item.status]}</p>
           <h1>${esc(item.title)}</h1><p>${esc(item.description)}</p>
           <dl class="art-facts"><div><dt>Medium</dt><dd>${esc(item.medium)}</dd></div><div><dt>Style</dt><dd>${esc(item.category)}</dd></div>${item.size ? "<div><dt>Size</dt><dd>" + esc(item.size) + "</dd></div>" : ""}</dl>
@@ -335,7 +335,7 @@ export function contact(works, settings) {
 
 function postCard(post, works) {
   const cover = works.find((item) => item.id === post.coverArtwork);
-  return `<article class="post-card"><a href="${postUrl(post)}" class="post-link">
+  return `<article class="post-card" data-reveal><a href="${postUrl(post)}" class="post-link">
     ${cover ? `<div class="post-image"><img src="${esc(cover.image)}" alt="" width="560" height="416" loading="lazy"></div>` : ""}
     <div class="post-copy"><p class="post-meta">${esc(post.category)} <span>·</span> <time datetime="${esc(post.date)}">${dateLabel(post.date)}</time></p>
     <h3>${esc(post.title)}</h3><p>${esc(post.summary)}</p><span class="post-action">Read article</span></div>
@@ -361,7 +361,7 @@ export function blogPost(post, works) {
     image: cover?.image,
     body: `<article class="wrap page-shell blog-post">
       <a class="back-link" href="/blog/">Back to the blog</a>
-      <header class="post-heading"><p class="eyebrow"><span></span> ${esc(post.category)}</p><h1>${esc(post.title)}</h1><p>${esc(post.summary)}</p><time datetime="${esc(post.date)}">${dateLabel(post.date)}</time></header>
+      <header class="post-heading" data-reveal><p class="eyebrow"><span></span> ${esc(post.category)}</p><h1>${esc(post.title)}</h1><p>${esc(post.summary)}</p><time datetime="${esc(post.date)}">${dateLabel(post.date)}</time></header>
       ${cover ? `<figure class="post-figure"><img src="${esc(cover.image)}" alt="${esc(cover.alt)}" width="880" height="500"><figcaption>${esc(cover.title)}${cover.status === "preview" ? " · Illustrative artwork" : ""}</figcaption></figure>` : ""}
       <div class="post-body">${post.sections.map((section) => `<section><h2>${esc(section.title)}</h2>${section.paragraphs.map((paragraph) => "<p>" + esc(paragraph) + "</p>").join("")}</section>`).join("")}
       ${post.ctaUrl && post.ctaLabel ? '<a class="button primary" href="' + esc(post.ctaUrl) + '">' + esc(post.ctaLabel) + '</a>' : ""}</div>
