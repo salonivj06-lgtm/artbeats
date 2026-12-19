@@ -14,6 +14,7 @@ const phoneLink = (number) => {
   return `<a href="tel:+${esc(number)}">+${esc(display)}</a>`;
 };
 const artworkUrl = (item) => "/artwork/" + item.id + "/";
+const printUrl = (item) => "/prints/#" + item.id;
 const postUrl = (post) => "/blog/" + post.id + "/";
 const contactUrl = (key, value) => "/contact/?" + key + "=" + encodeURIComponent(value);
 const dateLabel = (date) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date));
@@ -21,10 +22,10 @@ const price = (item) => item.price == null ? "Price on request" :
   new Intl.NumberFormat("en-IN", { style: "currency", currency: item.currency || "INR", maximumFractionDigits: 2 }).format(item.price);
 const availability = { preview: "Preview artwork", available: "Available", reserved: "Reserved", sold: "Sold" };
 const sampleNotice = "The artwork shown in this preview is illustrative. Saloni’s original paintings will be added here.";
-const navigation = [["/#gallery", "Gallery"], ["/commissions/", "Commissions"], ["/workshops/", "Workshops"], ["/blog/", "Blog"], ["/contact/", "Contact"]];
+const navigation = [["/#gallery", "Original Paintings"], ["/prints/", "Prints"], ["/commissions/", "Commissions"], ["/workshops/", "Workshops"], ["/blog/", "Blog"], ["/contact/", "Contact"]];
 
 function navLinks(current) {
-  const parent = current.startsWith("/blog/") ? "/blog/" : current;
+  const parent = current.startsWith("/artwork/") ? "/#gallery" : current.startsWith("/blog/") ? "/blog/" : current;
   return navigation.map(([href, name]) =>
     '<a href="' + href + '"' + (href === parent ? ' aria-current="' + (href === current ? "page" : "location") + '"' : "") + ">" + name + "</a>").join("");
 }
@@ -100,33 +101,41 @@ function artCard(item) {
   </article>`;
 }
 
+function catalogFilters(items, label) {
+  const categories = [...new Set(items.map((item) => item.category))].sort();
+  if (categories.length < 2) return "";
+  return `<div class="filters" role="group" aria-label="${label}">
+    <button type="button" data-filter="" aria-pressed="true">All</button>
+    ${categories.map((category) => `<button type="button" data-filter="${esc(category)}" aria-pressed="false">${esc(category)}</button>`).join("")}
+  </div>`;
+}
+
 export function home(settings, works, posts = []) {
   const featured = works.find((item) => item.status !== "preview");
   const hero = featured?.image || (settings.previewArt ? "/art/studio-hero.webp" : "");
-  const categories = [...new Set(works.map((item) => item.category))];
   return {
     type: "home",
-    description: "Explore paintings by Saloni Vijay, request a custom commission, and hear about upcoming art workshops.",
+    description: "Explore original paintings and art prints by Saloni Vijay, request a custom commission, and find upcoming workshops.",
     image: hero,
     body: `<section class="hero wrap">
       <div class="hero-copy">
         <p class="eyebrow"><span></span> The studio of Saloni Vijay</p>
         <h1>Art that<br>feels like <em>home.</em></h1>
         <p class="hero-description">Original paintings and personal commissions for spaces, stories, and people you love.</p>
-        <div class="actions"><a class="button primary" href="#gallery">Explore the gallery</a><a class="button text-button" href="/commissions/">Commission a piece</a></div>
+        <div class="actions"><a class="button primary" href="#gallery">Browse original paintings</a><a class="button outline" href="/prints/">Browse prints</a></div>
       </div>
       <figure class="hero-figure">
         ${hero ? `<div class="hero-image tilt ${featured ? "real-hero" : ""}" data-tilt><img src="${esc(hero)}" alt="${esc(featured?.alt || "Framed poppy painting study on a sunlit plaster gallery wall")}" width="1200" height="900" fetchpriority="high"></div>` : '<div class="hero-image studio-mark"><img src="/assets/logo.png" width="280" height="280" alt=""></div>'}
         ${featured ? '<figcaption><span>' + esc(featured.title) + '</span><a href="' + artworkUrl(featured) + '">Artwork details</a></figcaption>' : hero ? '<figcaption><span>Studio gallery preview</span><span>Illustrative artwork</span></figcaption>' : ""}
       </figure>
     </section>
-    <section class="gallery-section" id="gallery" aria-labelledby="gallery-title"><div class="wrap">
+    <section class="gallery-section" id="gallery" aria-labelledby="gallery-title" data-catalog><div class="wrap">
       <div class="section-head">
-        <div><p class="eyebrow"><span></span> The gallery</p><h2 id="gallery-title">On the <em>studio wall.</em></h2></div>
-        ${categories.length > 1 ? '<div class="filters" aria-label="Filter paintings"><button type="button" data-filter="all" aria-pressed="true">All works</button>' + categories.map((category) => '<button type="button" data-filter="' + esc(category) + '" aria-pressed="false">' + esc(category) + "</button>").join("") + "</div>" : ""}
+        <h2 id="gallery-title">Original <em>paintings</em></h2>
+        ${catalogFilters(works, "Filter paintings")}
       </div>
       ${works.length && works.every((item) => item.status === "preview") ? '<p class="preview-note">' + sampleNotice + "</p>" : ""}
-      ${works.length ? '<div class="gallery-grid">' + works.map(artCard).join("") + '</div><p class="sr-only" id="gallery-status" aria-live="polite"></p>' : '<p>Original paintings are coming to the gallery. <a href="/contact/">Contact the studio</a> for availability.</p>'}
+      ${works.length ? '<div class="gallery-grid">' + works.map(artCard).join("") + '</div><p class="sr-only" data-catalog-status aria-live="polite"></p>' : '<p>Original paintings are coming to the gallery. <a href="/contact/">Contact the studio</a> for availability.</p>'}
     </div></section>
     <section class="wrap home-secondary">
       <div class="feature-panel"><p class="eyebrow"><span></span> Custom commissions</p><h2>Something<br><em>just for you.</em></h2><p>Have a place, colour palette or story in mind? Share your ideas for a one-of-a-kind painting.</p><a class="button cream-button" href="/commissions/">Start a commission</a></div>
@@ -140,6 +149,36 @@ export function home(settings, works, posts = []) {
 }
 
 const heading = (label, title, text) => `<div class="page-intro"><p class="eyebrow"><span></span> ${label}</p><h1>${title}</h1><p>${text}</p></div>`;
+
+function printCard(item, settings) {
+  const orders = item.prints.map((variant) => {
+    const variantPrice = price({ price: variant.price, currency: item.currency });
+    const selection = `${item.title} print · ${variant.size} · ${variantPrice}`;
+    const message = `Hi Saloni! I’d like to order this art print: ${selection}. Could you confirm availability, delivery and payment?\n${new URL(printUrl(item), settings.domain)}`;
+    const orderUrl = settings.whatsapp ? whatsapp(settings, message) : contactUrl("artwork", selection);
+    return `<li><span>${esc(variant.size)} <strong>${esc(variantPrice)}</strong></span>${chatLink(orderUrl, `Order ${variant.size}`, "button outline")}</li>`;
+  }).join("");
+  return `<article class="art-card print-card" id="${item.id}" data-art-card data-category="${esc(item.category)}">
+    <a class="print-image art-image" href="${artworkUrl(item)}" aria-label="View original painting ${esc(item.title)}"><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="600" height="650" loading="lazy"></a>
+    <div class="art-card-copy"><div><h3>${esc(item.title)}</h3><p>${esc(item.category)}</p></div></div>
+    <ul class="print-options" aria-label="Print sizes and prices for ${esc(item.title)}">${orders}</ul>
+  </article>`;
+}
+
+export function prints(settings, works) {
+  const editions = works.filter((item) => item.prints?.length);
+  return {
+    title: "Prints",
+    description: "Shop prints of original paintings by Saloni Vijay. See available sizes and prices for each artwork.",
+    image: editions[0]?.image,
+    body: `<section class="wrap page-shell" data-catalog>
+      ${heading("Shop", "Art <em>prints</em>", editions.length ? "Choose a size below each print." + (settings.whatsapp ? " Order through WhatsApp to arrange delivery and payment." : " Contact the studio to arrange delivery and payment.") : "Prints of selected original paintings will be listed here as they become available.")}
+      ${editions.length ? `${catalogFilters(editions, "Filter prints")}
+        <div class="gallery-grid print-grid">${editions.map((item) => printCard(item, settings)).join("")}</div>
+        <p class="sr-only" data-catalog-status aria-live="polite"></p>` : `<a class="button outline" href="/#gallery">Browse original paintings</a>`}
+    </section>`,
+  };
+}
 const nameEmail = `<div class="form-row"><label>Your name <input name="name" autocomplete="name" required maxlength="100"></label><label>Email address <input type="email" name="email" autocomplete="email" required maxlength="254"></label></div>`;
 const formEnd = (label) => `<div class="trap" aria-hidden="true"><label>Leave this field empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
   <noscript><p class="form-note">Enable JavaScript to submit this form, or contact Saloni on WhatsApp.</p></noscript>
@@ -171,6 +210,7 @@ export function artworkPage(settings, item, works = []) {
           <h1>${esc(item.title)}</h1><p>${esc(item.description)}</p>
           <dl class="art-facts"><div><dt>Medium</dt><dd>${esc(item.medium)}</dd></div><div><dt>Style</dt><dd>${esc(item.category)}</dd></div>${item.size ? "<div><dt>Size</dt><dd>" + esc(item.size) + "</dd></div>" : ""}</dl>
           ${canBuy ? '<p class="price-large">' + esc(price(item)) + '</p><div class="actions">' + chatLink(whatsapp(settings, message), settings.whatsapp ? "Checkout on WhatsApp" : "Ask about buying") + '<a class="button outline" href="' + contactUrl("artwork", item.title) + '">Inquire on the website</a></div><p class="form-note">Confirm availability, delivery and payment with Saloni in WhatsApp.</p>' : preview ? '<p class="form-note">' + sampleNotice + '</p><a class="button primary" href="/commissions/">Ask about a similar piece</a>' : '<a class="button primary" href="/commissions/">Commission a similar piece</a>'}
+          ${!preview && item.prints?.length ? `<p><a href="${printUrl(item)}">View print sizes and prices</a></p>` : ""}
         </section>
       </div>
       ${next ? `<nav class="artwork-next" aria-label="Keep exploring"><div><p class="eyebrow"><span></span> Next artwork</p><h2>${esc(next.title)}</h2></div><a class="button outline" href="${artworkUrl(next)}">View next artwork</a></nav>` : ""}

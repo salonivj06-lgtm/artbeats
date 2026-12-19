@@ -28,7 +28,7 @@ Upload a photo to [public/art](public/art/) with **Add file → Upload files**. 
 {
   "id": "my-painting",
   "title": "My Painting",
-  "category": "Botanical",
+  "category": "Floral",
   "medium": "Acrylic on canvas",
   "size": "40 × 50 cm",
   "price": 6500,
@@ -45,6 +45,21 @@ Upload a photo to [public/art](public/art/) with **Add file → Upload files**. 
 - Set `price` to `null` to show **Price on request**.
 - The first original in the list is featured on the homepage. Set `previewArt` to `false` in [content/studio.json](content/studio.json) to hide all illustrative artwork. You can set it back to `true` while previewing the sample designs.
 - Choose **Commit changes** to publish through the linked Cloudflare project. Make sure the photo is uploaded before committing its listing.
+
+## Offer prints of a painting
+
+Upload the painting photo and add its original listing as described above. Use a consistent `category` such as Portrait, Landscape, Floral, or Abstract so the painting appears under the same filter in both sections.
+
+In [content/artworks.json](content/artworks.json), add a `prints` array inside that painting’s entry. Each object sets the printed dimensions and the price in the painting’s `currency`, which defaults to INR. Replace these example sizes and prices with yours before publishing.
+
+```json
+"prints": [
+  { "size": "8 × 10 in", "price": 750 },
+  { "size": "12 × 16 in", "price": 1250 }
+]
+```
+
+Add a comma after the field immediately before `prints` if you insert it at the end of the entry. The site reuses the original’s title, category, and photo. Each size has its own order link that opens WhatsApp with the painting title, print size, and price filled in. The original can be sold while its prints remain available. Remove a size from the array to stop offering it, or remove the array to take the painting out of Prints.
 
 ## Announce a class or workshop
 

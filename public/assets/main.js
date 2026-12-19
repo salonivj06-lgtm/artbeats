@@ -52,15 +52,19 @@ for (const item of document.querySelectorAll("[data-tilt]")) {
   });
 }
 
-const filters = [...document.querySelectorAll("[data-filter]")];
-const cards = [...document.querySelectorAll("[data-art-card]")];
-for (const button of filters) {
-  button.addEventListener("click", () => {
-    for (const filter of filters) filter.setAttribute("aria-pressed", String(filter === button));
-    for (const card of cards) card.hidden = button.dataset.filter !== "all" && card.dataset.category !== button.dataset.filter;
-    const count = cards.filter((card) => !card.hidden).length;
-    document.querySelector("#gallery-status").textContent = count + (count === 1 ? " artwork shown." : " artworks shown.");
-  });
+for (const catalog of document.querySelectorAll("[data-catalog]")) {
+  const filters = catalog.querySelectorAll("[data-filter]");
+  const cards = [...catalog.querySelectorAll("[data-art-card]")];
+  const status = catalog.querySelector("[data-catalog-status]");
+  for (const button of filters) {
+    button.addEventListener("click", () => {
+      const category = button.dataset.filter;
+      for (const filter of filters) filter.setAttribute("aria-pressed", String(filter === button));
+      for (const card of cards) card.hidden = Boolean(category) && card.dataset.category !== category;
+      const count = cards.filter((card) => !card.hidden).length;
+      status.textContent = count + (count === 1 ? " result shown." : " results shown.");
+    });
+  }
 }
 
 const artDialog = document.querySelector(".art-dialog");

@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { artworkPage, home, commission, workshops, contact, blog, blogPost, studio, privacy, notFound, layout } from "../src/pages.mjs";
+import { artworkPage, home, prints, commission, workshops, contact, blog, blogPost, studio, privacy, notFound, layout } from "../src/pages.mjs";
 
 const root = new URL("../", import.meta.url);
 const path = (name) => new URL(name, root);
@@ -23,6 +23,17 @@ for (const item of catalog) {
   ids.add(item.id);
   if (!["available", "reserved", "sold", "preview"].includes(item.status)) throw new Error("Invalid availability for " + item.id);
   if (item.price != null && (!Number.isFinite(item.price) || item.price <= 0)) throw new Error("Invalid price for " + item.id);
+  if (item.prints !== undefined && !Array.isArray(item.prints)) throw new Error("Use an array of print sizes and prices for " + item.id);
+  if (item.status === "preview" && item.prints?.length) throw new Error("Prints must use an original painting, not a preview: " + item.id);
+  const printSizes = new Set();
+  for (const variant of item.prints ?? []) {
+    const size = typeof variant?.size === "string" ? variant.size.trim() : "";
+    if (!size || printSizes.has(size.toLowerCase()) || !Number.isFinite(variant.price) || variant.price <= 0) {
+      throw new Error("Each print option needs a unique size and a positive price for " + item.id);
+    }
+    variant.size = size;
+    printSizes.add(size.toLowerCase());
+  }
   if (!/^\/art\/[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(item.image) || item.image.includes("..")) {
     throw new Error("Use a local image under public/art for " + item.id);
   }
@@ -46,6 +57,7 @@ await cp(path("public/"), dist, { recursive: true });
 
 const pages = [
   ["", home(settings, works, posts)],
+  ["prints/", prints(settings, works)],
   ["commissions/", commission(works)],
   ["workshops/", workshops(events)],
   ["contact/", contact(works, settings)],
