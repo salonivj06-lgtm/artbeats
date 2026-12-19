@@ -26,7 +26,7 @@ function navLinks(current) {
 export function layout(settings, page, route) {
   const title = page.title ? page.title + " | " + settings.name : settings.name + " | Paintings by Saloni Vijay";
   const canonical = new URL(route, settings.domain);
-  const ogImage = new URL(page.image || (settings.previewArt ? "/art/studio-hero.webp" : "/assets/mark.svg"), settings.domain);
+  const ogImage = new URL(page.image || (settings.previewArt ? "/art/studio-hero.webp" : "/assets/logo.png"), settings.domain);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -43,7 +43,9 @@ export function layout(settings, page, route) {
   <meta property="og:type" content="website">
   <meta property="og:url" content="${esc(canonical)}">
   <meta property="og:image" content="${esc(ogImage)}">
-  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/logo-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/assets/logo-180.png" sizes="180x180">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -54,7 +56,7 @@ export function layout(settings, page, route) {
   <a href="#main" class="skip-link">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/" aria-label="${esc(settings.name)} home"><span class="brand-symbol"><img src="/assets/mark.svg" width="35" height="35" alt=""></span><span>Art Beats <i>by Saloni</i></span></a>
+      <a class="brand" href="/" aria-label="${esc(settings.name)} home"><span class="brand-symbol"><img src="/assets/logo.png" width="46" height="46" alt="" decoding="async"></span><span>Art Beats <i>by Saloni</i></span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
       <nav class="nav" id="main-nav" aria-label="Main navigation">${navLinks(route)}
         ${page.type !== "studio" && settings.whatsapp ? chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), "Chat on WhatsApp", "button outline mobile-chat") : ""}
@@ -65,7 +67,7 @@ export function layout(settings, page, route) {
   <main id="main" tabindex="-1">${page.body}</main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div><a class="brand footer-brand" href="/"><img src="/assets/mark.svg" width="35" height="35" alt=""><span>Art Beats <i>by Saloni</i></span></a><p>The painting studio of Saloni Vijay.</p>${settings.email ? '<a class="footer-email" href="mailto:' + esc(settings.email) + '">' + esc(settings.email) + '</a>' : ""}</div>
+      <div><a class="brand footer-brand" href="/"><img src="/assets/logo.png" width="46" height="46" alt="" decoding="async"><span>Art Beats <i>by Saloni</i></span></a><p>The painting studio of Saloni Vijay.</p>${settings.email ? '<a class="footer-email" href="mailto:' + esc(settings.email) + '">' + esc(settings.email) + '</a>' : ""}</div>
       <nav class="footer-nav" aria-label="Footer navigation">${navLinks(route)}${settings.instagram ? '<a href="' + esc(settings.instagram) + '">Instagram</a>' : ""}</nav>
       <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/privacy/">Privacy</a><a href="/studio/">Studio inbox</a></div>
     </div>
@@ -99,7 +101,7 @@ export function home(settings, works, posts = []) {
         <div class="actions"><a class="button primary" href="#gallery">Explore the gallery</a><a class="button text-button" href="/commissions/">Commission a piece</a></div>
       </div>
       <figure class="hero-figure">
-        ${hero ? `<div class="hero-image tilt ${featured ? "real-hero" : ""}" data-tilt><img src="${esc(hero)}" alt="${esc(featured?.alt || "Framed poppy painting study on a sunlit plaster gallery wall")}" width="1200" height="900" fetchpriority="high"></div>` : '<div class="hero-image studio-mark"><img src="/assets/mark.svg" width="140" height="140" alt=""></div>'}
+        ${hero ? `<div class="hero-image tilt ${featured ? "real-hero" : ""}" data-tilt><img src="${esc(hero)}" alt="${esc(featured?.alt || "Framed poppy painting study on a sunlit plaster gallery wall")}" width="1200" height="900" fetchpriority="high"></div>` : '<div class="hero-image studio-mark"><img src="/assets/logo.png" width="280" height="280" alt=""></div>'}
         ${featured ? '<figcaption><span>' + esc(featured.title) + '</span><a href="' + artworkUrl(featured) + '">Artwork details</a></figcaption>' : hero ? '<figcaption><span>Studio gallery preview</span><span>Illustrative artwork</span></figcaption>' : ""}
       </figure>
     </section>

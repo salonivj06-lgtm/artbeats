@@ -43,7 +43,7 @@ main:focus { outline: 0; }
 .site-header { border-bottom: 1px solid var(--line); background: var(--deep); }
 .header-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 78px; gap: 1.6rem; }
 .brand { justify-self: start; display: inline-flex; align-items: center; gap: .65rem; white-space: nowrap; text-decoration: none; font-size: 1.7rem; line-height: 1; }
-.brand img { border-radius: 12px; flex: 0 0 auto; }
+.brand img { border-radius: 10px; border: 1px solid #4e323f80; box-shadow: 0 2px 10px #00000055; flex: 0 0 auto; object-fit: cover; }
 .brand i { color: var(--peach); }
 .nav, .footer-nav { display: flex; gap: clamp(1.05rem, 2.8vw, 3rem); align-items: center; }
 .nav a, .footer-nav a { text-decoration: none; font-weight: 600; font-size: .875rem; }
@@ -76,7 +76,7 @@ body[data-page="home"] main { background: radial-gradient(ellipse 72rem 36rem at
 .hero-image.real-hero { background: radial-gradient(ellipse at 40% 18%, #553145, var(--warm-panel)); padding: 5% 20%; }
 .hero-image.real-hero img { object-fit: contain; filter: drop-shadow(7px 11px 9px #0e060bc0); }
 .hero-image.studio-mark { display: grid; place-items: center; }
-.hero-image.studio-mark img { width: 25%; height: auto; box-shadow: 8px 14px 23px #10071170; border-radius: 31%; }
+.hero-image.studio-mark img { width: min(44%, 280px); height: auto; box-shadow: 8px 14px 23px #10071170; border-radius: 14%; border: 1px solid var(--line); }
 .hero-figure figcaption { display: flex; justify-content: space-between; gap: .5rem; padding: .62rem 0 0; color: var(--muted); font-size: .75rem; }
 .hero-figure figcaption > :first-child { text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
 .tilt { transform: perspective(950px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform .28s ease-out, box-shadow .28s ease-out; }
@@ -247,6 +247,7 @@ textarea { resize: vertical; min-height: 5rem; }
   .gallery-grid, .home-secondary, .form-row { grid-template-columns: 1fr; }
   .art-card-copy { flex-wrap: nowrap; }
   .header-inner .brand { font-size: 1.46rem; }
+  .header-inner .brand img { width: 40px; height: 40px; }
   .detail-copy h1, .page-intro h1 { font-size: clamp(3.4rem, 15vw, 4.4rem); }
   .footer-bottom span { width: 100%; }
   .nav .mobile-chat { margin-left: 0; }
