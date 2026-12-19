@@ -7,6 +7,8 @@ const whatsapp = (settings, message) => settings.whatsapp
 const chatLink = (url, label, className = "button primary") =>
   '<a class="' + className + '" href="' + esc(url) + '"' +
   (url.startsWith("https://wa.me/") ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + esc(label) + "</a>";
+const instagramLink = (handle) =>
+  `<a href="https://www.instagram.com/${encodeURIComponent(handle)}/">@${esc(handle)}</a>`;
 const artworkUrl = (item) => "/artwork/" + item.id + "/";
 const postUrl = (post) => "/blog/" + post.id + "/";
 const contactUrl = (key, value) => "/contact/?" + key + "=" + encodeURIComponent(value);
@@ -68,8 +70,15 @@ export function layout(settings, page, route) {
   <main id="main" tabindex="-1">${page.body}</main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div><a class="brand footer-brand" href="/"><img src="/assets/brand-mark.webp" width="64" height="64" alt="" loading="lazy" decoding="async">${wordmark}</a><p>The painting studio of Saloni Vijay.</p>${settings.email ? '<a class="footer-email" href="mailto:' + esc(settings.email) + '">' + esc(settings.email) + '</a>' : ""}</div>
-      <nav class="footer-nav" aria-label="Footer navigation">${navLinks(route)}${settings.instagram ? '<a href="' + esc(settings.instagram) + '">Instagram</a>' : ""}</nav>
+      <div>
+        <a class="brand footer-brand" href="/"><img src="/assets/brand-mark.webp" width="64" height="64" alt="" loading="lazy" decoding="async">${wordmark}</a>
+        <p>The painting studio of Saloni Vijay.</p>
+        <div class="footer-contacts">
+          ${settings.email ? `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>` : ""}
+          ${settings.instagram ? instagramLink(settings.instagram) : ""}
+        </div>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">${navLinks(route)}</nav>
       <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/privacy/">Privacy</a><a href="/studio/">Studio inbox</a></div>
     </div>
   </footer>
@@ -217,7 +226,8 @@ export function contact(works, settings) {
       <div class="form-layout">
         <aside class="side-panel"><h2>Chat with Saloni</h2><p>For availability, delivery and payment arrangements, start a WhatsApp conversation with the studio.</p>
         ${settings.whatsapp ? chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), "Chat on WhatsApp", "button outline") : ""}
-        ${settings.email ? `<div class="email-panel"><h3>Email the studio</h3><a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a></div>` : ""}
+        ${settings.email ? `<div class="contact-method"><h3>Email the studio</h3><a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a></div>` : ""}
+        ${settings.instagram ? `<div class="contact-method"><h3>Instagram</h3>${instagramLink(settings.instagram)}</div>` : ""}
         <p>For a custom painting, the <a href="/commissions/">commission form</a> has space for your ideas and references.</p></aside>
         <form class="form-card" data-inquiry="general" method="post" action="/api/inquiries">
           <h2>Send an inquiry</h2>${nameEmail}
