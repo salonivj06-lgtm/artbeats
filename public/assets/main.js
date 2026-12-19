@@ -50,10 +50,16 @@ if (carousel) {
   const stage = carousel.querySelector("[data-carousel-stage]");
   const counter = carousel.querySelector("[data-carousel-counter]");
   const status = carousel.querySelector("[data-carousel-status]");
+  const playback = carousel.querySelector("[data-carousel-playback]");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let current = 0;
   let touchStart;
+  let timer;
+  let playing = !reducedMotion.matches;
+  let inView = false;
+  let mouseOverStage = false;
 
-  function showPainting(index) {
+  function showPainting(index, announce = true) {
     const wrap = (number) => (number + slides.length) % slides.length;
     const next = wrap(index);
     const previousSlide = slides[current];
@@ -63,14 +69,63 @@ if (carousel) {
     current = next;
     slides.forEach((slide, i) => {
       const active = i === current;
-      slide.dataset.position = active ? "active" : i === wrap(current + 1) ? "next" : i === wrap(current - 1) ? "previous" : "away";
+      if (active) slide.dataset.position = "active";
+      else if (i === wrap(current + 1)) slide.dataset.position = "next";
+      else if (i === wrap(current - 1)) slide.dataset.position = "previous";
+      else slide.dataset.position = i === wrap(current + 2) ? "far-next" : "far-previous";
       slide.querySelector("figcaption").inert = !active;
       slide.querySelector("img").setAttribute("aria-hidden", String(!active));
     });
     counter.textContent = `${current + 1} / ${slides.length}`;
-    status.textContent = `${slides[current].querySelector("h2").textContent}, painting ${current + 1} of ${slides.length}.`;
+    if (announce) status.textContent = `${slides[current].querySelector("h2").textContent}, painting ${current + 1} of ${slides.length}.`;
+    scheduleNextPainting();
   }
 
+  function scheduleNextPainting() {
+    clearTimeout(timer);
+    if (playing && inView && !mouseOverStage && !document.hidden) {
+      timer = setTimeout(() => showPainting(current + 1, false), 3200);
+    }
+  }
+
+  function setPlayback(enabled) {
+    playing = enabled;
+    playback.textContent = playing ? "Pause" : "Play";
+    playback.setAttribute("aria-label", playing ? "Pause slideshow" : "Play slideshow");
+    scheduleNextPainting();
+  }
+
+  for (const slide of slides) {
+    const img = slide.querySelector("img");
+    const setOrientation = () => {
+      slide.dataset.orientation = img.naturalWidth > img.naturalHeight ? "landscape" : "portrait";
+    };
+    if (img.complete) setOrientation();
+    else img.addEventListener("load", setOrientation, { once: true });
+  }
+
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    scheduleNextPainting();
+  }, { threshold: .25 }).observe(stage);
+  document.addEventListener("visibilitychange", scheduleNextPainting);
+  reducedMotion.addEventListener("change", (event) => setPlayback(!event.matches));
+  setPlayback(playing);
+
+  playback.addEventListener("click", () => setPlayback(!playing));
+  carousel.addEventListener("focusin", (event) => {
+    if (event.target !== playback && event.target.matches(":focus-visible")) setPlayback(false);
+  });
+  stage.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse") return;
+    mouseOverStage = true;
+    scheduleNextPainting();
+  });
+  stage.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "mouse") return;
+    mouseOverStage = false;
+    scheduleNextPainting();
+  });
   carousel.addEventListener("click", (event) => {
     const button = event.target.closest("[data-carousel-step], [data-carousel-select]");
     if (button) showPainting(button.hasAttribute("data-carousel-step") ? current + Number(button.dataset.carouselStep) : Number(button.dataset.carouselSelect));

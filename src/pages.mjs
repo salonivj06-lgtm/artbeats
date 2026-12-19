@@ -135,7 +135,7 @@ export function home(settings, works, posts = []) {
       ${featured.length ? `<div class="hero-carousel"${featured.length > 1 ? ' data-carousel role="region" aria-roledescription="carousel" aria-label="Featured paintings"' : ""}>
         <div class="hero-stage" data-carousel-stage>
           ${featured.map((item, index) => {
-            const position = index === 0 ? "active" : index === 1 ? "next" : index === featured.length - 1 ? "previous" : "away";
+            const position = index === 0 ? "active" : index === 1 ? "next" : index === featured.length - 1 ? "previous" : index === 2 ? "far-next" : "far-previous";
             return `<figure class="hero-slide" data-position="${position}">
               <div class="hero-art"><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="600" height="650" ${index === 0 ? 'fetchpriority="high"' : 'decoding="async"'}${index ? ' aria-hidden="true"' : ""}></div>
               <figcaption${index ? " inert" : ""}><div><p>${item.status === "preview" ? "Illustrative artwork · " : ""}${esc(item.category)}</p><h2>${esc(item.title)}</h2></div><a href="${artworkUrl(item)}">Artwork details <span aria-hidden="true">↗</span></a></figcaption>
@@ -147,6 +147,7 @@ export function home(settings, works, posts = []) {
           <button type="button" data-carousel-step="-1" aria-label="Previous painting">‹</button>
           <span data-carousel-counter>1 / ${featured.length}</span>
           <button type="button" data-carousel-step="1" aria-label="Next painting">›</button>
+          <button type="button" class="hero-playback" data-carousel-playback aria-label="Pause slideshow">Pause</button>
         </div><p class="sr-only" data-carousel-status aria-live="polite"></p>` : ""}
       </div>` : '<div class="hero-studio-mark"><img src="/assets/brand-mark.webp" width="280" height="280" alt=""></div>'}
       <a class="hero-gallery-link" href="#gallery">Explore the gallery <span aria-hidden="true">↓</span></a>
