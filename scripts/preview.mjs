@@ -44,11 +44,26 @@ const contentTypes = {
   ".txt": "text/plain; charset=utf-8",
 };
 const headerText = await readFile(new URL("_headers", dist), "utf8");
-const [firstRule] = headerText.trim().split(/\r?\n(?=\/)/);
-const publicHeaders = Object.fromEntries(firstRule.split(/\r?\n/).slice(1).map((line) => {
-  const separator = line.indexOf(":");
-  return [line.slice(0, separator).trim(), line.slice(separator + 1).trim()];
-}));
+const headerRules = headerText.trim().split(/\r?\n(?=\/)/).map((block) => block.split(/\r?\n/));
+
+function headersFor(pathname) {
+  const headers = {};
+  for (const [path, ...directives] of headerRules) {
+    const matches = path.endsWith("*") ? pathname.startsWith(path.slice(0, -1)) : path === pathname;
+    if (!matches) continue;
+    for (const directive of directives.map((line) => line.trim()).filter(Boolean)) {
+      if (directive.startsWith("! ")) {
+        delete headers[directive.slice(2).toLowerCase()];
+      } else {
+        const separator = directive.indexOf(":");
+        const name = directive.slice(0, separator).toLowerCase();
+        const value = directive.slice(separator + 1).trim();
+        headers[name] = headers[name] ? headers[name] + ", " + value : value;
+      }
+    }
+  }
+  return headers;
+}
 
 createServer(async (req, res) => {
   try {
@@ -78,10 +93,9 @@ createServer(async (req, res) => {
       content = content.toString().replace("<div data-published-faq></div>", () => `<div data-published-faq>${entries}</div>`);
     }
     res.writeHead(content ? 200 : 404, {
-      ...publicHeaders,
+      ...headersFor(pathname.endsWith("/") || extname(pathname) ? pathname : pathname + "/"),
       "content-type": content ? contentTypes[extname(file.pathname)] || "application/octet-stream" : contentTypes[".html"],
       "cache-control": "no-store",
-      ...(pathname.startsWith("/studio") ? { "x-robots-tag": "noindex, nofollow" } : {}),
     });
     res.end(req.method === "HEAD" ? undefined : (content || await readFile(new URL("404.html", dist))));
   } catch {

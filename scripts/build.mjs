@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { artworkPage, home, prints, commission, workshops, contact, blog, blogPost, studio, privacy, notFound, layout } from "../src/pages.mjs";
+import { artworkPage, home, prints, wallPreview, commission, workshops, contact, blog, blogPost, studio, privacy, notFound, layout } from "../src/pages.mjs";
 
 const root = new URL("../", import.meta.url);
 const path = (name) => new URL(name, root);
@@ -21,6 +21,7 @@ if (process.env.CF_PAGES_BRANCH === "main" && (process.env.STUDIO_ADMIN_TOKEN?.l
 settings.assetVersion = createHash("sha256")
   .update(await readFile(path("public/assets/style.css")))
   .update(await readFile(path("public/assets/main.js")))
+  .update(await readFile(path("public/assets/wall-preview.js")))
   .digest("hex").slice(0, 12);
 if (settings.email && !/^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/.test(settings.email)) {
   throw new Error("Use a valid email address in STUDIO_CONTACT_EMAIL.");
@@ -68,6 +69,7 @@ await cp(path("public/"), dist, { recursive: true });
 const pages = [
   ["", home(settings, works, posts)],
   ["prints/", prints(settings, works)],
+  ["view-on-your-wall/", wallPreview(works)],
   ["commissions/", commission(works)],
   ["workshops/", workshops(events)],
   ["contact/", contact(works, settings)],

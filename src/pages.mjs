@@ -19,6 +19,11 @@ const phoneLink = (number) => {
 };
 const artworkUrl = (item) => "/artwork/" + item.id + "/";
 const printUrl = (item) => "/prints/#" + item.id;
+const wallPath = "/view-on-your-wall/";
+const wallUrl = (item, variantIndex) => wallPath + "?artwork=" + item.id +
+  (variantIndex === undefined ? "" : "&print=" + (variantIndex + 1));
+const wallTitle = "How It Looks on Your Wall";
+const sampleRoom = "/assets/wall-preview-room.webp";
 const postUrl = (post) => "/blog/" + post.id + "/";
 const contactUrl = (key, value) => "/contact/?" + key + "=" + encodeURIComponent(value);
 const dateLabel = (date) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date));
@@ -31,7 +36,8 @@ const navigation = [["/commissions/", "Commissions"], ["/workshops/", "Workshops
 function collectionLinks(current) {
   const originals = current === "/" || current.startsWith("/artwork/");
   return `<a href="/#gallery"${originals ? ' aria-current="location"' : ""}>Original Paintings</a>
-    <a href="/prints/"${current === "/prints/" ? ' aria-current="page"' : ""}>Prints</a>`;
+    <a href="/prints/"${current === "/prints/" ? ' aria-current="page"' : ""}>Prints</a>
+    <a href="${wallPath}"${current === wallPath ? ' aria-current="page"' : ""}>${wallTitle}</a>`;
 }
 
 function navLinks(current) {
@@ -70,6 +76,7 @@ export function layout(settings, page, route) {
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css${assetVersion}">
   <script type="module" src="/assets/main.js${assetVersion}"></script>
+  ${page.type === "wall" ? `<script type="module" src="/assets/wall-preview.js${assetVersion}"></script>` : ""}
 </head>
 <body${page.type ? ' data-page="' + page.type + '"' : ""}>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -166,6 +173,7 @@ export function home(settings, works, posts = []) {
       ${works.length && works.every((item) => item.status === "preview") ? '<p class="preview-note">' + sampleNotice + "</p>" : ""}
       ${works.length ? '<div class="gallery-grid">' + works.map(artCard).join("") + '</div><p class="sr-only" data-catalog-status aria-live="polite"></p>' : '<p>Original paintings are coming to the gallery. <a href="/contact/">Contact the studio</a> for availability.</p>'}
     </div></section>
+    ${(originals[0] || works[0]) ? wallFeature(originals[0] || works[0]) : ""}
     <section class="wrap home-secondary">
       <div class="feature-panel" data-reveal><p class="eyebrow"><span></span> Custom commissions</p><h2>Something<br><em>just for you.</em></h2><p>Have a place, colour palette or story in mind? Share your ideas for a one-of-a-kind painting.</p><a class="button cream-button" href="/commissions/">Start a commission</a></div>
       <div class="feature-panel workshop-panel" data-reveal><p class="eyebrow"><span></span> Classes &amp; workshops</p><h2>Make space<br><em>to paint.</em></h2><p>Find upcoming art classes and workshops, or ask about future sessions.</p><a class="button outline" href="/workshops/">Explore workshops</a></div>
@@ -181,12 +189,14 @@ export function home(settings, works, posts = []) {
 const heading = (label, title, text) => `<div class="page-intro" data-reveal><p class="eyebrow"><span></span> ${label}</p><h1>${title}</h1><p>${text}</p></div>`;
 
 function printCard(item, settings) {
-  const orders = item.prints.map((variant) => {
+  const orders = item.prints.map((variant, index) => {
     const variantPrice = price({ price: variant.price, currency: item.currency });
     const selection = `${item.title} print · ${variant.size} · ${variantPrice}`;
     const message = `Hello Saloni,\nI’d like to order this edition — ${selection}.\nCould you please confirm availability and share the delivery and payment details?\n${new URL(printUrl(item), settings.domain)}`;
     const orderUrl = settings.whatsapp ? whatsapp(settings, message) : contactUrl("artwork", selection);
-    return `<li><span>${esc(variant.size)} <strong>${esc(variantPrice)}</strong></span>${chatLink(orderUrl, `Order ${variant.size}`, "button outline")}</li>`;
+    return `<li><span>${esc(variant.size)} <strong>${esc(variantPrice)}</strong></span>
+      <div class="print-option-actions">${chatLink(orderUrl, `Order ${variant.size}`, "button outline")}
+      <a class="wall-inline-link" href="${esc(wallUrl(item, index))}" aria-label="View ${esc(item.title)} print in ${esc(variant.size)} on your wall">View on your wall</a></div></li>`;
   }).join("");
   return `<article class="art-card print-card" id="${item.id}" data-art-card data-reveal data-category="${esc(item.category)}">
     <a class="print-image art-image" href="${artworkUrl(item)}" aria-label="View original painting ${esc(item.title)}"><div class="art-mount tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="600" height="650" loading="lazy"></div></a>
@@ -207,6 +217,79 @@ export function prints(settings, works) {
       ${editions.length ? `${catalogFilters(editions, "Filter prints")}
         <div class="gallery-grid print-grid">${editions.map((item) => printCard(item, settings)).join("")}</div>
         <p class="sr-only" data-catalog-status aria-live="polite"></p>` : ""}
+    </section>`,
+  };
+}
+
+function wallRoom(item, lazy = false) {
+  return `<div class="wall-scene" aria-hidden="true">
+    <img class="wall-room" src="${sampleRoom}" alt="" width="1440" height="960"${lazy ? ' loading="lazy" decoding="async"' : ""}>
+    <img class="wall-hanging" src="${esc(item.image)}" alt=""${lazy ? ' loading="lazy" decoding="async"' : ""}>
+  </div>`;
+}
+
+function wallFeature(item) {
+  return `<section class="wall-feature" id="wall-preview" aria-labelledby="wall-feature-title"><div class="wrap wall-feature-inner">
+    <div class="wall-feature-copy">
+      <h2 id="wall-feature-title">How It Looks<br> on <em>Your Wall</em></h2>
+      <p>See how an original or print fits your space. Use your camera or a photo of your wall, then move and resize the artwork.</p>
+      <a class="button cream-button" href="${wallPath}">Try the wall preview <span aria-hidden="true">↗</span></a>
+    </div>
+    ${wallRoom(item, true)}
+  </div></section>`;
+}
+
+export function wallPreview(works) {
+  const first = works.find((item) => item.status !== "preview") || works[0];
+  return {
+    title: wallTitle,
+    type: first ? "wall" : undefined,
+    description: "Preview Saloni’s original paintings and prints on your own wall using your camera or a room photo.",
+    image: sampleRoom,
+    body: `<section class="wrap page-shell wall-page" aria-labelledby="wall-title">
+      <div class="page-intro wall-intro"><h1 id="wall-title">How It Looks on <em>Your Wall</em></h1>
+      ${first ? "<p>Try an artwork in the sample room, or see it on your own wall.</p>" : '<p>Artworks will be available to preview as they’re added to the <a href="/#gallery">gallery</a>.</p>'}</div>
+      ${first ? `<div class="wall-editor" data-wall-preview>
+        <div class="wall-visual">
+          <div class="wall-stage">
+            ${wallRoom(first)}
+            <canvas data-wall-canvas tabindex="0" role="img" aria-label="Wall preview" aria-describedby="wall-position-help" hidden></canvas>
+            <video data-wall-video muted autoplay playsinline hidden></video>
+          </div>
+          <p class="wall-caption" data-wall-source>Sample room</p>
+          <p id="wall-position-help" class="wall-caption" hidden>Tap or drag to place the artwork. Use the arrow keys on the preview to move it with a keyboard.</p>
+        </div>
+        <div class="wall-controls" data-wall-controls hidden>
+          <fieldset class="wall-control-group">
+            <legend>Your wall</legend>
+            <div class="wall-source-actions">
+              <button type="button" class="button cream-button" data-wall-camera>Use camera</button>
+              <button type="button" class="button outline" data-wall-photo>Choose a photo</button>
+              <button type="button" class="button cream-button" data-wall-capture hidden>Take photo</button>
+              <button type="button" class="button outline" data-wall-stop hidden>Turn camera off</button>
+              <button type="button" class="wall-inline-link" data-wall-native hidden>Open phone camera</button>
+              <button type="button" class="wall-inline-link" data-wall-sample hidden>Use sample room</button>
+            </div>
+            <input type="file" accept="image/*" data-wall-file hidden>
+            <input type="file" accept="image/*" capture="environment" data-wall-camera-file hidden>
+            <p class="wall-note">Camera and photos stay on your device.</p>
+            <p class="wall-status" role="status" data-wall-status></p>
+          </fieldset>
+          <div class="wall-control-group">
+            <label for="wall-artwork">Artwork</label>
+            <select id="wall-artwork">${works.map((item) => `<option value="${item.id}" data-image="${esc(item.image)}" data-editions="${esc(JSON.stringify([item.size || "", ...(item.prints ?? []).map(({ size }) => size)]))}" data-preview="${item.status === "preview"}"${item === first ? " selected" : ""}>${esc(item.title)}</option>`).join("")}</select>
+            <div class="wall-field"><label for="wall-edition">Edition</label><select id="wall-edition"></select></div>
+          </div>
+          <div class="wall-control-group">
+            <label for="wall-scale">Preview size <output for="wall-scale" data-wall-scale>100%</output></label>
+            <input id="wall-scale" type="range" min="25" max="300" step="1" value="100">
+            <p class="wall-note">On-screen size is approximate.</p>
+            <button type="button" class="wall-inline-link" data-wall-reset>Reset placement</button>
+          </div>
+          <a class="wall-inline-link" data-wall-listing href="${artworkUrl(first)}">Artwork details <span aria-hidden="true">↗</span></a>
+        </div>
+        <noscript><p>Enable JavaScript to preview artwork on your wall.</p></noscript>
+      </div>` : ""}
     </section>`,
   };
 }
@@ -251,6 +334,7 @@ export function artworkPage(settings, item, works = []) {
         <div class="art-viewer" data-reveal>
           <div class="detail-image tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="720" height="800"></div>
           <button type="button" class="button outline view-button" data-zoom>View artwork up close</button>
+          <a class="button cream-button view-button" href="${wallUrl(item)}">View on your wall</a>
         </div>
         <section class="detail-copy" data-reveal>
           <p class="eyebrow"><span></span> ${availability[item.status]}</p>
@@ -399,6 +483,7 @@ export function privacy() {
       ${heading("Art Beats by Saloni Vijay", "Privacy", "How the studio handles what you share through this website.")}
       <h2>Website inquiries</h2><p>When you submit a form, the studio receives your name, email address, message and any commission details or reference links you provide. This information is stored by Cloudflare for Saloni to review and reply to your request. A scrambled identifier helps limit spam.</p>
       <h2>FAQ questions</h2><p>Saloni may publish an edited version of a question submitted through the FAQ with a public answer. The name and email fields stay in the private Studio inbox.</p>
+      <h2>Wall preview</h2><p>The wall preview uses your camera only when you choose to turn it on. The camera feed and wall photos are processed in your browser and stay on your device.</p>
       <h2>WhatsApp</h2><p>WhatsApp links open a chat with the studio. Messages you send there are handled in WhatsApp. Arrange payment details directly with Saloni in that chat.</p>
       <h2>Contact</h2><p>Use the <a href="/contact/">contact page</a> to ask about or request deletion of a website inquiry.</p>
     </div>`,

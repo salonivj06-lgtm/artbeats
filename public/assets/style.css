@@ -230,6 +230,43 @@ body[data-page="home"] { background: radial-gradient(ellipse at 50% 0%, #392d24,
 .print-options li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem .75rem; padding-block: .65rem; border-top: 1px solid var(--line); }
 .print-options strong { display: block; color: var(--copper); }
 .print-options .button { min-height: 44px; padding-inline: .75rem; }
+.print-option-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .7rem; }
+.wall-inline-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--copper); font-size: .875rem; font-weight: 700; text-decoration: underline; text-underline-offset: .24em; }
+.wall-inline-link:hover { color: var(--copper-hover); }
+.wall-feature { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 25% 10%, #362b24, var(--deep) 75%); }
+.wall-feature-inner { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr); align-items: center; gap: clamp(1.65rem, 5vw, 5rem); padding-block: clamp(2.4rem, 6vw, 5.25rem); }
+.wall-feature-copy h2 { font-size: clamp(2.8rem, 5.4vw, 5.6rem); }
+.wall-feature-copy p { max-width: 37ch; margin: 1rem 0 1.3rem; color: var(--muted); }
+.wall-scene { position: relative; overflow: hidden; width: 100%; aspect-ratio: 3 / 2; background: #ddd0bf; }
+.wall-feature .wall-scene { border: 1px solid var(--control-border); border-radius: 8px; box-shadow: var(--artwork-shadow); }
+.wall-room { width: 100%; height: 100%; object-fit: cover; }
+.wall-hanging { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); width: auto; height: auto; max-width: 31%; max-height: 46%; box-shadow: 0 4px 14px #23181175; }
+.wall-editor { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 1fr); align-items: start; gap: clamp(1rem, 3vw, 2rem); }
+.wall-visual { min-width: 0; }
+.wall-stage { position: relative; display: grid; place-items: center; overflow: hidden; padding: .25rem; border: 1px solid var(--line); border-radius: 8px; background: var(--deep); box-shadow: var(--surface-shadow); }
+.wall-stage .wall-scene { max-width: 100%; }
+.wall-stage canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: min(74svh, 45rem); border-radius: 4px; cursor: grab; touch-action: none; object-fit: contain; }
+.wall-stage canvas:active { cursor: grabbing; }
+.wall-stage canvas:focus-visible { outline-offset: -3px; }
+.wall-stage video { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.wall-caption { margin-top: .5rem; color: var(--muted); font-size: .82rem; }
+.wall-caption + .wall-caption { margin-top: .15rem; }
+.wall-controls { min-width: 0; padding: clamp(1rem, 2.5vw, 1.55rem); border: 1px solid var(--line); border-radius: 8px; background: linear-gradient(145deg, #312922, var(--panel) 65%); }
+.wall-control-group { min-width: 0; margin: 0 0 .9rem; padding: 0 0 .9rem; border: 0; border-bottom: 1px solid var(--line); }
+.wall-control-group label, .wall-control-group legend { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .35rem; padding: 0; font-weight: 700; }
+.wall-control-group select { width: 100%; min-height: 44px; padding: .4rem .55rem; border: 1px solid var(--control-border); border-radius: 4px; background: var(--deep); color: var(--ink); }
+.wall-field { margin-top: .8rem; }
+.wall-control-group input[type="range"] { width: 100%; min-height: 32px; margin: 0; accent-color: var(--copper); }
+.wall-control-group output { color: var(--copper); font-variant-numeric: tabular-nums; }
+.wall-source-actions { display: flex; flex-wrap: wrap; gap: .4rem .75rem; }
+.wall-source-actions .button { padding-inline: .85rem; }
+.wall-note, .wall-status { color: var(--muted); font-size: .86rem; }
+.wall-source-actions ~ .wall-note, .wall-status:not(:empty) { margin-top: .55rem; }
+
+@media (max-width: 800px) {
+  .wall-feature-inner, .wall-editor { grid-template-columns: minmax(0, 1fr); }
+  .wall-stage canvas { max-height: min(58svh, 38rem); }
+}
 .home-secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 62px; gap: 1.2rem; }
 .feature-panel { display: grid; align-content: start; justify-items: start; grid-template-rows: auto auto 1fr auto; background: radial-gradient(ellipse at 12% 3%, #624637, var(--panel) 78%); border: 1px solid var(--line); border-radius: 12px; padding: clamp(1.7rem, 4.5vw, 4rem); box-shadow: var(--surface-shadow); }
 .feature-panel > p:not(.eyebrow) { margin: 1rem 0 1.4rem; max-width: 30ch; }
@@ -283,6 +320,8 @@ body[data-page="home"] { background: radial-gradient(ellipse at 50% 0%, #392d24,
 .page-intro::after, .post-heading::after { content: ""; display: block; width: 3.5rem; height: 1px; margin-top: 1.25rem; background: linear-gradient(90deg, var(--copper), transparent); }
 .page-intro h1, .detail-copy h1 { font-size: clamp(4rem, 8vw, 7rem); margin: .55rem 0 1rem; }
 .page-intro > p:last-child { font-size: 1.16rem; color: var(--muted); max-width: 38rem; }
+.wall-intro { max-width: none; padding-bottom: clamp(1.25rem, 3vw, 2rem); }
+.wall-intro h1 { font-size: clamp(2.65rem, 6.4vw, 5.65rem); text-wrap: balance; }
 .form-layout { display: grid; grid-template-columns: .78fr 1.25fr; gap: clamp(1.3rem, 5vw, 5rem); align-items: start; }
 .form-card, .side-panel, .empty-panel { min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: clamp(1.25rem, 3.5vw, 2.6rem); background: linear-gradient(150deg, #302924, var(--panel) 65%); box-shadow: var(--surface-shadow); }
 .side-panel { background: radial-gradient(ellipse at 15% 5%, #46352a, var(--warm-panel) 82%); }
@@ -420,6 +459,7 @@ textarea { resize: vertical; min-height: 5rem; }
   .print-options .button { padding-inline: .45rem; }
   .header-inner .brand { gap: .65rem; font-size: 1.65rem; }
   .detail-copy h1, .page-intro h1 { font-size: clamp(3.4rem, 15vw, 4.4rem); }
+  .wall-intro h1 { font-size: clamp(2.65rem, 11vw, 3.6rem); }
   .footer-bottom span { width: 100%; }
   .journal-section { padding-block: 1.8rem 2.2rem; }
   .post-grid .post-image { aspect-ratio: 1.65; }
