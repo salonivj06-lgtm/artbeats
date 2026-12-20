@@ -3,7 +3,9 @@ import { faqEntries } from "./faq.mjs";
 const esc = (value = "") => String(value).replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
-const whatsapp = (settings, message) => settings.whatsapp
+const studioGreeting = "Hello Saloni,\nI’m interested in your artwork and would like to learn more about your collection.\nCould you please share which pieces are currently available?";
+
+const whatsapp = (settings, message = studioGreeting) => settings.whatsapp
   ? "https://wa.me/" + settings.whatsapp + "?text=" + encodeURIComponent(message)
   : "/contact/";
 const chatLink = (url, label, className = "button primary") =>
@@ -78,9 +80,9 @@ export function layout(settings, page, route) {
       <nav class="nav" id="main-nav" aria-label="Main navigation">
         <details class="gallery-menu"><summary>Gallery</summary><div class="gallery-submenu">${collectionLinks(route)}</div></details>
         ${navLinks(route)}
-        ${page.type !== "studio" && settings.whatsapp ? chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), "Chat on WhatsApp", "button outline mobile-chat") : ""}
+        ${page.type !== "studio" && settings.whatsapp ? chatLink(whatsapp(settings), "Chat on WhatsApp", "button outline mobile-chat") : ""}
       </nav>
-      ${page.type === "studio" ? "" : chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), settings.whatsapp ? "Chat on WhatsApp" : "Contact the studio", "button outline header-cta")}
+      ${page.type === "studio" ? "" : chatLink(whatsapp(settings), settings.whatsapp ? "Chat on WhatsApp" : "Contact the studio", "button outline header-cta")}
     </div>
   </header>
   <main id="main" tabindex="-1">${page.body}</main>
@@ -182,7 +184,7 @@ function printCard(item, settings) {
   const orders = item.prints.map((variant) => {
     const variantPrice = price({ price: variant.price, currency: item.currency });
     const selection = `${item.title} print · ${variant.size} · ${variantPrice}`;
-    const message = `Hi Saloni! I’d like to order this art print: ${selection}. Could you confirm availability, delivery and payment?\n${new URL(printUrl(item), settings.domain)}`;
+    const message = `Hello Saloni,\nI’d like to order this edition — ${selection}.\nCould you please confirm availability and share the delivery and payment details?\n${new URL(printUrl(item), settings.domain)}`;
     const orderUrl = settings.whatsapp ? whatsapp(settings, message) : contactUrl("artwork", selection);
     return `<li><span>${esc(variant.size)} <strong>${esc(variantPrice)}</strong></span>${chatLink(orderUrl, `Order ${variant.size}`, "button outline")}</li>`;
   }).join("");
@@ -225,7 +227,7 @@ function faqSection(settings) {
         ${nameEmail}
         <label>Your question <textarea name="message" rows="4" maxlength="500" required></textarea></label>
         ${formEnd("Send question", "Saloni may publish an edited question and answer here. Your name and email stay private.")}
-        ${settings.whatsapp ? `<div data-faq-fallback hidden>${chatLink(whatsapp(settings, "Hi Saloni! I have a question about your art."), "Ask on WhatsApp", "button outline")}</div>` : ""}
+        ${settings.whatsapp ? `<div data-faq-fallback hidden>${chatLink(whatsapp(settings, "Hello Saloni,\nI was browsing your website and have a question about your work.\nCould you please help me with my inquiry?"), "Ask on WhatsApp", "button outline")}</div>` : ""}
       </form>
     </div>
   </section>`;
@@ -234,7 +236,7 @@ function faqSection(settings) {
 export function artworkPage(settings, item, works = []) {
   const canBuy = item.status === "available";
   const preview = item.status === "preview";
-  const message = `Hi Saloni! I’d like to purchase “${item.title}”${item.price == null ? "" : " (" + price(item) + ")"}. Could you confirm availability, shipping and payment details?\n${new URL(artworkUrl(item), settings.domain)}`;
+  const message = `Hello Saloni,\nI’m interested in purchasing the original painting “${item.title}”${item.price == null ? "" : " (" + price(item) + ")"}.\nCould you please confirm availability and share the shipping and payment details?\n${new URL(artworkUrl(item), settings.domain)}`;
   const index = works.findIndex((work) => work.id === item.id);
   const next = index === -1 || works.length < 2 ? null : works[(index + 1) % works.length];
   return {
@@ -315,7 +317,7 @@ export function contact(works, settings) {
       ${heading("Contact the studio", "Let’s <em>talk art.</em>", "Ask about a painting, a custom piece, or an upcoming workshop.")}
       <div class="form-layout">
         <aside class="side-panel"><h2>Chat with Saloni</h2><p>For availability, delivery and payment arrangements, start a WhatsApp conversation with the studio.</p>
-        ${settings.whatsapp ? chatLink(whatsapp(settings, "Hi Saloni! I’d like to ask about your art."), "Chat on WhatsApp", "button outline") : ""}
+        ${settings.whatsapp ? chatLink(whatsapp(settings), "Chat on WhatsApp", "button outline") : ""}
         ${settings.whatsapp ? `<div class="contact-method"><h3>Phone</h3>${phoneLink(settings.whatsapp)}</div>` : ""}
         ${settings.email ? `<div class="contact-method"><h3>Email the studio</h3><a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a></div>` : ""}
         ${settings.instagram ? `<div class="contact-method"><h3>Instagram</h3>${instagramLink(settings.instagram)}</div>` : ""}
