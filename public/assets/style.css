@@ -393,7 +393,9 @@ textarea { resize: vertical; min-height: 5rem; }
   .detail-page { padding-bottom: 2.8rem; }
   .footer-inner { grid-template-columns: 1fr; }
   .footer-nav { flex-wrap: wrap; }
-  .post-grid { grid-template-columns: 1fr; }
+  .post-grid .post-link { flex-direction: column; }
+  .post-grid .post-image { flex: 0 0 auto; aspect-ratio: 2.25; min-height: 0; }
+  .post-grid .post-copy { align-self: start; }
 }
 @media (min-width: 1000px) {
   .js .hero-slide:is([data-position="far-previous"], [data-position="far-next"]) { z-index: 1; visibility: visible; opacity: .65; }
@@ -403,13 +405,27 @@ textarea { resize: vertical; min-height: 5rem; }
   :root { --page-inset: 15px; }
   .site-header { --header-inset: 8px; }
   .header-inner { width: calc(100% - 16px); padding-inline: .85rem; }
-  .gallery-grid, .home-secondary, .form-row { grid-template-columns: minmax(0, 1fr); }
-  .art-card-copy { flex-wrap: nowrap; }
+  .home-secondary, .form-row { grid-template-columns: minmax(0, 1fr); }
+  .gallery-grid, .post-grid { gap: .65rem; }
+  .art-link, .print-card { padding: .4rem; }
+  .art-image { padding: .45rem; }
+  .art-image:has(.availability) { padding-top: 1.8rem; }
+  .availability { top: .3rem; inset-inline-end: .3rem; padding: .1rem .35rem; }
+  .art-card-copy { flex-direction: column; gap: .3rem; padding: .5rem .12rem .15rem; }
+  .art-card h3 { font-size: clamp(1.25rem, 4.5vw, 1.65rem); }
+  .art-card p { margin-top: .25rem; font-size: .8rem; line-height: 1.35; }
+  .art-price { align-self: flex-start; }
+  .art-card-copy, .print-options { overflow-wrap: anywhere; }
+  .print-options li { gap: .25rem; font-size: .85rem; }
+  .print-options .button { padding-inline: .45rem; }
   .header-inner .brand { gap: .65rem; font-size: 1.65rem; }
   .detail-copy h1, .page-intro h1 { font-size: clamp(3.4rem, 15vw, 4.4rem); }
   .footer-bottom span { width: 100%; }
   .journal-section { padding-block: 1.8rem 2.2rem; }
-  .post-image { flex-basis: 33%; }
+  .post-grid .post-image { aspect-ratio: 1.65; }
+  .post-grid .post-copy { padding: .65rem; font-size: .85rem; line-height: 1.4; }
+  .post-copy h3 { font-size: clamp(1.3rem, 4.6vw, 1.65rem); }
+  .post-meta, .post-action { font-size: .75rem; }
 }
 @media (max-width: 340px) {
   .header-inner { padding-inline: .65rem; }
