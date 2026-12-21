@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { artworkPage, home, prints, wallPreview, commission, workshops, contact, blog, blogPost, studio, privacy, notFound, layout } from "../src/pages.mjs";
+import { artworkPage, home, about, prints, wallPreview, commission, workshops, contact, blog, blogPost, studio, privacy, notFound, layout } from "../src/pages.mjs";
 
 const root = new URL("../", import.meta.url);
 const path = (name) => new URL(name, root);
@@ -68,6 +68,7 @@ await cp(path("public/"), dist, { recursive: true });
 
 const pages = [
   ["", home(settings, works, posts)],
+  ["about/", about()],
   ["prints/", prints(settings, works)],
   ["view-on-your-wall/", wallPreview(works)],
   ["commissions/", commission(works)],
