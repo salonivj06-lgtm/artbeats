@@ -203,10 +203,10 @@ export function layout(settings, page, route) {
           ${settings.email ? `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>` : ""}
           ${settings.whatsapp ? phoneLink(settings.whatsapp) : ""}
           ${settings.instagram ? instagramLink(settings.instagram) : ""}
-          ${settings.address ? '<a class="footer-location" href="/contact/#studio-location">Studio location</a>' : ""}
+          ${settings.address ? `<a class="footer-location" href="/contact/#studio-location">${esc(studioAddress(settings.address))}</a>` : ""}
         </div>
       </div>
-      <nav class="footer-nav" aria-label="Footer navigation"><a href="/#gallery">Gallery</a><a href="/about/"${route === "/about/" ? ' aria-current="page"' : ""}>About</a>${navLinks(route)}</nav>
+      <nav class="footer-nav" aria-label="Footer navigation"><a href="/#gallery">Gallery</a>${navLinks(route)}</nav>
       <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/#faq">FAQ</a><a href="/privacy/">Privacy</a><a href="/studio/">Studio inbox</a></div>
     </div>
   </footer>
@@ -284,47 +284,11 @@ export function home(settings, works, posts = []) {
       <div class="section-head"><div><p class="eyebrow"><span></span> Blog</p><h2 id="journal-title">From the <em>studio.</em></h2></div><a class="button outline" href="/blog/">Read the blog</a></div>
       <div class="post-grid">${posts.slice(0, 2).map((post) => postCard(post, works)).join("")}</div>
     </div></section>` : ""}
-    <div class="wrap"><section class="post-body" aria-labelledby="home-collecting">
-      <h2 id="home-collecting">Find a painting for your space</h2>
-      <p>Art Beats by Saloni Vijay is a painting studio for people who want to live with art that feels personal. Browse the gallery to get a sense of Saloni’s approach to floral subjects, portraits, landscapes and abstract colour. Open any piece to see its details and whether it’s an illustrative study or an original available to inquire about.</p>
-      <p>Looking for an original painting for your living room or a quieter piece for a bedroom? Start with the wall you see most often. Measure the space above the furniture and look at the wall in daylight and in the evening. You can also see how a piece sits in your room with the <a href="${wallPath}">wall preview</a> before asking the studio about it.</p>
-    </section></div>
     ${faqSection(settings)}`,
   };
 }
 
 const heading = (label, title, text) => `<div class="page-intro" data-reveal><p class="eyebrow"><span></span> ${label}</p><h1>${title}</h1><p>${text}</p></div>`;
-
-export function about() {
-  return {
-    title: "About Saloni Vijay",
-    description: "Meet Saloni Vijay, the painter behind Art Beats. Explore the studio’s paintings, commissions, art prints and workshops.",
-    body: `<div class="wrap page-shell">
-      ${heading("Art Beats", "About <em>Saloni Vijay.</em>", "Saloni Vijay is the painter behind Art Beats, a studio for original paintings, custom commissions and time spent making art.")}
-      <div class="post-body">
-        <section>
-          <h2>The paintings</h2>
-          <p>Colour, light and brushwork are good places to begin when looking through the <a href="/#gallery">gallery</a>. It brings together different subjects, from floral and botanical studies to portraits, landscapes and abstract pieces. Some works use an easily recognisable subject, such as a face in profile or flowers on stems. In others, the colour and shapes are where your eye settles first.</p>
-          <p>When you open a piece, look at what happens around the edges of the subject. A soft transition can lead your eye from a face into the background. A stronger stroke can pull a flower out from the rest of a composition. Those details are easier to notice when you spend a little time with one image. The artwork page also tells you the medium and whether the piece is a preview study. On a phone, open the artwork page to see a larger image than the gallery thumbnail.</p>
-        </section>
-        <section>
-          <h2>Working on a commission</h2>
-          <p>A commission starts with something you want to see in a painting. It might be a portrait from a favourite photograph, a landscape connected to a place you remember, or a piece for a room you’ve recently made your own. If you’re unsure how to describe it, begin with what you would like to see every time you walk past it. A photograph, a few colours or a description of the room can help put that into words.</p>
-          <p>The <a href="/commissions/">custom painting form</a> has space for your subject, reference links, approximate budget and target date. You can use a painting from the gallery as a starting point by explaining which part you like, such as its palette or the way the subject is framed. Saloni can then discuss the choices for your piece and what will suit the space or occasion.</p>
-        </section>
-        <section>
-          <h2>Living with a piece of art</h2>
-          <p>You can start with a picture you love and look for a wall, or start with the wall and work out what would feel right there. Notice when the room gets the light you like best and where you usually sit or stand. That’s the view worth checking before you decide between a wide painting, a vertical picture or a smaller art print.</p>
-          <p>The <a href="${wallPath}">wall preview</a> lets you try works in a sample room or against a photo of your space. It can help you choose a position before you check the actual size. The <a href="/prints/">prints page</a> shows sizes and prices when editions of selected original paintings are listed. If you have questions about a particular work, include its title when you <a href="/contact/">contact the studio</a>.</p>
-        </section>
-        <section>
-          <h2>Making time to paint</h2>
-          <p>The <a href="/workshops/">workshops page</a> is where you’ll find upcoming painting sessions with Saloni. If a class isn’t listed for the days you have in mind, you can send an inquiry about future dates and say what you’d like to practise. The <a href="/blog/">studio blog</a> also has practical notes for anyone choosing a painting or putting together the first references for a portrait.</p>
-        </section>
-      </div>
-    </div>`,
-  };
-}
 
 function printCard(item, settings) {
   const orders = item.prints.map((variant, index) => {
@@ -355,24 +319,6 @@ export function prints(settings, works) {
       ${editions.length ? `${catalogFilters(editions, "Filter prints")}
         <div class="gallery-grid print-grid">${editions.map((item) => printCard(item, settings)).join("")}</div>
         <p class="sr-only" data-catalog-status aria-live="polite"></p>` : ""}
-      <div class="post-body">
-        <section>
-          <h2>Art prints from original paintings</h2>
-          <p>An art print is a reproduction of an original painting. It carries the composition and colours of the source artwork into a format you can choose for a particular wall. If you’re browsing wall art prints in India, start with the picture you’d enjoy seeing every day. The subject and palette usually make a bigger difference to the room than the number of pieces you hang.</p>
-          <p>When an edition is listed, its page shows the sizes and prices available for that artwork. The <a href="/#gallery">original paintings gallery</a> is a separate place to explore Saloni’s paintings and studies. If you’re drawn to a particular piece and there’s no print listing for it, you can ask the studio whether a print is planned.</p>
-        </section>
-        <section>
-          <h2>Choose a print for your room</h2>
-          <p>A floral or botanical art print can bring colour to a room with neutral walls. A landscape may work well above a wide piece of furniture, while a portrait format can sit comfortably on a narrower wall between a window and a doorway. If you like abstract wall art, look for one colour in the composition that feels at home alongside a rug, a cushion or the wood tones in the room.</p>
-          <p>For wall art above a sofa, measure the width of the sofa and the open space between its back and the ceiling. Mark out the outside dimensions, including any frame, with painter’s tape and step back. In a bedroom or reading corner, you can try a smaller print and see whether it still feels easy to look at from where you sit.</p>
-          <p>If you’re putting two wall prints together, choose a relationship between them. They might share a colour, use different shades of the same hue, or have a similar amount of quiet space around the subject. Lay them side by side on the floor first so you can move them around before deciding where to hang them.</p>
-        </section>
-        <section>
-          <h2>Check size, framing and delivery</h2>
-          <p>Use the <a href="${wallPath}">virtual wall preview</a> to compare how a listed print might look in your space. Check the dimensions on its listing before choosing a frame or making holes in the wall. If you have a frame already, measure the visible opening as well as its outer edges.</p>
-          <p>Before ordering, confirm the print size, framing options and delivery arrangements with the studio. If you’re choosing a print as a gift, share the occasion and the date you need it. <a href="/contact/">Contact the studio</a> if you’d like help choosing between sizes or asking about a particular artwork.</p>
-        </section>
-      </div>
     </section>`,
   };
 }
@@ -446,18 +392,6 @@ export function wallPreview(works) {
         </div>
         <noscript><p>Enable JavaScript to preview artwork on your wall.</p></noscript>
       </div>` : ""}
-      <div class="post-body">
-        <section>
-          <h2>Preview a painting on your wall</h2>
-          <p>Use this virtual art preview to see how a painting might sit above a sofa, a console or a bed. Start with the sample room if you’re browsing. To try your own wall, choose a room photo or use the camera option. Pick an artwork from the list, then move it over the wall and adjust the preview size. If the artwork has print editions, choose an edition to compare it with the original.</p>
-          <p>For a useful room photo, stand back far enough to include the wall and the furniture underneath it. Take the photo straight on if you can. A photo taken from the corner can make the wall look narrower on one side. Include the edges of nearby windows or doors if you’re trying to fit a painting between them.</p>
-        </section>
-        <section>
-          <h2>Compare placement before you hang</h2>
-          <p>Try the painting at the centre of the furniture first. Then move it slightly up or down to see where the gap feels comfortable. If you’re deciding between a larger painting and a smaller art print, compare both at the same spot before trying another wall. A photo taken at the time of day you use the room most often will also help you judge how the colours feel in your usual lighting.</p>
-          <p>Treat the on-screen scale as a guide. Before making a decision, check the measurements on the artwork or <a href="/prints/">print listing</a>, allow for any frame, and mark the dimensions on your wall. Step back to your usual seat or doorway for one final look.</p>
-        </section>
-      </div>
     </section>`,
   };
 }
@@ -566,28 +500,6 @@ export function commission(works) {
           ${formEnd("Send commission request")}
         </form>
       </div>
-      <div class="post-body">
-        <section>
-          <h2>Commission a custom painting</h2>
-          <p>A custom painting can begin with a person, a place you remember, or a colour you want to bring into a room. If you’re commissioning a painting from a photo, think about what drew you to the image. It could be someone’s expression, the way the light falls, or a small detail that reminds you of the occasion. Mention that detail in your request so Saloni knows where to start.</p>
-          <p>You can also bring an idea for a botanical painting, a landscape or seascape, or an abstract piece. A garden photo might suggest a palette and a few shapes. A photograph from a trip could help describe how the water or sky looked that day. If you’re choosing art for a particular room, a photo of the wall and a few colours you like are useful starting points.</p>
-        </section>
-        <section>
-          <h2>Request a portrait from a photo</h2>
-          <p>Start with one clear photo when requesting a custom portrait painting. For a couple or family portrait, choose an image where the faces are easy to see and the people look relaxed. If you’re working from separate photos, describe who should appear and what you’d like the composition to feel like. Share the reference links in the form so Saloni can look at the photos with your notes in mind.</p>
-          <p>A personalised portrait can make a thoughtful anniversary, wedding or birthday gift. If the painting is a surprise, include the date you need it and any practical details you already know, such as the space the recipient has for it. If you have a photograph you love but are unsure whether it has enough detail, share it along with a second angle and ask what could work. The <a href="/blog/references-for-a-portrait-commission/">guide to portrait reference photos</a> has more examples.</p>
-        </section>
-        <section>
-          <h2>Decide on size, budget and timing</h2>
-          <p>You can send an inquiry while you’re still deciding on dimensions. If the work is going above furniture, measure the usable width and height of the wall and note anything nearby, such as a lamp, shelf or switch. Mention whether you’re picturing a vertical, horizontal or square piece. A few measurements make it easier to discuss what will fit and how much space to leave around the painting.</p>
-          <p>The quote depends on the proposed size, materials and details of the piece. A portrait with several people may call for a different size and level of detail than a simple study of one person. Share an approximate budget if you have one, and say which parts of the idea you’d most like to keep. Saloni can discuss the scope, price and expected timing with you before payment is arranged.</p>
-          <p>Include your target date if the painting is for a celebration or a move. Mention whether that’s the event date or the day you need to have the artwork in hand. If the date is flexible, say so. It gives you more room to explore the size or composition before you settle on the details.</p>
-        </section>
-        <section>
-          <h2>What to put in your request</h2>
-          <p>A short message is enough to start. Include the subject, the mood, any reference links, and the size or budget you’re considering. If you saw an example in the <a href="/#gallery">gallery</a>, use its name and say what you liked about it. Once the studio has read your inquiry, you can discuss the details and arrange payment and delivery on WhatsApp.</p>
-        </section>
-      </div>
     </div>`,
   };
 }
@@ -599,23 +511,6 @@ export function workshops(events) {
     body: `<div class="wrap page-shell">
       ${heading("Classes &amp; workshops", "Make space<br><em>to paint.</em>", "Explore upcoming workshops and painting sessions with Saloni.")}
       ${events.length ? '<div class="event-grid">' + events.map((event) => `<article class="form-card event"><p class="eyebrow"><span></span> ${esc(event.date)}</p><h2>${esc(event.title)}</h2><p class="event-place">${esc(event.location)}</p><p>${esc(event.description)}</p><a class="button primary" href="${contactUrl("workshop", event.title)}">Ask about this workshop</a></article>`).join("") + "</div>" : `<section class="empty-panel"><span class="empty-icon" aria-hidden="true">✦</span><h2>New dates coming soon</h2><p>Ask about future painting sessions or tell Saloni what you’d like to learn.</p><a class="button primary" href="/contact/?workshop=Upcoming%20workshops">Ask about workshops</a></section>`}
-      <div class="post-body">
-        <section>
-          <h2>Find a painting workshop that suits you</h2>
-          <p>A painting workshop is a way to set aside time to make something and try a technique with guidance. If you’re looking for a beginner painting class, think about what you’d like to get more comfortable with. You might want to learn how to mix a limited palette, sketch a simple composition, or see what happens when you build colour in layers.</p>
-          <p>If you’ve painted before, mention the materials you’ve used and what you want to practise next. For example, you might feel comfortable copying shapes but want to work on shadows, or have a good eye for colour and want to try looser brushwork. That makes it easier to ask whether a particular session suits your experience.</p>
-        </section>
-        <section>
-          <h2>Ideas for your first session</h2>
-          <p>If you like floral painting, try observing how one flower changes colour from the part facing the light to the part in shadow. For a landscape, look for a few big shapes first, such as the sky, a line of trees and the ground in front. For an abstract painting exercise, try mixing a few shades of one colour and noticing how they look next to a warm or cool accent.</p>
-          <p>Bring up the kind of art you’d like to try when you ask about future classes. You can share whether you’re looking for an introduction to painting or a chance to spend longer on one subject. A photo or an example from the <a href="/#gallery">gallery</a> can help explain the colours or approach you’re interested in.</p>
-        </section>
-        <section>
-          <h2>Ask about dates and materials</h2>
-          <p>Check the workshop listing for the date, location and topic when a session is announced. Before booking, ask how long it lasts, what materials to bring and what level it’s intended for. If you’re enquiring for more than one person, mention how many would like to join and whether everyone has similar painting experience.</p>
-          <p>You can use the <a href="/contact/?workshop=Upcoming%20workshops">workshop inquiry form</a> even when no dates are listed. Include the days that tend to work for you and the kind of painting you’d like to learn. If you’re deciding whether to bring materials you already own, include what you have so you can check what will be useful for the session.</p>
-        </section>
-      </div>
     </div>`,
   };
 }
@@ -653,10 +548,6 @@ export function contact(works, settings) {
           ${formEnd("Send inquiry")}
         </form>
       </div>
-      <div class="post-body"><section>
-        <h2>What to include in your message</h2>
-        <p>If you’re asking about buying an original painting or an art print, include the artwork title and the size you’re considering. For questions about delivery, share the city or PIN code where the piece would be sent. If you’re asking about painting classes, share what you’d like to learn and the dates that work for you.</p>
-      </section></div>
     </div>`,
   };
 }
@@ -677,10 +568,6 @@ export function blog(posts, works) {
     body: `<div class="wrap page-shell">
       ${heading("The studio blog", "Notes on <em>art &amp; making.</em>", "Ideas for living with paintings, choosing a piece, and planning a commission.")}
       ${posts.length ? '<div class="post-grid blog-grid">' + posts.map((post) => postCard(post, works)).join("") + '</div>' : '<p>Studio notes are coming soon.</p>'}
-      <div class="post-body"><section>
-        <h2>Buying art and planning a portrait</h2>
-        <p>If you’re wondering how to choose a painting for a living room wall, start with the guide to size, colour and lighting. If you’re planning to commission a painting from a photo, read the portrait guide for practical suggestions on choosing a reference and describing the finished piece you have in mind.</p>
-      </section></div>
     </div>`,
   };
 }
