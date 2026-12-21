@@ -87,7 +87,11 @@ for (const [route, page] of pages) {
 }
 
 const indexable = pages.filter(([, page]) => !page.noIndex);
-const sitemap = indexable.map(([route]) => "  <url><loc>" + new URL(route, settings.domain) + "</loc></url>").join("\n");
+const sitemap = indexable.map(([route, page]) =>
+  "  <url><loc>" + new URL(route, settings.domain) + "</loc>" +
+  (page.lastmod ? "<lastmod>" + page.lastmod + "</lastmod>" : "") +
+  "</url>"
+).join("\n");
 await writeFile(new URL("sitemap.xml", dist), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemap + "\n</urlset>\n");
 await writeFile(new URL("robots.txt", dist), "User-agent: *\nDisallow: /studio/\nDisallow: /api/\nSitemap: " + new URL("sitemap.xml", settings.domain) + "\n");
 console.log("Built " + pages.length + " pages in " + fileURLToPath(dist));

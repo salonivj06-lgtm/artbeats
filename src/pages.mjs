@@ -46,12 +46,95 @@ function navLinks(current) {
     '<a href="' + href + '"' + (href === parent ? ' aria-current="' + (href === current ? "page" : "location") + '"' : "") + ">" + name + "</a>").join("");
 }
 
+function buildStructuredData(settings, page, route, canonical, ogImage) {
+  if (page.noIndex) return "";
+  const homeUrl = new URL("/", settings.domain).href;
+  const logoUrl = new URL("/assets/logo.png", settings.domain).href;
+  const websiteId = homeUrl + "#website";
+  const orgId = homeUrl + "#organization";
+  const personId = homeUrl + "#person";
+  const logoId = homeUrl + "#logo";
+  const sameAs = settings.instagram ? [`https://www.instagram.com/${encodeURIComponent(settings.instagram)}/`] : [];
+  const contactPoint = {
+    "@type": "ContactPoint",
+    contactType: "sales",
+    availableLanguage: ["English", "Hindi"],
+    ...(settings.whatsapp ? { telephone: `+${settings.whatsapp}` } : {}),
+    ...(settings.email ? { email: settings.email } : {}),
+  };
+
+  const graph = [
+    {
+      "@type": "Organization",
+      "@id": orgId,
+      name: settings.name,
+      alternateName: "Art Beats by Saloni",
+      url: homeUrl,
+      logo: {
+        "@type": "ImageObject",
+        "@id": logoId,
+        url: logoUrl,
+        contentUrl: logoUrl,
+        width: 608,
+        height: 608,
+        caption: `${settings.name} logo`,
+      },
+      image: { "@id": logoId },
+      founder: { "@id": personId },
+      ...(sameAs.length ? { sameAs } : {}),
+      ...(settings.whatsapp || settings.email ? { contactPoint } : {}),
+    },
+    {
+      "@type": "Person",
+      "@id": personId,
+      name: settings.artist,
+      jobTitle: "Artist",
+      url: homeUrl,
+      worksFor: { "@id": orgId },
+      ...(sameAs.length ? { sameAs } : {}),
+    },
+    {
+      "@type": "WebSite",
+      "@id": websiteId,
+      url: homeUrl,
+      name: settings.name,
+      alternateName: ["Art Beats by Saloni", new URL(settings.domain).hostname],
+      description: page.type === "home" ? page.description : "Original paintings, art prints, custom commissions, and workshops by Saloni Vijay.",
+      publisher: { "@id": orgId },
+      inLanguage: "en",
+    },
+  ];
+
+  if (route !== "/") {
+    const items = [{ "@type": "ListItem", position: 1, name: "Home", item: homeUrl }];
+    if (route.startsWith("/blog/") && route !== "/blog/") {
+      items.push({ "@type": "ListItem", position: 2, name: "Blog", item: new URL("/blog/", settings.domain).href });
+    } else if (route.startsWith("/artwork/")) {
+      items.push({ "@type": "ListItem", position: 2, name: "Gallery", item: homeUrl + "#gallery" });
+    }
+    items.push({ "@type": "ListItem", position: items.length + 1, name: page.title || settings.name, item: canonical.href });
+    graph.push({ "@type": "BreadcrumbList", itemListElement: items });
+  }
+
+  if (page.schema) {
+    const extras = Array.isArray(page.schema) ? page.schema : [page.schema];
+    for (const extra of extras) {
+      graph.push(extra({ settings, canonical, ogImage, orgId, personId, websiteId }));
+    }
+  }
+
+  const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+  return `<script type="application/ld+json">${json}</script>`;
+}
+
 export function layout(settings, page, route) {
   const title = page.title ? page.title + " | " + settings.name : settings.name + " | Paintings & Commissions";
   const canonical = new URL(route, settings.domain);
   const ogImage = new URL(page.image || (settings.previewArt ? "/art/studio-hero.webp" : "/assets/logo.png"), settings.domain);
+  const ogType = page.ogType || "website";
   const wordmark = `<span>Art Beats <i>by ${esc(settings.artist)}</i></span>`;
   const assetVersion = settings.assetVersion ? `?v=${encodeURIComponent(settings.assetVersion)}` : "";
+  const structuredData = buildStructuredData(settings, page, route, canonical, ogImage);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -62,19 +145,32 @@ export function layout(settings, page, route) {
   <title>${esc(title)}</title>
   <meta name="author" content="${esc(settings.artist)}">
   <meta name="description" content="${esc(page.description)}">
-  ${page.noIndex ? '<meta name="robots" content="noindex, nofollow">' : '<link rel="canonical" href="' + esc(canonical) + '">'}
+  ${page.noIndex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="robots" content="index, follow, max-image-preview:large">\n  <link rel="canonical" href="' + esc(canonical) + '">'}
+  <meta property="og:site_name" content="${esc(settings.name)}">
+  <meta property="og:locale" content="en_IN">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(page.description)}">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="${esc(ogType)}">
   <meta property="og:url" content="${esc(canonical)}">
   <meta property="og:image" content="${esc(ogImage)}">
-  <link rel="icon" href="/assets/logo-32.png" type="image/png" sizes="32x32">
+  <meta property="og:image:alt" content="${esc(page.imageAlt || title)}">
+  ${page.publishedTime ? '<meta property="article:published_time" content="' + esc(page.publishedTime) + '">' : ""}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(page.description)}">
+  <meta name="twitter:image" content="${esc(ogImage)}">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/assets/logo-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/logo-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="/assets/logo-144.png" type="image/png" sizes="144x144">
   <link rel="icon" href="/assets/logo-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/assets/logo-180.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css${assetVersion}">
+  ${structuredData}
   <script type="module" src="/assets/main.js${assetVersion}"></script>
   ${page.type === "wall" ? `<script type="module" src="/assets/wall-preview.js${assetVersion}"></script>` : ""}
 </head>
@@ -326,8 +422,28 @@ export function artworkPage(settings, item, works = []) {
     title: item.title,
     description: item.description,
     image: item.image,
+    imageAlt: item.alt,
     noIndex: preview,
     type: "artwork",
+    schema: preview ? undefined : ({ canonical, ogImage, personId }) => ({
+      "@type": "VisualArtwork",
+      name: item.title,
+      description: item.description,
+      url: canonical.href,
+      image: ogImage.href,
+      artMedium: item.medium,
+      genre: item.category,
+      creator: { "@id": personId },
+      ...(canBuy && item.price != null ? {
+        offers: {
+          "@type": "Offer",
+          price: item.price,
+          priceCurrency: item.currency || "INR",
+          availability: "https://schema.org/InStock",
+          url: canonical.href,
+        },
+      } : {}),
+    }),
     body: `<div class="wrap detail-page">
       <a class="back-link" href="/#gallery">Back to the gallery</a>
       <div class="detail-grid">
@@ -397,6 +513,12 @@ export function contact(works, settings) {
   return {
     title: "Contact",
     description: "Ask Art Beats by Saloni Vijay about paintings, commissions, and workshops by website inquiry or WhatsApp.",
+    schema: ({ canonical, orgId }) => ({
+      "@type": "ContactPage",
+      name: "Contact Art Beats by Saloni Vijay",
+      url: canonical.href,
+      mainEntity: { "@id": orgId },
+    }),
     body: `<div class="wrap page-shell">
       ${heading("Contact the studio", "Let’s <em>talk art.</em>", "Ask about a painting, a custom piece, or an upcoming workshop.")}
       <div class="form-layout">
@@ -445,6 +567,22 @@ export function blogPost(post, works) {
     title: post.title,
     description: post.summary,
     image: cover?.image,
+    imageAlt: cover?.alt || post.title,
+    ogType: "article",
+    publishedTime: post.date,
+    lastmod: post.date,
+    schema: ({ canonical, ogImage, orgId, personId }) => ({
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: post.summary,
+      datePublished: post.date,
+      dateModified: post.date,
+      image: ogImage.href,
+      url: canonical.href,
+      mainEntityOfPage: canonical.href,
+      author: { "@id": personId },
+      publisher: { "@id": orgId },
+    }),
     body: `<article class="wrap page-shell blog-post">
       <a class="back-link" href="/blog/">Back to the blog</a>
       <header class="post-heading" data-reveal><p class="eyebrow"><span></span> ${esc(post.category)}</p><h1>${esc(post.title)}</h1><p>${esc(post.summary)}</p><time datetime="${esc(post.date)}">${dateLabel(post.date)}</time></header>
@@ -478,7 +616,7 @@ export function studio() {
 export function privacy() {
   return {
     title: "Privacy",
-    description: "How Art Beats by Saloni Vijay handles website inquiries.",
+    description: "Read how Art Beats by Saloni Vijay handles website inquiries, FAQ questions, wall preview camera photos, and WhatsApp chats.",
     body: `<div class="wrap page-shell prose">
       ${heading("Art Beats by Saloni Vijay", "Privacy", "How the studio handles what you share through this website.")}
       <h2>Website inquiries</h2><p>When you submit a form, the studio receives your name, email address, message and any commission details or reference links you provide. This information is stored by Cloudflare for Saloni to review and reply to your request. A scrambled identifier helps limit spam.</p>
