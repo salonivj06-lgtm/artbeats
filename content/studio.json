@@ -4,5 +4,12 @@
   "domain": "https://salonivijay.in",
   "whatsapp": "918290944789",
   "instagram": "art._beats._",
+  "address": {
+    "streetAddress": "39, Nandani Heights, Shyam Nagar",
+    "addressLocality": "Jaipur",
+    "addressRegion": "Rajasthan",
+    "postalCode": "302019",
+    "addressCountry": "IN"
+  },
   "previewArt": true
 }

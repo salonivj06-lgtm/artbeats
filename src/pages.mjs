@@ -17,6 +17,10 @@ const phoneLink = (number) => {
   const display = number.replace(/^(91)(\d{5})(\d{5})$/, "$1 $2 $3");
   return `<a href="tel:+${esc(number)}">+${esc(display)}</a>`;
 };
+const studioAddress = ({ streetAddress, addressLocality, addressRegion, postalCode }) =>
+  `${streetAddress}, ${addressLocality}, ${addressRegion} ${postalCode}`;
+const mapsUrl = (address) =>
+  "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${studioAddress(address)}, India`);
 const artworkUrl = (item) => "/artwork/" + item.id + "/";
 const printUrl = (item) => "/prints/#" + item.id;
 const wallPath = "/view-on-your-wall/";
@@ -83,6 +87,7 @@ function buildStructuredData(settings, page, route, canonical, ogImage) {
       founder: { "@id": personId },
       ...(sameAs.length ? { sameAs } : {}),
       ...(settings.whatsapp || settings.email ? { contactPoint } : {}),
+      ...(settings.address ? { address: { "@type": "PostalAddress", ...settings.address } } : {}),
     },
     {
       "@type": "Person",
@@ -198,6 +203,7 @@ export function layout(settings, page, route) {
           ${settings.email ? `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>` : ""}
           ${settings.whatsapp ? phoneLink(settings.whatsapp) : ""}
           ${settings.instagram ? instagramLink(settings.instagram) : ""}
+          ${settings.address ? `<a class="footer-location" href="/contact/#studio-location">${esc(studioAddress(settings.address))}</a>` : ""}
         </div>
       </div>
       <nav class="footer-nav" aria-label="Footer navigation"><a href="/#gallery">Gallery</a>${navLinks(route)}</nav>
@@ -527,6 +533,11 @@ export function contact(works, settings) {
         ${settings.whatsapp ? `<div class="contact-method"><h3>Phone</h3>${phoneLink(settings.whatsapp)}</div>` : ""}
         ${settings.email ? `<div class="contact-method"><h3>Email the studio</h3><a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a></div>` : ""}
         ${settings.instagram ? `<div class="contact-method"><h3>Instagram</h3>${instagramLink(settings.instagram)}</div>` : ""}
+        ${settings.address ? `<div class="contact-method" id="studio-location">
+          <h3>Studio location</h3>
+          <address>${esc(studioAddress(settings.address))}</address>
+          <a href="${esc(mapsUrl(settings.address))}">View on Google Maps</a>
+        </div>` : ""}
         <p>For a custom painting, the <a href="/commissions/">commission form</a> has space for your ideas and references.</p></aside>
         <form class="form-card" data-inquiry="general" method="post" action="/api/inquiries">
           <h2>Send an inquiry</h2>${nameEmail}
