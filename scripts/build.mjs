@@ -21,6 +21,7 @@ if (process.env.CF_PAGES_BRANCH === "main" && (process.env.STUDIO_ADMIN_TOKEN?.l
 settings.assetVersion = createHash("sha256")
   .update(await readFile(path("public/assets/style.css")))
   .update(await readFile(path("public/assets/main.js")))
+  .update(await readFile(path("public/assets/analytics.js")))
   .update(await readFile(path("public/assets/wall-preview.js")))
   .digest("hex").slice(0, 12);
 if (settings.email && !/^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/.test(settings.email)) {

@@ -144,6 +144,7 @@ export function layout(settings, page, route) {
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  ${route !== "/studio/" && route !== "/404.html" ? `<script defer src="/assets/analytics.js${assetVersion}"></script>` : ""}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#171817">
@@ -627,9 +628,10 @@ export function studio() {
 export function privacy() {
   return {
     title: "Privacy",
-    description: "Read how Art Beats by Saloni Vijay handles website inquiries, FAQ questions, wall preview camera photos, and WhatsApp chats.",
+    description: "Read how Art Beats by Saloni Vijay handles website analytics, inquiries, FAQ questions, wall preview camera photos, and WhatsApp chats.",
     body: `<div class="wrap page-shell prose">
       ${heading("Art Beats by Saloni Vijay", "Privacy", "How the studio handles what you share through this website.")}
+      <h2>Website analytics</h2><p>The studio uses Google Analytics on its public pages to count visits and understand which pages people use. Google Analytics uses cookies to distinguish visits. The analytics tag measures page activity. Website inquiry form contents and wall preview photos stay outside Analytics. <a href="https://policies.google.com/technologies/partner-sites">How Google uses data from sites that use its services</a>.</p>
       <h2>Website inquiries</h2><p>When you submit a form, the studio receives your name, email address, message and any commission details or reference links you provide. This information is stored by Cloudflare for Saloni to review and reply to your request. A scrambled identifier helps limit spam.</p>
       <h2>FAQ questions</h2><p>Saloni may publish an edited version of a question submitted through the FAQ with a public answer. The name and email fields stay in the private Studio inbox.</p>
       <h2>Wall preview</h2><p>The wall preview uses your camera only when you choose to turn it on. The camera feed and wall photos are processed in your browser and stay on your device.</p>
