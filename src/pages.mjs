@@ -653,7 +653,7 @@ export function cart() {
       <p class="form-status" role="status" data-cart-status></p>
       <div class="actions"><button type="button" class="button primary" data-checkout hidden>Checkout on WhatsApp</button>
       <a class="button outline" href="/#gallery">Continue browsing</a></div>
-      <p class="form-note">${replyHours} Please wait for Saloni to confirm availability and the total before paying.</p>
+      <p class="form-note">If you’d like to discuss the painting further, please text your question on WhatsApp. ${replyHours} Please wait for Saloni to confirm availability and the total before paying.</p>
       <noscript><p>Enable JavaScript to use the cart, or <a href="/contact/">contact the studio</a> to order.</p></noscript>
     </section>`,
   };

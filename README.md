@@ -26,7 +26,7 @@ The Contact, Commissions, Workshops, and FAQ pages link to the studio's WhatsApp
 
 In the WhatsApp Business app, use **Tools → Greeting message** to add this greeting. WhatsApp sends it to new customers and to returning customers after 14 days of inactivity. The website also shows the reply hours before checkout.
 
-> Hi! Thanks for reaching out to Art Beats by Saloni. Your message is here, and I usually reply between 5 and 6 p.m. IST. If you’re placing an order, please share your name, full delivery address with PIN code, and a delivery phone number if it’s different from this one. I’ll confirm availability, shipping, and the total before you pay.
+> Hi! Thanks for reaching out to Art Beats by Saloni. Your message is here, and I usually reply between 5 and 6 p.m. IST. If you’re placing an order, please share your name, full delivery address with PIN code, and a delivery phone number if it’s different from this one. If you’d like to discuss the painting further, please text me your question. I’ll confirm availability, shipping, and the total before you pay.
 
 Use **Needs reply**, **Awaiting payment**, **Paid — to ship**, and **Complete** to track chats. Useful quick replies include `/order` to request shipping details, `/total` to confirm the amount, and `/shipped` to share the tracking link.
 

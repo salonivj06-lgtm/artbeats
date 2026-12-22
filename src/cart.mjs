@@ -59,6 +59,7 @@ export async function quoteCart(request, studio, catalog) {
             "Delivery phone (if different from this WhatsApp number):",
           ].join("\n"),
           "Please confirm availability, shipping cost and the total before I pay.",
+          "My question about the artwork (optional):",
         ].filter(Boolean).join("\n\n");
         const link = "https://wa.me/" + settings.whatsapp + "?text=" + encodeURIComponent(message);
         if (link.length <= 7500) url = link;
