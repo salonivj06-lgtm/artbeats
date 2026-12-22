@@ -215,9 +215,17 @@ artDialog?.addEventListener("click", (event) => {
 
 const referenceField = document.querySelector("[name=galleryReference]");
 const referenceButtons = document.querySelectorAll("[data-reference]");
+const commissionChat = document.querySelector("[data-commission-chat] a");
+const commissionDraft = commissionChat && new URL(commissionChat.href).searchParams.get("text");
 function syncReferenceButtons() {
   for (const button of referenceButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.reference === referenceField.value));
+  }
+  if (commissionChat) {
+    const url = new URL(commissionChat.href);
+    const reference = referenceField.value.trim();
+    url.searchParams.set("text", reference ? commissionDraft + "\nGallery reference: " + reference : commissionDraft);
+    commissionChat.href = url.href;
   }
 }
 referenceField?.addEventListener("input", syncReferenceButtons);
@@ -252,6 +260,13 @@ function setInquiryTopic(form) {
   if (artwork || workshop) {
     form.elements.kind.value = artwork ? "purchase" : "workshop";
     form.elements.subject.value = (artwork || workshop).slice(0, 180);
+    const chat = document.querySelector("[data-contact-chat] a");
+    if (chat) {
+      const url = new URL(chat.href);
+      const subject = form.elements.subject.value;
+      url.searchParams.set("text", "Hello Saloni, I have a question about " + subject + (artwork ? " from your gallery." : ".") + "\n\nMy question: ");
+      chat.href = url.href;
+    }
   }
 }
 
@@ -259,7 +274,6 @@ for (const form of document.querySelectorAll("[data-inquiry]")) {
   setInquiryTopic(form);
   const status = form.querySelector("[data-status]");
   const button = form.querySelector("[type=submit]");
-  const questionFallback = form.querySelector("[data-faq-fallback]");
   let previousPayload;
   let requestId;
   form.addEventListener("submit", async (event) => {
@@ -273,7 +287,6 @@ for (const form of document.querySelectorAll("[data-inquiry]")) {
       requestId = crypto.randomUUID();
     }
     button.disabled = true;
-    if (questionFallback) questionFallback.hidden = true;
     showStatus(status, "Sending…");
     try {
       await api("/api/inquiries", {
@@ -285,12 +298,9 @@ for (const form of document.querySelectorAll("[data-inquiry]")) {
       setInquiryTopic(form);
       if (referenceField) syncReferenceButtons();
       previousPayload = null;
-      showStatus(status, form.dataset.inquiry === "faq"
-        ? "Your question reached the studio. Saloni can reply to the email you shared."
-        : "Your message reached the studio. Saloni can reply to the email you shared.");
+      showStatus(status, "Your message reached the studio. Saloni can reply to the email you shared.");
     } catch (error) {
       showStatus(status, error.message, true);
-      if (questionFallback && error.status === 503) questionFallback.hidden = false;
     } finally {
       button.disabled = false;
     }

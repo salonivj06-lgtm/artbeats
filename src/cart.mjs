@@ -50,7 +50,15 @@ export async function quoteCart(request, studio, catalog) {
           `Hello ${settings.artist}, I’d like to order these artworks from ${settings.name}.`,
           ...summary,
           total ? "Priced items subtotal: " + total : "",
-          "Could you confirm availability, delivery and payment details?",
+          [
+            "My delivery details",
+            "Recipient name:",
+            "Flat or house number, street and locality:",
+            "City, state and PIN or postal code:",
+            "Country:",
+            "Delivery phone (if different from this WhatsApp number):",
+          ].join("\n"),
+          "Please confirm availability, shipping cost and the total before I pay.",
         ].filter(Boolean).join("\n\n");
         const link = "https://wa.me/" + settings.whatsapp + "?text=" + encodeURIComponent(message);
         if (link.length <= 7500) url = link;

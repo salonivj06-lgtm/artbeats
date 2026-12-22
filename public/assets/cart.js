@@ -113,7 +113,7 @@ function render(data) {
   checkout.hidden = !data.url;
   checkout.disabled = false;
   status.textContent = data.items.some((item) => !item.available)
-    ? "Remove unavailable items to continue." : data.checkoutNote || (data.url ? "Tap Send in WhatsApp to share your order with the studio." : "");
+    ? "Remove unavailable items to continue." : data.checkoutNote || (data.url ? "Fill in your delivery details in the WhatsApp draft, then tap Send." : "");
 }
 
 async function refresh() {

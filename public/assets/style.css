@@ -334,7 +334,7 @@ body[data-page="home"] { background: radial-gradient(ellipse at 50% 0%, #392d24,
 .contact-method h3 { margin-top: 0; line-height: 1.1; margin-bottom: .35rem; }
 .contact-method a { color: var(--copper); overflow-wrap: anywhere; font-weight: 600; }
 .contact-method address { font-style: normal; margin-bottom: .35rem; }
-.form-card { display: grid; gap: .95rem; }
+.form-card, .inquiry-form { display: grid; gap: .95rem; }
 .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .95rem; }
 label { display: grid; gap: .32rem; min-width: 0; color: var(--ink); font-weight: 700; font-size: .89rem; }
 input, textarea, select { width: 100%; padding: .65rem .72rem; color: var(--ink); background: var(--canvas); border: 1px solid var(--control-border); border-radius: 7px; font-size: 1rem; font-weight: 400; transition: border-color .2s ease, box-shadow .2s ease; }

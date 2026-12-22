@@ -4,6 +4,7 @@ const esc = (value = "") => String(value).replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
 const studioGreeting = "Hello Saloni,\nI’m interested in your artwork and would like to learn more about your collection.\nCould you please share which pieces are currently available?";
+const replyHours = "Saloni usually replies between 5 and 6 p.m. IST.";
 
 const whatsapp = (settings, message = studioGreeting) => settings.whatsapp
   ? "https://wa.me/" + settings.whatsapp + "?text=" + encodeURIComponent(message)
@@ -401,10 +402,10 @@ export function wallPreview(works) {
   };
 }
 const nameEmail = `<div class="form-row"><label>Your name <input name="name" autocomplete="name" required maxlength="100"></label><label>Email address <input type="email" name="email" autocomplete="email" required maxlength="254"></label></div>`;
-const formEnd = (label, privacyNote = "Your details are used to reply to this inquiry.") => `<div class="trap" aria-hidden="true"><label>Leave this field empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+const formEnd = (label, privacyNote = "Your details are used to reply to this inquiry.", buttonClass = "button primary") => `<div class="trap" aria-hidden="true"><label>Leave this field empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
   <noscript><p class="form-note">Enable JavaScript to submit this form, or contact Saloni on WhatsApp.</p></noscript>
   <p class="form-note">${privacyNote} <a href="/privacy/">Privacy details</a></p>
-  <button type="submit" class="button primary">${label}</button>
+  <button type="submit" class="${buttonClass}">${label}</button>
   <p class="form-status" data-status role="status"></p>`;
 
 function faqSection(settings) {
@@ -412,14 +413,18 @@ function faqSection(settings) {
     <div class="section-head"><h2 id="faq-title">Frequently asked <em>questions</em></h2><a href="#ask-a-question">Ask a question ↓</a></div>
     <div class="faq-layout">
       <div class="faq-entries" data-reveal>${faqEntries()}<div data-published-faq></div></div>
-      <form id="ask-a-question" class="form-card" data-inquiry="faq" method="post" action="/api/inquiries">
+      <div id="ask-a-question" class="form-card">
         <h3>Ask Saloni</h3>
-        ${nameEmail}
-        <label>Your question <textarea name="message" rows="4" maxlength="500" required></textarea></label>
-        <label class="faq-permission"><input type="checkbox" name="publishFaq" value="yes"> Saloni may publish my question and her answer in the website FAQ.</label>
-        ${formEnd("Send question", "Leave the box unchecked to ask privately. Keep personal details out of questions you allow us to publish.")}
-        ${settings.whatsapp ? `<div data-faq-fallback hidden>${chatLink(whatsapp(settings, "Hello Saloni,\nI was browsing your website and have a question about your work.\nCould you please help me with my inquiry?"), "Ask on WhatsApp", "button outline")}</div>` : ""}
-      </form>
+        ${settings.whatsapp ? `
+          <div>${chatLink(whatsapp(settings, "Hello Saloni, I have a question about Art Beats.\n\nMy question: "), "Ask on WhatsApp")}</div>
+          <p class="form-note">${replyHours}</p>` : ""}
+        <form class="inquiry-form" data-inquiry="faq" method="post" action="/api/inquiries" aria-label="Ask a question by email">
+          ${nameEmail}
+          <label>Your question <textarea name="message" rows="4" maxlength="500" required></textarea></label>
+          <label class="faq-permission"><input type="checkbox" name="publishFaq" value="yes"> Saloni may publish my question and her answer in the website FAQ.</label>
+          ${formEnd("Send question for an email reply", "Leave the box unchecked to ask privately. Keep personal details out of questions you allow us to publish.", "button outline")}
+        </form>
+      </div>
     </div>
   </section>`;
 }
@@ -477,7 +482,7 @@ export function artworkPage(settings, item, works = []) {
   };
 }
 
-export function commission(works) {
+export function commission(works, settings) {
   const portrait = works.find((item) => item.category === "Portrait");
   const examples = portrait ? [portrait, ...works.filter((item) => item !== portrait).slice(0, 2)] : works.slice(0, 3);
   return {
@@ -487,7 +492,10 @@ export function commission(works) {
       ${heading("Custom paintings", "A piece <em>of your own.</em>", "Tell me what you’d like painted, where it will live, and what you want it to feel like.")}
       <div class="form-layout">
         <aside class="side-panel">
-          <h2>Find a starting point</h2>
+          ${settings.whatsapp ? `<h2>Ask about a commission</h2>
+          <p>${replyHours}</p>
+          <div data-commission-chat>${chatLink(whatsapp(settings, "Hello Saloni, I’d like to commission a painting.\n\nMy idea:\nPreferred size:\nApproximate budget:\nTarget date:\nReference photos or links:"), "Discuss a commission on WhatsApp")}</div>` : ""}
+          ${settings.whatsapp ? "<h3>Find a starting point</h3>" : "<h2>Find a starting point</h2>"}
           <p>Use a gallery piece as a reference, or bring your own idea.</p>
           ${examples.length ? '<div class="reference-grid">' + examples.map((item) => '<button class="reference" type="button" data-reference="' + esc(item.title) + '" aria-pressed="false"><img src="' + esc(item.image) + '" alt="" width="120" height="112" loading="lazy"><span>' + esc(item.title) + '</span></button>').join("") + "</div>" : ""}
           ${examples.some((item) => item.status === "preview") ? '<p class="form-note">Preview references are illustrative studies.</p>' : ""}
@@ -495,7 +503,7 @@ export function commission(works) {
           <ol class="process-list"><li>Share your idea and any reference links.</li><li>Discuss size, materials, timing and price with Saloni.</li><li>Arrange payment and delivery on WhatsApp.</li></ol>
         </aside>
         <form class="form-card" data-inquiry="commission" method="post" action="/api/inquiries">
-          <h2>Commission request</h2>${nameEmail}
+          <h2>Request a commission by email</h2>${nameEmail}
           <label>Type of painting <select name="commissionType" required><option value="">Choose a style</option><option>Botanical / floral</option><option>Landscape / seascape</option><option>Abstract</option><option>Portrait</option><option>Something else</option></select></label>
           <label>Tell me about your idea <textarea name="message" rows="5" maxlength="2500" required placeholder="Subject, colours, occasion or anything you have in mind"></textarea></label>
           <div class="form-row"><label>Preferred size <input name="size" maxlength="100" placeholder="Optional"></label><label>Approximate budget <input name="budget" maxlength="100" placeholder="Optional, in INR"></label></div>
@@ -509,13 +517,17 @@ export function commission(works) {
   };
 }
 
-export function workshops(events) {
+export function workshops(events, settings) {
+  const workshopLink = (title, label) => settings.whatsapp
+    ? chatLink(whatsapp(settings, `Hello Saloni, I’m interested in ${title}.\n\nCould you share the dates, fees and how to join?`), label + " on WhatsApp")
+    : chatLink(contactUrl("workshop", title), label);
   return {
     title: "Workshops",
     description: "Find upcoming painting classes and workshops from Art Beats by Saloni Vijay.",
     body: `<div class="wrap page-shell">
       ${heading("Classes &amp; workshops", "Make space<br><em>to paint.</em>", "Explore upcoming workshops and painting sessions with Saloni.")}
-      ${events.length ? '<div class="event-grid">' + events.map((event) => `<article class="form-card event"><p class="eyebrow"><span></span> ${esc(event.date)}</p><h2>${esc(event.title)}</h2><p class="event-place">${esc(event.location)}</p><p>${esc(event.description)}</p><a class="button primary" href="${contactUrl("workshop", event.title)}">Ask about this workshop</a></article>`).join("") + "</div>" : `<section class="empty-panel"><span class="empty-icon" aria-hidden="true">✦</span><h2>New dates coming soon</h2><p>Ask about future painting sessions or tell Saloni what you’d like to learn.</p><a class="button primary" href="/contact/?workshop=Upcoming%20workshops">Ask about workshops</a></section>`}
+      ${events.length ? '<div class="event-grid">' + events.map((event) => `<article class="form-card event"><p class="eyebrow"><span></span> ${esc(event.date)}</p><h2>${esc(event.title)}</h2><p class="event-place">${esc(event.location)}</p><p>${esc(event.description)}</p>${workshopLink(event.title, "Ask about this workshop")}</article>`).join("") + "</div>" : `<section class="empty-panel"><span class="empty-icon" aria-hidden="true">✦</span><h2>New dates coming soon</h2><p>Ask about future painting sessions or tell Saloni what you’d like to learn.</p>${workshopLink("upcoming workshops", "Ask about workshops")}</section>`}
+      ${settings.whatsapp ? `<p class="form-note">${replyHours} <a href="${contactUrl("workshop", "Upcoming workshops")}">Ask for an email reply</a>.</p>` : ""}
     </div>`,
   };
 }
@@ -534,7 +546,7 @@ export function contact(works, settings) {
       ${heading("Contact the studio", "Let’s <em>talk art.</em>", "Ask about a painting, a custom piece, or an upcoming workshop.")}
       <div class="form-layout">
         <aside class="side-panel"><h2>Chat with Saloni</h2><p>For availability, delivery and payment arrangements, start a WhatsApp conversation with the studio.</p>
-        ${settings.whatsapp ? chatLink(whatsapp(settings), "Chat on WhatsApp", "button outline") : ""}
+        ${settings.whatsapp ? `<p>${replyHours}</p><div data-contact-chat>${chatLink(whatsapp(settings, "Hello Saloni, I’m contacting you from the Art Beats website.\n\nMy question: "), "Chat on WhatsApp")}</div>` : ""}
         ${settings.whatsapp ? `<div class="contact-method"><h3>Phone</h3>${phoneLink(settings.whatsapp)}</div>` : ""}
         ${settings.email ? `<div class="contact-method"><h3>Email the studio</h3><a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a></div>` : ""}
         ${settings.instagram ? `<div class="contact-method"><h3>Instagram</h3>${instagramLink(settings.instagram)}</div>` : ""}
@@ -545,7 +557,7 @@ export function contact(works, settings) {
         </div>` : ""}
         <p>For a custom painting, the <a href="/commissions/">commission form</a> has space for your ideas and references.</p></aside>
         <form class="form-card" data-inquiry="general" method="post" action="/api/inquiries">
-          <h2>Send an inquiry</h2>${nameEmail}
+          <h2>Ask for an email reply</h2>${nameEmail}
           <label>Topic <select name="kind"><option value="general">General inquiry</option><option value="purchase">Buying a painting</option><option value="workshop">Classes and workshops</option></select></label>
           <label>Subject <input name="subject" maxlength="180" list="artwork-options" placeholder="Optional"></label>
           <datalist id="artwork-options">${works.filter((item) => item.status !== "preview").map((item) => "<option value=\"" + esc(item.title) + "\"></option>").join("")}</datalist>
@@ -641,6 +653,7 @@ export function cart() {
       <p class="form-status" role="status" data-cart-status></p>
       <div class="actions"><button type="button" class="button primary" data-checkout hidden>Checkout on WhatsApp</button>
       <a class="button outline" href="/#gallery">Continue browsing</a></div>
+      <p class="form-note">${replyHours} Please wait for Saloni to confirm availability and the total before paying.</p>
       <noscript><p>Enable JavaScript to use the cart, or <a href="/contact/">contact the studio</a> to order.</p></noscript>
     </section>`,
   };
@@ -654,10 +667,9 @@ export function privacy(settings) {
       ${heading(esc(settings.name), "Privacy", "How the studio handles what you share through this website.")}
       <h2>Website analytics</h2><p>The studio uses Google Analytics on its public pages to count visits and understand which pages people use. Google Analytics uses cookies to distinguish visits. The analytics tag measures page activity. Website inquiry form contents and wall preview photos stay outside Analytics. <a href="https://policies.google.com/technologies/partner-sites">How Google uses data from sites that use its services</a>.</p>
       <h2>Website inquiries</h2><p>When you submit a form, the studio receives your name, email address, message and any commission details or reference links you provide. This information is stored by Cloudflare for Saloni to review and reply to your request. A scrambled identifier helps limit spam.</p>
-      <p>The studio may use a messaging provider to send the contents of your inquiry to Saloni's WhatsApp and an email provider to deliver her reply to you.</p>
       <h2>FAQ questions</h2><p>When you give permission on the FAQ form, Saloni may publish an edited version of your question and her answer. Your name and email stay private.</p>
       <h2>Wall preview</h2><p>The wall preview uses your camera only when you choose to turn it on. The camera feed and wall photos are processed in your browser and stay on your device.</p>
-      <h2>Cart and WhatsApp</h2><p>Your browser stores the items in your cart. At checkout, their order details are placed in a WhatsApp message for you to send to the studio. Arrange payment and delivery directly in that chat.</p>
+      <h2>Cart and WhatsApp</h2><p>Your browser stores the items in your cart. At checkout, the site opens a draft in WhatsApp with your order details. Enter your delivery information in WhatsApp and send it to Saloni to arrange shipping and payment.</p>
       <h2>Contact</h2><p>Use the <a href="/contact/">contact page</a> to ask about or request deletion of a website inquiry.</p>
     </div>`,
   };

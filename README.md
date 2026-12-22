@@ -20,15 +20,15 @@ The Pages project uses `main` for production, `npm run build` as its build comma
 
 Visitor questions submitted through the homepage FAQ appear as **FAQ question** in the Studio inbox. Open an entry, edit the public question to remove private details, write an answer, and choose **Publish FAQ answer**. You can update or unpublish the entry from the same inbox card.
 
-## WhatsApp alerts and email replies
+## Customer messages and orders
 
-The site sends form inquiries to Saloni's existing WhatsApp Business number through a separate Twilio WhatsApp sender. Use **Reply** on a specific alert and type the answer. The site sends the answer to the visitor's email. An FAQ answer is also published if the visitor gave permission. Start a reply with `PRIVATE:` to email it only. The alert includes the question or an excerpt for longer messages. Buyers continue sending their cart messages directly to Saloni in WhatsApp.
+The Contact, Commissions, Workshops, and FAQ pages link to the studio's WhatsApp Business number. Visitors can also request an email reply through the public forms. Those submissions appear in the private Studio inbox.
 
-To enable the workflow, apply [0003_phone_replies.sql](migrations/0003_phone_replies.sql) to the production D1 database. Onboard a dedicated [Twilio WhatsApp sender](https://www.twilio.com/docs/whatsapp/self-sign-up) and submit a template with three variables for the inquiry type, excerpt, and reply instructions. For example, use `Website inquiry ({{1}}): {{2}}. Use WhatsApp Reply on this message to answer. {{3}} Stay within the same message thread.` Configure the sender's incoming message webhook to POST to `https://salonivijay.in/api/whatsapp/reply`, with [webhook retries](https://www.twilio.com/docs/usage/webhooks/webhooks-connection-overrides) for transient errors.
+In the WhatsApp Business app, use **Tools → Greeting message** to add this greeting. WhatsApp sends it to new customers and to returning customers after 14 days of inactivity. The website also shows the reply hours before checkout.
 
-Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_INQUIRY_TEMPLATE` (the approved Content SID), `TWILIO_WHATSAPP_FROM`, and `STUDIO_WHATSAPP_TO` in production. Use the `whatsapp:+` address format for both phone numbers. For email, verify the sending domain in [Resend](https://resend.com/docs/dashboard/domains/introduction) and set `RESEND_API_KEY`, `STUDIO_REPLY_FROM`, and optionally `STUDIO_REPLY_TO`. Store the authentication token and API key as encrypted Cloudflare secrets.
+> Hi! Thanks for reaching out to Art Beats by Saloni. Your message is here, and I usually reply between 5 and 6 p.m. IST. If you’re placing an order, please share your name, full delivery address with PIN code, and a delivery phone number if it’s different from this one. I’ll confirm availability, shipping, and the total before you pay.
 
-To retry alerts when the provider is temporarily unavailable, set a separate random `PHONE_ALERT_RETRY_TOKEN` and schedule a POST to `https://salonivijay.in/api/whatsapp/retry` every few minutes with that token in the Bearer authorization header. Only inquiries accepted while phone alerts are configured enter this retry queue.
+Use **Needs reply**, **Awaiting payment**, **Paid — to ship**, and **Complete** to track chats. Useful quick replies include `/order` to request shipping details, `/total` to confirm the amount, and `/shipped` to share the tracking link.
 
 ## Update your paintings on GitHub
 
@@ -92,4 +92,4 @@ Edit [content/blog.json](content/blog.json) to add or revise a post. Copy one ex
 
 ## WhatsApp checkout
 
-Buyers can add available originals and print sizes to the cart and continue to WhatsApp. The checkout uses the latest catalog prices and availability. The buyer sends the message to arrange payment and delivery with the studio.
+Buyers can add available originals and print sizes to the cart and continue to WhatsApp. The draft lists the artworks and prices and provides blanks for the buyer to fill in their recipient name, address, PIN code, and delivery phone. Saloni confirms availability, shipping, and the total in the chat.
