@@ -18,9 +18,9 @@ const phoneLink = (number) => {
   return `<a href="tel:+${esc(number)}">+${esc(display)}</a>`;
 };
 const studioAddress = ({ streetAddress, addressLocality, addressRegion, postalCode }) =>
-  `${streetAddress}, ${addressLocality}, ${addressRegion} ${postalCode}`;
+  [streetAddress, addressLocality, [addressRegion, postalCode].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 const mapsUrl = (address) =>
-  "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${studioAddress(address)}, India`);
+  "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([studioAddress(address), address.addressCountry === "IN" ? "India" : address.addressCountry].filter(Boolean).join(", "));
 const artworkUrl = (item) => "/artwork/" + item.id + "/";
 const printUrl = (item) => "/prints/#" + item.id;
 const wallPath = "/view-on-your-wall/";
@@ -36,6 +36,8 @@ const price = (item) => item.price == null ? "Price on request" :
 const availability = { preview: "Preview artwork", available: "Available", reserved: "Reserved", sold: "Sold" };
 const sampleNotice = "The artwork shown in this preview is illustrative. Saloni’s original paintings will be added here.";
 const navigation = [["/commissions/", "Commissions"], ["/workshops/", "Workshops"], ["/blog/", "Blog"], ["/contact/", "Contact"]];
+const cartButton = (item, size = "", className = "primary") =>
+  `<button type="button" class="button ${className}" data-add-artwork="${esc(item.id)}" data-print-size="${esc(size)}" aria-label="Add ${esc(item.title + (size ? " · " + size : ""))} to cart">Add to cart</button>`;
 
 function collectionLinks(current) {
   const originals = current === "/" || current.startsWith("/artwork/");
@@ -137,14 +139,14 @@ export function layout(settings, page, route) {
   const canonical = new URL(route, settings.domain);
   const ogImage = new URL(page.image || (settings.previewArt ? "/art/studio-hero.webp" : "/assets/logo.png"), settings.domain);
   const ogType = page.ogType || "website";
-  const wordmark = `<span>Art Beats <i>by ${esc(settings.artist)}</i></span>`;
+  const wordmark = `<span>${esc(settings.name.replace(/ by .+$/i, ""))} <i>by ${esc(settings.artist)}</i></span>`;
   const assetVersion = settings.assetVersion ? `?v=${encodeURIComponent(settings.assetVersion)}` : "";
   const structuredData = buildStructuredData(settings, page, route, canonical, ogImage);
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  ${route !== "/studio/" && route !== "/404.html" ? `<script defer src="/assets/analytics.js${assetVersion}"></script>` : ""}
+  ${page.type !== "studio" && route !== "/404.html" ? `<script defer src="/assets/analytics.js${assetVersion}"></script>` : ""}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#171817">
@@ -178,6 +180,7 @@ export function layout(settings, page, route) {
   <link rel="stylesheet" href="/assets/style.css${assetVersion}">
   ${structuredData}
   <script type="module" src="/assets/main.js${assetVersion}"></script>
+  ${page.type !== "studio" ? `<script type="module" src="/assets/cart.js${assetVersion}"></script>` : ""}
   ${page.type === "wall" ? `<script type="module" src="/assets/wall-preview.js${assetVersion}"></script>` : ""}
 </head>
 <body${page.type ? ' data-page="' + page.type + '"' : ""}>
@@ -191,7 +194,10 @@ export function layout(settings, page, route) {
         ${navLinks(route)}
         ${page.type !== "studio" && settings.whatsapp ? chatLink(whatsapp(settings), "Chat on WhatsApp", "button outline mobile-chat") : ""}
       </nav>
-      ${page.type === "studio" ? "" : chatLink(whatsapp(settings), settings.whatsapp ? "Chat on WhatsApp" : "Contact the studio", "button outline header-cta")}
+      ${page.type !== "studio" ? `<div class="header-cta">
+        <a href="/cart/" class="button outline"${route === "/cart/" ? ' aria-current="page"' : ""}>Cart <span data-cart-count hidden></span></a>
+        ${settings.whatsapp ? chatLink(whatsapp(settings), "Chat on WhatsApp", "button outline desktop-chat") : ""}
+      </div>` : ""}
     </div>
   </header>
   <main id="main" tabindex="-1">${page.body}</main>
@@ -199,7 +205,7 @@ export function layout(settings, page, route) {
     <div class="wrap footer-inner">
       <div>
         <a class="brand footer-brand" href="/"><img src="/assets/brand-mark.webp" width="64" height="64" alt="" loading="lazy" decoding="async">${wordmark}</a>
-        <p>The painting studio of Saloni Vijay.</p>
+        <p>The painting studio of ${esc(settings.artist)}.</p>
         <div class="footer-contacts">
           ${settings.email ? `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>` : ""}
           ${settings.whatsapp ? phoneLink(settings.whatsapp) : ""}
@@ -208,7 +214,7 @@ export function layout(settings, page, route) {
         </div>
       </div>
       <nav class="footer-nav" aria-label="Footer navigation"><a href="/#gallery">Gallery</a>${navLinks(route)}</nav>
-      <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/#faq">FAQ</a><a href="/privacy/">Privacy</a><a href="/studio/">Studio inbox</a></div>
+      <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/#faq">FAQ</a><a href="/privacy/">Privacy</a></div>
     </div>
   </footer>
 </body>
@@ -221,6 +227,7 @@ function artCard(item) {
       <div class="art-image"><div class="art-mount tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" loading="lazy" width="600" height="650"></div><span class="availability">${availability[item.status]}</span></div>
       <div class="art-card-copy"><div><h3>${esc(item.title)}</h3><p>${esc(item.category)} · ${esc(item.medium)}</p></div><span class="art-price">${item.status === "available" ? esc(price(item)) : "View artwork"}<span aria-hidden="true"> ↗</span></span></div>
     </a>
+    ${item.status === "available" ? `<div class="art-cart-action">${cartButton(item, "", "outline")}</div>` : ""}
   </article>`;
 }
 
@@ -239,13 +246,13 @@ export function home(settings, works, posts = []) {
   const backdrop = originals[0]?.image || (settings.previewArt && featured.length ? "/art/studio-hero.webp" : "");
   return {
     type: "home",
-    description: "Explore original paintings and art prints by Saloni Vijay, request a custom commission, and find upcoming workshops.",
+    description: "Explore original paintings and art prints by " + settings.artist + ", request a custom commission, and find upcoming workshops.",
     image: backdrop,
     body: `<section class="hero" aria-labelledby="home-title">
       <div class="hero-background" aria-hidden="true">${backdrop ? `<img class="hero-backdrop" src="${esc(backdrop)}" alt="" decoding="async" fetchpriority="low">` : ""}</div>
       <div class="wrap hero-copy">
-        <p class="eyebrow"><span></span> The studio of Saloni Vijay</p>
-        <h1 id="home-title">Art that feels like <em>home.</em></h1>
+        <p class="eyebrow"><span></span> The studio of ${esc(settings.artist)}</p>
+        <h1 id="home-title">${esc(settings.heroTitle || "Art that feels like")} <em>${esc(settings.heroAccent ?? "home.")}</em></h1>
       </div>
       ${featured.length ? `<div class="hero-carousel"${featured.length > 1 ? ' data-carousel role="region" aria-roledescription="carousel" aria-label="Featured paintings"' : ""}>
         <div class="hero-stage" data-carousel-stage>
@@ -291,14 +298,11 @@ export function home(settings, works, posts = []) {
 
 const heading = (label, title, text) => `<div class="page-intro" data-reveal><p class="eyebrow"><span></span> ${label}</p><h1>${title}</h1><p>${text}</p></div>`;
 
-function printCard(item, settings) {
+function printCard(item) {
   const orders = item.prints.map((variant, index) => {
     const variantPrice = price({ price: variant.price, currency: item.currency });
-    const selection = `${item.title} print · ${variant.size} · ${variantPrice}`;
-    const message = `Hello Saloni,\nI’d like to order this edition — ${selection}.\nCould you please confirm availability and share the delivery and payment details?\n${new URL(printUrl(item), settings.domain)}`;
-    const orderUrl = settings.whatsapp ? whatsapp(settings, message) : contactUrl("artwork", selection);
     return `<li><span>${esc(variant.size)} <strong>${esc(variantPrice)}</strong></span>
-      <div class="print-option-actions">${chatLink(orderUrl, `Order ${variant.size}`, "button outline")}
+      <div class="print-option-actions">${cartButton(item, variant.size, "outline")}
       <a class="wall-inline-link" href="${esc(wallUrl(item, index))}" aria-label="View ${esc(item.title)} print in ${esc(variant.size)} on your wall">View on your wall</a></div></li>`;
   }).join("");
   return `<article class="art-card print-card" id="${item.id}" data-art-card data-reveal data-category="${esc(item.category)}">
@@ -308,17 +312,17 @@ function printCard(item, settings) {
   </article>`;
 }
 
-export function prints(settings, works) {
+export function prints(works) {
   const editions = works.filter((item) => item.prints?.length);
   return {
     title: "Prints",
     description: "Shop prints of original paintings by Saloni Vijay. See available sizes and prices for each artwork.",
     image: editions[0]?.image,
     body: `<section class="wrap page-shell" data-catalog>
-      ${heading("Gallery", "Art <em>prints</em>", editions.length ? "Choose a size below each print." + (settings.whatsapp ? " Order through WhatsApp to arrange delivery and payment." : " Contact the studio to arrange delivery and payment.") : "Prints of selected original paintings will be listed here as they become available.")}
+      ${heading("Gallery", "Art <em>prints</em>", editions.length ? "Choose a print size and add it to your cart." : "Prints of selected original paintings will be listed here as they become available.")}
       <nav class="gallery-collections" aria-label="Gallery collections">${collectionLinks("/prints/")}</nav>
       ${editions.length ? `${catalogFilters(editions, "Filter prints")}
-        <div class="gallery-grid print-grid">${editions.map((item) => printCard(item, settings)).join("")}</div>
+        <div class="gallery-grid print-grid">${editions.map(printCard).join("")}</div>
         <p class="sr-only" data-catalog-status aria-live="polite"></p>` : ""}
     </section>`,
   };
@@ -422,7 +426,6 @@ function faqSection(settings) {
 export function artworkPage(settings, item, works = []) {
   const canBuy = item.status === "available";
   const preview = item.status === "preview";
-  const message = `Hello Saloni,\nI’m interested in purchasing the original painting “${item.title}”${item.price == null ? "" : " (" + price(item) + ")"}.\nCould you please confirm availability and share the shipping and payment details?\n${new URL(artworkUrl(item), settings.domain)}`;
   const index = works.findIndex((work) => work.id === item.id);
   const next = index === -1 || works.length < 2 ? null : works[(index + 1) % works.length];
   return {
@@ -440,7 +443,7 @@ export function artworkPage(settings, item, works = []) {
       image: ogImage.href,
       artMedium: item.medium,
       genre: item.category,
-      creator: { "@id": personId },
+      creator: item.artist && item.artist !== settings.artist ? { "@type": "Person", name: item.artist } : { "@id": personId },
       ...(canBuy && item.price != null ? {
         offers: {
           "@type": "Offer",
@@ -462,8 +465,8 @@ export function artworkPage(settings, item, works = []) {
         <section class="detail-copy" data-reveal>
           <p class="eyebrow"><span></span> ${availability[item.status]}</p>
           <h1>${esc(item.title)}</h1><p>${esc(item.description)}</p>
-          <dl class="art-facts"><div><dt>Medium</dt><dd>${esc(item.medium)}</dd></div><div><dt>Style</dt><dd>${esc(item.category)}</dd></div>${item.size ? "<div><dt>Size</dt><dd>" + esc(item.size) + "</dd></div>" : ""}</dl>
-          ${canBuy ? '<p class="price-large">' + esc(price(item)) + '</p><div class="actions">' + chatLink(whatsapp(settings, message), settings.whatsapp ? "Checkout on WhatsApp" : "Ask about buying") + '<a class="button outline" href="' + contactUrl("artwork", item.title) + '">Inquire on the website</a></div><p class="form-note">Confirm availability, delivery and payment with Saloni in WhatsApp.</p>' : preview ? '<p class="form-note">' + sampleNotice + '</p><a class="button primary" href="/commissions/">Ask about a similar piece</a>' : '<a class="button primary" href="/commissions/">Commission a similar piece</a>'}
+          <dl class="art-facts"><div><dt>Artist</dt><dd>${esc(item.artist || settings.artist)}</dd></div><div><dt>Medium</dt><dd>${esc(item.medium)}</dd></div><div><dt>Style</dt><dd>${esc(item.category)}</dd></div>${item.size ? "<div><dt>Size</dt><dd>" + esc(item.size) + "</dd></div>" : ""}</dl>
+          ${canBuy ? `<p class="price-large">${esc(price(item))}</p><div class="actions">${cartButton(item)}<a class="button outline" href="${contactUrl("artwork", item.title)}">Inquire on the website</a></div>` : preview ? '<p class="form-note">' + sampleNotice + '</p><a class="button primary" href="/commissions/">Ask about a similar piece</a>' : '<a class="button primary" href="/commissions/">Commission a similar piece</a>'}
           ${!preview && item.prints?.length ? `<p><a href="${printUrl(item)}">View print sizes and prices</a></p>` : ""}
         </section>
       </div>
@@ -554,7 +557,7 @@ export function contact(works, settings) {
 }
 
 function postCard(post, works) {
-  const cover = works.find((item) => item.id === post.coverArtwork);
+  const cover = post.image ? post : works.find((item) => item.id === post.coverArtwork);
   return `<article class="post-card" data-reveal><a href="${postUrl(post)}" class="post-link">
     ${cover ? `<div class="post-image"><img src="${esc(cover.image)}" alt="" width="560" height="416" loading="lazy"></div>` : ""}
     <div class="post-copy"><p class="post-meta">${esc(post.category)} <span>·</span> <time datetime="${esc(post.date)}">${dateLabel(post.date)}</time></p>
@@ -574,7 +577,7 @@ export function blog(posts, works) {
 }
 
 export function blogPost(post, works) {
-  const cover = works.find((item) => item.id === post.coverArtwork);
+  const cover = post.image ? post : works.find((item) => item.id === post.coverArtwork);
   return {
     title: post.title,
     description: post.summary,
@@ -598,8 +601,8 @@ export function blogPost(post, works) {
     body: `<article class="wrap page-shell blog-post">
       <a class="back-link" href="/blog/">Back to the blog</a>
       <header class="post-heading" data-reveal><p class="eyebrow"><span></span> ${esc(post.category)}</p><h1>${esc(post.title)}</h1><p>${esc(post.summary)}</p><time datetime="${esc(post.date)}">${dateLabel(post.date)}</time></header>
-      ${cover ? `<figure class="post-figure"><img src="${esc(cover.image)}" alt="${esc(cover.alt)}" width="880" height="500"><figcaption>${esc(cover.title)}${cover.status === "preview" ? " · Illustrative artwork" : ""}</figcaption></figure>` : ""}
-      <div class="post-body">${post.sections.map((section) => `<section><h2>${esc(section.title)}</h2>${section.paragraphs.map((paragraph) => "<p>" + esc(paragraph) + "</p>").join("")}</section>`).join("")}
+      ${cover ? `<figure class="post-figure"><img src="${esc(cover.image)}" alt="${esc(cover.alt)}" width="880" height="500">${post.image ? "" : `<figcaption>${esc(cover.title)}${cover.status === "preview" ? " · Illustrative artwork" : ""}</figcaption>`}</figure>` : ""}
+      <div class="post-body">${post.sections.map((section) => `<section>${section.title ? "<h2>" + esc(section.title) + "</h2>" : ""}${section.paragraphs.map((paragraph) => "<p>" + esc(paragraph) + "</p>").join("")}</section>`).join("")}
       ${post.ctaUrl && post.ctaLabel ? '<a class="button primary" href="' + esc(post.ctaUrl) + '">' + esc(post.ctaLabel) + '</a>' : ""}</div>
     </article>`,
   };
@@ -625,17 +628,34 @@ export function studio() {
   };
 }
 
-export function privacy() {
+export function cart() {
+  return {
+    title: "Your cart",
+    description: "Review your artworks and prints before arranging your order on WhatsApp.",
+    noIndex: true,
+    body: `<section class="wrap page-shell">
+      ${heading("Shop", "Your <em>cart.</em>", "Review your artworks, then arrange delivery and payment with the studio on WhatsApp.")}
+      <div data-cart-items></div>
+      <div class="cart-summary" data-cart-summary hidden></div>
+      <p class="form-status" role="status" data-cart-status></p>
+      <div class="actions"><button type="button" class="button primary" data-checkout hidden>Checkout on WhatsApp</button>
+      <a class="button outline" href="/#gallery">Continue browsing</a></div>
+      <noscript><p>Enable JavaScript to use the cart, or <a href="/contact/">contact the studio</a> to order.</p></noscript>
+    </section>`,
+  };
+}
+
+export function privacy(settings) {
   return {
     title: "Privacy",
     description: "Read how Art Beats by Saloni Vijay handles website analytics, inquiries, FAQ questions, wall preview camera photos, and WhatsApp chats.",
     body: `<div class="wrap page-shell prose">
-      ${heading("Art Beats by Saloni Vijay", "Privacy", "How the studio handles what you share through this website.")}
+      ${heading(esc(settings.name), "Privacy", "How the studio handles what you share through this website.")}
       <h2>Website analytics</h2><p>The studio uses Google Analytics on its public pages to count visits and understand which pages people use. Google Analytics uses cookies to distinguish visits. The analytics tag measures page activity. Website inquiry form contents and wall preview photos stay outside Analytics. <a href="https://policies.google.com/technologies/partner-sites">How Google uses data from sites that use its services</a>.</p>
       <h2>Website inquiries</h2><p>When you submit a form, the studio receives your name, email address, message and any commission details or reference links you provide. This information is stored by Cloudflare for Saloni to review and reply to your request. A scrambled identifier helps limit spam.</p>
       <h2>FAQ questions</h2><p>Saloni may publish an edited version of a question submitted through the FAQ with a public answer. The name and email fields stay in the private Studio inbox.</p>
       <h2>Wall preview</h2><p>The wall preview uses your camera only when you choose to turn it on. The camera feed and wall photos are processed in your browser and stay on your device.</p>
-      <h2>WhatsApp</h2><p>WhatsApp links open a chat with the studio. Messages you send there are handled in WhatsApp. Arrange payment details directly with Saloni in that chat.</p>
+      <h2>Cart and WhatsApp</h2><p>Your browser stores the items in your cart. At checkout, their order details are placed in a WhatsApp message for you to send to the studio. Arrange payment and delivery directly in that chat.</p>
       <h2>Contact</h2><p>Use the <a href="/contact/">contact page</a> to ask about or request deletion of a website inquiry.</p>
     </div>`,
   };
