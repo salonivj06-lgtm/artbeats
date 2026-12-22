@@ -286,6 +286,8 @@ body[data-page="home"] { background: radial-gradient(ellipse at 50% 0%, #392d24,
 .faq-entry[open] p { animation: studio-arrival .25s var(--motion-ease); }
 .faq-layout .form-card h3 { font-size: 2.4rem; }
 .faq-layout .form-row { grid-template-columns: minmax(0, 1fr); }
+.form-card .faq-permission { display: flex; align-items: flex-start; gap: .55rem; }
+.faq-permission input[type="checkbox"] { width: 1.1rem; min-height: 1.1rem; margin: .15rem 0 0; flex: 0 0 auto; accent-color: var(--copper); }
 .faq-editor { display: grid; gap: .8rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .faq-editor .actions { margin-bottom: 0; }
 .post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }

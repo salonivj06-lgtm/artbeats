@@ -20,6 +20,16 @@ The Pages project uses `main` for production, `npm run build` as its build comma
 
 Visitor questions submitted through the homepage FAQ appear as **FAQ question** in the Studio inbox. Open an entry, edit the public question to remove private details, write an answer, and choose **Publish FAQ answer**. You can update or unpublish the entry from the same inbox card.
 
+## WhatsApp alerts and email replies
+
+The site sends form inquiries to Saloni's existing WhatsApp Business number through a separate Twilio WhatsApp sender. Use **Reply** on a specific alert and type the answer. The site sends the answer to the visitor's email. An FAQ answer is also published if the visitor gave permission. Start a reply with `PRIVATE:` to email it only. The alert includes the question or an excerpt for longer messages. Buyers continue sending their cart messages directly to Saloni in WhatsApp.
+
+To enable the workflow, apply [0003_phone_replies.sql](migrations/0003_phone_replies.sql) to the production D1 database. Onboard a dedicated [Twilio WhatsApp sender](https://www.twilio.com/docs/whatsapp/self-sign-up) and submit a template with three variables for the inquiry type, excerpt, and reply instructions. For example, use `Website inquiry ({{1}}): {{2}}. Use WhatsApp Reply on this message to answer. {{3}} Stay within the same message thread.` Configure the sender's incoming message webhook to POST to `https://salonivijay.in/api/whatsapp/reply`, with [webhook retries](https://www.twilio.com/docs/usage/webhooks/webhooks-connection-overrides) for transient errors.
+
+Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_INQUIRY_TEMPLATE` (the approved Content SID), `TWILIO_WHATSAPP_FROM`, and `STUDIO_WHATSAPP_TO` in production. Use the `whatsapp:+` address format for both phone numbers. For email, verify the sending domain in [Resend](https://resend.com/docs/dashboard/domains/introduction) and set `RESEND_API_KEY`, `STUDIO_REPLY_FROM`, and optionally `STUDIO_REPLY_TO`. Store the authentication token and API key as encrypted Cloudflare secrets.
+
+To retry alerts when the provider is temporarily unavailable, set a separate random `PHONE_ALERT_RETRY_TOKEN` and schedule a POST to `https://salonivijay.in/api/whatsapp/retry` every few minutes with that token in the Bearer authorization header. Only inquiries accepted while phone alerts are configured enter this retry queue.
+
 ## Update your paintings on GitHub
 
 Upload a photo to [public/art](public/art/) with **Add file → Upload files**. Then open [content/artworks.json](content/artworks.json), choose the pencil to edit, and add one object inside the list. You can copy this example and replace its values. The filename in `image` must match the uploaded filename exactly. Separate each object with a comma.

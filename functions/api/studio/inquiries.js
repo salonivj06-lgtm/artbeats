@@ -25,11 +25,12 @@ export async function onRequest({ request, env }) {
         }
         const query = publishing
           ? env.STUDIO_DB.prepare(`UPDATE inquiries SET details = json_set(details, '$.publicQuestion', ?, '$.publicAnswer', ?)
-              WHERE id = ? AND json_extract(details, '$.faq') = 1`).bind(question, answer, input.id)
+              WHERE id = ? AND json_extract(details, '$.faq') = 1
+              AND json_type(details, '$.publishFaq') IS NOT 'false'`).bind(question, answer, input.id)
           : env.STUDIO_DB.prepare(`UPDATE inquiries SET details = json_remove(details, '$.publicQuestion', '$.publicAnswer')
               WHERE id = ? AND json_extract(details, '$.faq') = 1`).bind(input.id);
         const result = await query.run();
-        return result.meta.changes ? json({ ok: true }) : json({ error: "This FAQ question no longer exists." }, 404);
+        return result.meta.changes ? json({ ok: true }) : json({ error: "This FAQ question is unavailable for that action." }, 404);
       }
       const result = await env.STUDIO_DB.prepare(`
         UPDATE inquiries SET read_at = coalesce(read_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))

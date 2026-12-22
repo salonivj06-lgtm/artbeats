@@ -416,7 +416,8 @@ function faqSection(settings) {
         <h3>Ask Saloni</h3>
         ${nameEmail}
         <label>Your question <textarea name="message" rows="4" maxlength="500" required></textarea></label>
-        ${formEnd("Send question", "Saloni may publish an edited question and answer here. Your name and email stay private.")}
+        <label class="faq-permission"><input type="checkbox" name="publishFaq" value="yes"> Saloni may publish my question and her answer in the website FAQ.</label>
+        ${formEnd("Send question", "Leave the box unchecked to ask privately. Keep personal details out of questions you allow us to publish.")}
         ${settings.whatsapp ? `<div data-faq-fallback hidden>${chatLink(whatsapp(settings, "Hello Saloni,\nI was browsing your website and have a question about your work.\nCould you please help me with my inquiry?"), "Ask on WhatsApp", "button outline")}</div>` : ""}
       </form>
     </div>
@@ -653,7 +654,8 @@ export function privacy(settings) {
       ${heading(esc(settings.name), "Privacy", "How the studio handles what you share through this website.")}
       <h2>Website analytics</h2><p>The studio uses Google Analytics on its public pages to count visits and understand which pages people use. Google Analytics uses cookies to distinguish visits. The analytics tag measures page activity. Website inquiry form contents and wall preview photos stay outside Analytics. <a href="https://policies.google.com/technologies/partner-sites">How Google uses data from sites that use its services</a>.</p>
       <h2>Website inquiries</h2><p>When you submit a form, the studio receives your name, email address, message and any commission details or reference links you provide. This information is stored by Cloudflare for Saloni to review and reply to your request. A scrambled identifier helps limit spam.</p>
-      <h2>FAQ questions</h2><p>Saloni may publish an edited version of a question submitted through the FAQ with a public answer. The name and email fields stay in the private Studio inbox.</p>
+      <p>The studio may use a messaging provider to send the contents of your inquiry to Saloni's WhatsApp and an email provider to deliver her reply to you.</p>
+      <h2>FAQ questions</h2><p>When you give permission on the FAQ form, Saloni may publish an edited version of your question and her answer. Your name and email stay private.</p>
       <h2>Wall preview</h2><p>The wall preview uses your camera only when you choose to turn it on. The camera feed and wall photos are processed in your browser and stay on your device.</p>
       <h2>Cart and WhatsApp</h2><p>Your browser stores the items in your cart. At checkout, their order details are placed in a WhatsApp message for you to send to the studio. Arrange payment and delivery directly in that chat.</p>
       <h2>Contact</h2><p>Use the <a href="/contact/">contact page</a> to ask about or request deletion of a website inquiry.</p>

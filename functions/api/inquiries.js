@@ -1,4 +1,5 @@
 import { body, configured, json, requestIdPattern, sameOrigin, senderHash } from "../../src/inbox.js";
+import { alertStudio, phoneInquiriesConfigured } from "../../src/phone-inquiries.js";
 
 const kinds = new Set(["general", "purchase", "commission", "workshop"]);
 const commissionTypes = new Set(["Botanical / floral", "Landscape / seascape", "Abstract", "Portrait", "Something else"]);
@@ -6,7 +7,7 @@ const limits = { commissionType: 80, size: 100, budget: 100, date: 10, galleryRe
 const emailPattern = /^[^@\s\u0000-\u001f\u007f]+@[^@\s\u0000-\u001f\u007f.]+(?:\.[^@\s\u0000-\u001f\u007f.]+)+$/;
 const clean = (value) => typeof value === "string" ? value.trim() : "";
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!sameOrigin(request)) return json({ error: "This form only accepts requests from the studio website." }, 403);
   const input = await body(request);
   if (!input) return json({ error: "Couldn’t read the form. Please check the fields and try again." }, 400);
@@ -27,7 +28,9 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Enter your name, a valid email address, and a message within the form limits." }, 400);
   }
 
-  const details = faq ? { faq: true } : {};
+  const details = faq ? { faq: true, publishFaq: input.publishFaq === "yes" } : {};
+  const phoneAlerts = Boolean(waitUntil && phoneInquiriesConfigured(env));
+  if (phoneAlerts) details.phoneAlertQueued = true;
   if (kind === "commission") {
     if (!commissionTypes.has(input.commissionType)) return json({ error: "Choose a type of painting." }, 400);
     for (const [key, max] of Object.entries(limits)) {
@@ -52,6 +55,11 @@ export async function onRequestPost({ request, env }) {
     if (!result.meta.changes) {
       const prior = await env.STUDIO_DB.prepare("SELECT id FROM inquiries WHERE id = ? AND sender_hash = ?").bind(requestId, sender).first();
       if (!prior) return json({ error: "Too many recent messages. Please wait a few minutes or use WhatsApp." }, 429);
+    }
+    if (phoneAlerts) {
+      waitUntil(alertStudio(env, requestId).catch((error) => {
+        console.error("Website inquiry alert failed", error.message);
+      }));
     }
     return json({ ok: true }, 202);
   } catch {

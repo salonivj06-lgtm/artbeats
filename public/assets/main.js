@@ -286,7 +286,7 @@ for (const form of document.querySelectorAll("[data-inquiry]")) {
       if (referenceField) syncReferenceButtons();
       previousPayload = null;
       showStatus(status, form.dataset.inquiry === "faq"
-        ? "Your question reached the studio for review. Published answers appear in the FAQ."
+        ? "Your question reached the studio. Saloni can reply to the email you shared."
         : "Your message reached the studio. Saloni can reply to the email you shared.");
     } catch (error) {
       showStatus(status, error.message, true);
@@ -432,7 +432,7 @@ if (login) {
       });
     }
     card.append(actions);
-    if (isFaq) card.append(faqEditor(row));
+    if (isFaq && row.details.publishFaq !== false) card.append(faqEditor(row));
     return card;
   }
 
