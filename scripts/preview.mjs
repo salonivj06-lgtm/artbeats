@@ -6,7 +6,9 @@ import { Readable } from "node:stream";
 import { extname } from "node:path";
 import { onRequestPost } from "../functions/api/inquiries.js";
 import { onRequest as studio } from "../functions/api/studio/inquiries.js";
-import { onRequestPost as cart } from "../functions/api/cart.js";
+import { quoteCart } from "../src/cart.mjs";
+import catalog from "../content/artworks.json" with { type: "json" };
+import settings from "../content/studio.json" with { type: "json" };
 import { faqEntries, publishedFaq } from "../src/faq.mjs";
 
 const port = Number(process.env.ART_PREVIEW_PORT || 8788);
@@ -78,7 +80,7 @@ createServer(async (req, res) => {
       const handlers = {
         "/api/studio/inquiries": studio,
         "/api/inquiries": req.method === "POST" ? onRequestPost : null,
-        "/api/cart": req.method === "POST" ? cart : null,
+        "/api/cart": req.method === "POST" ? () => quoteCart(request, settings, catalog) : null,
       };
       const handler = handlers[pathname];
       const result = handler ? await handler({ request, env }) : new Response(null, { status: 404 });
