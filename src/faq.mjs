@@ -4,7 +4,7 @@ const studioQuestions = [
   ["Can I commission a painting from a photograph?", "Yes. Use the Commissions form to share your idea and reference links. For a portrait, start with clear, well-lit photos so Saloni can see the features and expressions you want captured."],
   ["What does a custom painting cost, and how long does it take?", "The quote and timeline depend on the size, subject, detail, and current studio schedule. Share your preferred dimensions and any deadline in the Commissions form so Saloni can confirm a quote and timing before work starts."],
   ["Can I request a particular size or colour palette?", "Yes. Include your wall dimensions or preferred canvas size and any colours you have in mind. You can also share photos of the room or examples of work you like."],
-  ["How is shipping arranged?", "Share your delivery city or postal code with the studio when you inquire. Saloni will confirm delivery options and any shipping costs before you pay."],
+  ["Can I inquire from outside India?", "Yes. The studio welcomes inquiries from across India and abroad. Share your city, country and postal code so Saloni can confirm whether delivery is available and what it would cost before you pay."],
   ["How can I join an art workshop?", "Check the Workshops page for upcoming painting sessions. You can inquire through that page about future dates, what to bring, and whether a session suits your experience level."],
 ];
 
