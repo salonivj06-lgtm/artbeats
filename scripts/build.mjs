@@ -15,6 +15,10 @@ const [settings, catalog, events, posts] = await Promise.all([
   read("content/blog.json"),
 ]);
 settings.email = process.env.STUDIO_CONTACT_EMAIL?.trim() || "";
+const indexNowKey = process.env.INDEXNOW_KEY?.trim() || "";
+if (indexNowKey && !/^[a-zA-Z0-9-]{8,128}$/.test(indexNowKey)) {
+  throw new Error("INDEXNOW_KEY must contain 8 to 128 letters, digits or hyphens.");
+}
 settings.assetVersion = createHash("sha256")
   .update(await readFile(path("public/assets/style.css")))
   .update(await readFile(path("public/assets/main.js")))
@@ -77,4 +81,5 @@ for (const [route, page] of pages) {
 
 await writeFile(new URL("sitemap.xml", dist), sitemap(pages, settings));
 await writeFile(new URL("robots.txt", dist), "User-agent: *\nDisallow: /studio/\nDisallow: /api/\nDisallow: /cdn-cgi/\nSitemap: " + new URL("sitemap.xml", settings.domain) + "\n");
+if (indexNowKey) await writeFile(new URL(indexNowKey + ".txt", dist), indexNowKey);
 console.log("Built " + pages.length + " pages in " + fileURLToPath(dist));
