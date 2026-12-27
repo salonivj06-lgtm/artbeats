@@ -25,6 +25,8 @@ const mapsUrl = (address) =>
 const artworkUrl = (item) => "/artwork/" + item.id + "/";
 const printUrl = (item) => "/prints/#" + item.id;
 const wallPath = "/view-on-your-wall/";
+const interiorsPath = "/paintings-for-interior-designers/";
+const artistPath = "/about/";
 const wallUrl = (item, variantIndex) => wallPath + "?artwork=" + item.id +
   (variantIndex === undefined ? "" : "&print=" + (variantIndex + 1));
 const wallTitle = "How It Looks on Your Wall";
@@ -75,7 +77,7 @@ function buildStructuredData(settings, page, route, canonical, ogImage) {
       "@type": "Organization",
       "@id": orgId,
       name: settings.name,
-      alternateName: "Art Beats by Saloni",
+      alternateName: ["Art Beats by Saloni", "Arbits"],
       url: homeUrl,
       logo: {
         "@type": "ImageObject",
@@ -97,17 +99,16 @@ function buildStructuredData(settings, page, route, canonical, ogImage) {
       "@id": personId,
       name: settings.artist,
       jobTitle: "Artist",
-      url: homeUrl,
+      url: new URL(artistPath, settings.domain).href,
       worksFor: { "@id": orgId },
-      ...(sameAs.length ? { sameAs } : {}),
     },
     {
       "@type": "WebSite",
       "@id": websiteId,
       url: homeUrl,
       name: settings.name,
-      alternateName: ["Art Beats by Saloni", new URL(settings.domain).hostname],
-      description: page.type === "home" ? page.description : "Original paintings, art prints, custom commissions, and workshops by Saloni Vijay.",
+      alternateName: ["Art Beats by Saloni", "Arbits"],
+      description: "The painting studio of Jaipur artist Saloni Vijay, offering custom paintings, original art and workshops.",
       publisher: { "@id": orgId },
       inLanguage: "en",
     },
@@ -136,7 +137,7 @@ function buildStructuredData(settings, page, route, canonical, ogImage) {
 }
 
 export function layout(settings, page, route) {
-  const title = page.title ? page.title + " | " + settings.name : settings.name + " | Paintings & Commissions";
+  const title = page.type === "home" ? settings.name + " | Artist in Jaipur" : page.title + " | " + settings.name;
   const canonical = new URL(route, settings.domain);
   const ogImage = new URL(page.image || (settings.previewArt ? "/art/studio-hero.webp" : "/assets/logo.png"), settings.domain);
   const ogType = page.ogType || "website";
@@ -206,7 +207,7 @@ export function layout(settings, page, route) {
     <div class="wrap footer-inner">
       <div>
         <a class="brand footer-brand" href="/"><img src="/assets/brand-mark.webp" width="64" height="64" alt="" loading="lazy" decoding="async">${wordmark}</a>
-        <p>The painting studio of ${esc(settings.artist)}.</p>
+        <p>The painting studio of <a href="${artistPath}">${esc(settings.artist)}</a> in Jaipur.</p>
         <div class="footer-contacts">
           ${settings.email ? `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>` : ""}
           ${settings.whatsapp ? phoneLink(settings.whatsapp) : ""}
@@ -214,7 +215,7 @@ export function layout(settings, page, route) {
           ${settings.address ? `<a class="footer-location" href="/contact/#studio-location">${esc(studioAddress(settings.address))}</a>` : ""}
         </div>
       </div>
-      <nav class="footer-nav" aria-label="Footer navigation"><a href="/#gallery">Gallery</a>${navLinks(route)}</nav>
+      <nav class="footer-nav" aria-label="Footer navigation"><a href="/#gallery">Gallery</a><a href="${interiorsPath}"${route === interiorsPath ? ' aria-current="page"' : ""}>For Interior Designers</a>${navLinks(route)}</nav>
       <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/#faq">FAQ</a><a href="/privacy/">Privacy</a></div>
     </div>
   </footer>
@@ -247,12 +248,12 @@ export function home(settings, works, posts = []) {
   const backdrop = originals[0]?.image || (settings.previewArt && featured.length ? "/art/studio-hero.webp" : "");
   return {
     type: "home",
-    description: "Explore original paintings and art prints by " + settings.artist + ", request a custom commission, and find upcoming workshops.",
+    description: "Art Beats by Saloni Vijay is a Jaipur painting studio. Explore the gallery, commission a custom painting, or discuss artwork for an interior design project in India.",
     image: backdrop,
     body: `<section class="hero" aria-labelledby="home-title">
       <div class="hero-background" aria-hidden="true">${backdrop ? `<img class="hero-backdrop" src="${esc(backdrop)}" alt="" decoding="async" fetchpriority="low">` : ""}</div>
       <div class="wrap hero-copy">
-        <p class="eyebrow"><span></span> The studio of ${esc(settings.artist)}</p>
+        <p class="eyebrow"><span></span> The Jaipur studio of ${esc(settings.artist)}</p>
         <h1 id="home-title">${esc(settings.heroTitle || "Art that feels like")} <em>${esc(settings.heroAccent ?? "home.")}</em></h1>
       </div>
       ${featured.length ? `<div class="hero-carousel"${featured.length > 1 ? ' data-carousel role="region" aria-roledescription="carousel" aria-label="Featured paintings"' : ""}>
@@ -286,7 +287,7 @@ export function home(settings, works, posts = []) {
     </div></section>
     ${(originals[0] || works[0]) ? wallFeature(originals[0] || works[0]) : ""}
     <section class="wrap home-secondary">
-      <div class="feature-panel" data-reveal><p class="eyebrow"><span></span> Custom commissions</p><h2>Something<br><em>just for you.</em></h2><p>Have a place, colour palette or story in mind? Share your ideas for a one-of-a-kind painting.</p><a class="button cream-button" href="/commissions/">Start a commission</a></div>
+      <div class="feature-panel" data-reveal><p class="eyebrow"><span></span> Custom commissions</p><h2>Something<br><em>just for you.</em></h2><p>Have a place, colour palette or story in mind? Share your ideas for a one-of-a-kind painting.</p><div class="actions"><a class="button cream-button" href="/commissions/">Start a commission</a><a class="wall-inline-link" href="${interiorsPath}">Paintings for interior designers</a></div></div>
       <div class="feature-panel workshop-panel" data-reveal><p class="eyebrow"><span></span> Classes &amp; workshops</p><h2>Make space<br><em>to paint.</em></h2><p>Find upcoming art classes and workshops, or ask about future sessions.</p><a class="button outline" href="/workshops/">Explore workshops</a></div>
     </section>
     ${posts.length ? `<section class="journal-section" aria-labelledby="journal-title"><div class="wrap">
@@ -298,6 +299,86 @@ export function home(settings, works, posts = []) {
 }
 
 const heading = (label, title, text) => `<div class="page-intro" data-reveal><p class="eyebrow"><span></span> ${label}</p><h1>${title}</h1><p>${text}</p></div>`;
+
+export function about(settings) {
+  const title = "Saloni Vijay, Artist in Jaipur";
+  const description = "Meet Saloni Vijay, the artist behind Art Beats by Saloni Vijay, a painting studio in Shyam Nagar, Jaipur, Rajasthan.";
+  return {
+    title,
+    description,
+    schema: ({ canonical, personId, websiteId }) => ({
+      "@type": "AboutPage",
+      "@id": canonical.href + "#webpage",
+      name: title,
+      description,
+      url: canonical.href,
+      isPartOf: { "@id": websiteId },
+      mainEntity: { "@id": personId },
+    }),
+    body: `<article class="wrap page-shell blog-post">
+      ${heading("Art Beats by Saloni Vijay", "Saloni Vijay, <em>artist in Jaipur</em>", "I’m Saloni Vijay, the artist behind Art Beats. My painting studio is in Shyam Nagar, Jaipur, Rajasthan.")}
+      <div class="post-body">
+        <section><h2>Paintings and commissions</h2>
+          <p>I take commissions for portraits, botanical and floral paintings, landscapes, and abstract work. If you have a room, a reference photo, or a colour palette in mind, share it with me so we can discuss the size, materials, timing and price.</p>
+          <p>Browse the <a href="/#gallery">gallery</a>, <a href="/commissions/">request a custom painting</a>, or see what to send me if you’re <a href="${interiorsPath}">sourcing paintings for an interior design project</a>.</p>
+        </section>
+        <section><h2>Find the studio</h2>
+          <p>If you searched for Arbits, this is the official website for Art Beats by Saloni Vijay.${settings.instagram ? " You can find the studio on Instagram at " + instagramLink(settings.instagram) + "." : ""}</p>
+          <p>For availability, commissions or upcoming workshops, <a href="/contact/">contact the studio</a>. Ask before planning a visit.</p>
+        </section>
+      </div>
+    </article>`,
+  };
+}
+
+export function interiors(settings) {
+  const title = "Paintings for Interior Designers";
+  const description = "Discuss original paintings and custom artwork with Jaipur artist Saloni Vijay for interior design projects in Jaipur and across India.";
+  const message = [
+    "Hello Saloni, I’m sourcing paintings for an interior design project.",
+    "",
+    "Project city and delivery PIN code:",
+    "Wall dimensions and preferred artwork size:",
+    "Colour palette and reference links:",
+    "Number of pieces and budget:",
+    "Target installation date:",
+  ].join("\n");
+  return {
+    title,
+    description,
+    schema: ({ canonical, orgId }) => ({
+      "@type": "Service",
+      "@id": canonical.href + "#service",
+      name: title,
+      description,
+      url: canonical.href,
+      provider: { "@id": orgId },
+      areaServed: [{ "@type": "City", name: "Jaipur" }, { "@type": "Country", name: "India" }],
+    }),
+    body: `<article class="wrap page-shell blog-post">
+      ${heading("Art Beats by Saloni Vijay", "Paintings for <em>interior designers</em>", "Discuss original paintings and custom artwork with Jaipur artist Saloni Vijay for interior design projects in Jaipur and across India.")}
+      <div class="actions">${chatLink(settings.whatsapp ? whatsapp(settings, message) : "/commissions/", settings.whatsapp ? "Discuss your project on WhatsApp" : "Discuss your project")}<a class="button outline" href="/#gallery">Browse the gallery</a></div>
+      <div class="post-body">
+        <section><h2>Choose an original or commission a piece</h2>
+          <p>Ask about available originals if you’re working to an installation date. If a wall needs a particular size, orientation or palette, share a brief for a custom painting. You can also ask about several pieces for adjoining rooms and discuss how their colours and scale might work together.</p>
+          <p>For a wide wall above a sofa, measure the furniture and the usable wall area. For a narrow entry or a wall between windows, check the space around the piece and allow for the frame. Use the <a href="${wallPath}">wall preview</a> to try the composition on a room photo.</p>
+        </section>
+        <section><h2>What to send with your brief</h2>
+          <ul class="process-list">
+            <li>A straight-on wall photo or elevation, with the wall and furniture dimensions.</li>
+            <li>Your room palette, materials or mood board, plus the preferred size and orientation.</li>
+            <li>The number of pieces, approximate budget and target installation date.</li>
+            <li>The project city and delivery PIN code.</li>
+          </ul>
+        </section>
+        <section><h2>Delivery in Jaipur and elsewhere in India</h2>
+          <p>Share the project location and installation date before ordering. Saloni will confirm availability, commission timing, delivery options and the total for your PIN code before payment.</p>
+          <p>Prefer an email reply? Use the <a href="/commissions/">commission inquiry form</a> to send your brief and reference links.</p>
+        </section>
+      </div>
+    </article>`,
+  };
+}
 
 function printCard(item) {
   const orders = item.prints.map((variant, index) => {
@@ -317,7 +398,8 @@ export function prints(works) {
   const editions = works.filter((item) => item.prints?.length);
   return {
     title: "Prints",
-    description: "Shop prints of original paintings by Saloni Vijay. See available sizes and prices for each artwork.",
+    description: editions.length ? "Shop prints of original paintings by Saloni Vijay. See available sizes and prices for each artwork." : "Art prints from Saloni Vijay will appear here as they become available.",
+    noIndex: !editions.length,
     image: editions[0]?.image,
     body: `<section class="wrap page-shell" data-catalog>
       ${heading("Gallery", "Art <em>prints</em>", editions.length ? "Choose a print size and add it to your cart." : "Prints of selected original paintings will be listed here as they become available.")}
@@ -440,6 +522,7 @@ export function artworkPage(settings, item, works = []) {
     image: item.image,
     imageAlt: item.alt,
     noIndex: preview,
+    sitemapImage: item.image,
     type: "artwork",
     schema: preview ? undefined : ({ canonical, ogImage, personId }) => ({
       "@type": "VisualArtwork",
@@ -486,8 +569,8 @@ export function commission(works, settings) {
   const portrait = works.find((item) => item.category === "Portrait");
   const examples = portrait ? [portrait, ...works.filter((item) => item !== portrait).slice(0, 2)] : works.slice(0, 3);
   return {
-    title: "Commissions",
-    description: "Request a custom painting from Saloni Vijay. Share your idea, size, budget and references.",
+    title: "Custom Painting Commissions in Jaipur",
+    description: "Request a custom painting from Jaipur artist Saloni Vijay. Share your idea, desired size, budget and references with the studio.",
     body: `<div class="wrap page-shell">
       ${heading("Custom paintings", "A piece <em>of your own.</em>", "Tell me what you’d like painted, where it will live, and what you want it to feel like.")}
       <div class="form-layout">
@@ -501,6 +584,7 @@ export function commission(works, settings) {
           ${examples.some((item) => item.status === "preview") ? '<p class="form-note">Preview references are illustrative studies.</p>' : ""}
           <h3>How it works</h3>
           <ol class="process-list"><li>Share your idea and any reference links.</li><li>Discuss size, materials, timing and price with Saloni.</li><li>Arrange payment and delivery on WhatsApp.</li></ol>
+          <p>Sourcing artwork for a room or a client? See <a href="${interiorsPath}">paintings for interior designers</a>.</p>
         </aside>
         <form class="form-card" data-inquiry="commission" method="post" action="/api/inquiries">
           <h2>Request a commission by email</h2>${nameEmail}

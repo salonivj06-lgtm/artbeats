@@ -1,7 +1,9 @@
-import { artworkPage, blog, blogPost, cart, commission, contact, home, prints, privacy, studio, wallPreview, workshops } from "./pages.mjs";
+import { about, artworkPage, blog, blogPost, cart, commission, contact, home, interiors, prints, privacy, studio, wallPreview, workshops } from "./pages.mjs";
 
 const common = {
   "/": ({ settings, works, posts }) => home(settings, works, posts),
+  "/about/": ({ settings }) => about(settings),
+  "/paintings-for-interior-designers/": ({ settings }) => interiors(settings),
   "/prints/": ({ works }) => prints(works),
   "/view-on-your-wall/": ({ works }) => wallPreview(works),
   "/commissions/": ({ works, settings }) => commission(works, settings),
@@ -36,9 +38,15 @@ export function publicPages(content) {
 }
 
 export function sitemap(pages, settings) {
-  const urls = pages.filter(([, page]) => !page.noIndex).map(([route, page]) =>
+  const indexable = pages.filter(([, page]) => !page.noIndex);
+  const imageNamespace = indexable.some(([, page]) => page.sitemapImage)
+    ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'
+    : "";
+  const urls = indexable.map(([route, page]) =>
     "  <url><loc>" + new URL(route, settings.domain) + "</loc>" +
-    (page.lastmod ? "<lastmod>" + page.lastmod + "</lastmod>" : "") + "</url>"
+    (page.lastmod ? "<lastmod>" + page.lastmod + "</lastmod>" : "") +
+    (page.sitemapImage ? "<image:image><image:loc>" + new URL(page.sitemapImage, settings.domain) + "</image:loc></image:image>" : "") +
+    "</url>"
   ).join("\n");
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "\n</urlset>\n";
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"' + imageNamespace + ">\n" + urls + "\n</urlset>\n";
 }
