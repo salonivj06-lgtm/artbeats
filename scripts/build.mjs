@@ -76,5 +76,5 @@ for (const [route, page] of pages) {
 }
 
 await writeFile(new URL("sitemap.xml", dist), sitemap(pages, settings));
-await writeFile(new URL("robots.txt", dist), "User-agent: *\nDisallow: /studio/\nDisallow: /api/\nSitemap: " + new URL("sitemap.xml", settings.domain) + "\n");
+await writeFile(new URL("robots.txt", dist), "User-agent: *\nDisallow: /studio/\nDisallow: /api/\nDisallow: /cdn-cgi/\nSitemap: " + new URL("sitemap.xml", settings.domain) + "\n");
 console.log("Built " + pages.length + " pages in " + fileURLToPath(dist));
