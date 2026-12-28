@@ -12,6 +12,12 @@ const whatsapp = (settings, message = studioGreeting) => settings.whatsapp
 const chatLink = (url, label, className = "button primary") =>
   '<a class="' + className + '" href="' + esc(url) + '"' +
   (url.startsWith("https://wa.me/") ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + esc(label) + "</a>";
+const floatingChat = (settings) => `<a class="whatsapp-float" href="${esc(whatsapp(settings))}" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M20.9 11.8a9 9 0 0 1-13.2 8l-4.6 1.3 1.2-4.5a9 9 0 1 1 16.6-4.8Z"/>
+    <path fill="currentColor" stroke="none" d="M8.3 7.1c.4-.4 1-.4 1.3.2l.9 1.8c.2.4-.1.7-.6 1.2-.2.2-.2.4 0 .7a8.2 8.2 0 0 0 3.3 2.9c.3.2.5.1.7-.1l.8-1c.2-.2.5-.2.8-.1l1.8.9c.4.2.5.4.4.8-.2 1.3-1.2 2-2.4 1.9-2.1-.2-4.2-1.5-5.7-3.1C8.4 12 7.4 10.5 7.4 9.1c0-.9.4-1.6.9-2Z"/>
+  </svg>
+</a>`;
 const instagramLink = (handle) =>
   `<a href="https://www.instagram.com/${encodeURIComponent(handle)}/">@${esc(handle)}</a>`;
 const phoneLink = (number) => {
@@ -147,6 +153,7 @@ export function layout(settings, page, route) {
   const wordmark = `<span>${esc(settings.name.replace(/ by .+$/i, ""))} <i>by ${esc(settings.artist)}</i></span>`;
   const assetVersion = settings.assetVersion ? `?v=${encodeURIComponent(settings.assetVersion)}` : "";
   const structuredData = buildStructuredData(settings, page, route, canonical, ogImage);
+  const accountLink = (placement) => `<a class="button outline ${placement}" href="/account/?next=${encodeURIComponent(route)}"${route === "/account/" ? ' aria-current="page"' : ""} data-account-link>Log in / Sign up</a>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -199,13 +206,11 @@ export function layout(settings, page, route) {
       <nav class="nav" id="main-nav" aria-label="Main navigation">
         <details class="gallery-menu"><summary>Gallery</summary><div class="gallery-submenu">${collectionLinks(route)}</div></details>
         ${navLinks(route)}
-        ${page.type !== "studio" ? `<a class="mobile-account" href="/account/?next=${encodeURIComponent(route)}" data-account-link>Log in / Sign up</a>` : ""}
-        ${page.type !== "studio" && settings.whatsapp ? chatLink(whatsapp(settings), "Chat on WhatsApp", "button outline mobile-chat") : ""}
+        ${page.type !== "studio" ? accountLink("mobile-account") : ""}
       </nav>
       ${page.type !== "studio" ? `<div class="header-cta">
-        <a class="desktop-account" href="/account/?next=${encodeURIComponent(route)}" data-account-link>Log in / Sign up</a>
         <a href="/cart/" class="button outline"${route === "/cart/" ? ' aria-current="page"' : ""}>Cart <span data-cart-count hidden></span></a>
-        ${settings.whatsapp ? chatLink(whatsapp(settings), "Chat on WhatsApp", "button outline desktop-chat") : ""}
+        ${accountLink("desktop-account")}
       </div>` : ""}
     </div>
   </header>
@@ -226,6 +231,7 @@ export function layout(settings, page, route) {
       <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} ${esc(settings.name)}</span><a href="/#faq">FAQ</a><a href="/privacy/">Privacy</a></div>
     </div>
   </footer>
+  ${page.type !== "studio" && settings.whatsapp ? floatingChat(settings) : ""}
 </body>
 </html>`;
 }
