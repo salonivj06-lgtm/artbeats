@@ -570,7 +570,7 @@ export function artworkPage(settings, item, works = []) {
   const shareUrl = new URL(artworkUrl(item), settings.domain).href;
   const shareMessageUrl = "https://wa.me/?text=" + encodeURIComponent(item.title + "\n" + shareUrl);
   const artist = item.artist || settings.artist;
-  const sharePreview = sharePreviewPath(item);
+  const sharePreview = item.sharePreview || sharePreviewPath(item);
   const index = works.findIndex((work) => work.id === item.id);
   const next = index === -1 || works.length < 2 ? null : works[(index + 1) % works.length];
   return {

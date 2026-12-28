@@ -1,4 +1,5 @@
-import { mkdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { sharePreviewPath, sharePreviewSize } from "../src/share-preview.mjs";
@@ -8,11 +9,17 @@ const height = 900;
 const escape = (text) => String(text).replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char]);
 
 export async function buildShareCards(works, settings, dist) {
-  await mkdir(new URL("share/previews/", dist), { recursive: true });
+  await mkdir(new URL("share/previews/cached/", dist), { recursive: true });
   for (const item of works) {
     const source = sharp(fileURLToPath(new URL(item.image.slice(1), dist))).autoOrient();
-    await source.clone().resize(sharePreviewSize, sharePreviewSize, { fit: "contain", background: "#f1e8db" })
-      .jpeg({ quality: 76, progressive: false }).toFile(fileURLToPath(new URL(sharePreviewPath(item).slice(1), dist)));
+    const preview = await source.clone().resize(sharePreviewSize, sharePreviewSize, { fit: "contain", background: "#f1e8db" })
+      .jpeg({ quality: 76, progressive: false }).toBuffer();
+    const version = createHash("sha256").update(preview).digest("hex").slice(0, 12);
+    item.sharePreview = `/share/previews/cached/${item.id}-${version}.jpg`;
+    await Promise.all([
+      writeFile(new URL(item.sharePreview.slice(1), dist), preview),
+      writeFile(new URL(sharePreviewPath(item).slice(1), dist), preview),
+    ]);
     const artwork = await source
       .resize(1108, 604, { fit: "inside" }).jpeg({ quality: 93 }).toBuffer({ resolveWithObject: true });
     const title = escape(item.title);
