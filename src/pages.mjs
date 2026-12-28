@@ -27,6 +27,9 @@ const printUrl = (item) => "/prints/#" + item.id;
 const wallPath = "/view-on-your-wall/";
 const interiorsPath = "/paintings-for-interior-designers/";
 const artistPath = "/about/";
+const artistPhoto = "/assets/saloni-vijay-portrait.jpg";
+const artistPhotoAlt = "Saloni Vijay smiling in a burgundy dress.";
+const artistPortrait = (lazy = false) => `<img class="artist-portrait" src="${artistPhoto}" alt="${artistPhotoAlt}" width="1080" height="1440" decoding="async"${lazy ? ' loading="lazy"' : ""}>`;
 const wallUrl = (item, variantIndex) => wallPath + "?artwork=" + item.id +
   (variantIndex === undefined ? "" : "&print=" + (variantIndex + 1));
 const wallTitle = "How It Looks on Your Wall";
@@ -38,7 +41,7 @@ const price = (item) => item.price == null ? "Price on request" :
   new Intl.NumberFormat("en-IN", { style: "currency", currency: item.currency || "INR", maximumFractionDigits: 2 }).format(item.price);
 const availability = { preview: "Preview artwork", available: "Available", reserved: "Reserved", sold: "Sold" };
 const sampleNotice = "The artwork shown in this preview is illustrative. Saloni’s original paintings will be added here.";
-const navigation = [["/commissions/", "Commissions"], ["/workshops/", "Workshops"], ["/blog/", "Blog"], ["/contact/", "Contact"]];
+const navigation = [["/commissions/", "Commissions"], ["/workshops/", "Workshops"], [artistPath, "About"], ["/blog/", "Blog"], ["/contact/", "Contact"]];
 const cartButton = (item, size = "", className = "primary") =>
   `<button type="button" class="button ${className}" data-add-artwork="${esc(item.id)}" data-print-size="${esc(size)}" aria-label="Add ${esc(item.title + (size ? " · " + size : ""))} to cart">Add to cart</button>`;
 
@@ -285,6 +288,15 @@ export function home(settings, works, posts = []) {
       ${works.length && works.every((item) => item.status === "preview") ? '<p class="preview-note">' + sampleNotice + "</p>" : ""}
       ${works.length ? '<div class="gallery-grid">' + works.map(artCard).join("") + '</div><p class="sr-only" data-catalog-status aria-live="polite"></p>' : '<p>Original paintings are coming to the gallery. <a href="/contact/">Contact the studio</a> for availability.</p>'}
     </div></section>
+    <section class="wrap artist-feature" aria-labelledby="artist-feature-title">
+      <div class="artist-feature-copy">
+        <p class="eyebrow"><span></span> About the artist</p>
+        <h2 id="artist-feature-title">Meet <em>${esc(settings.artist)}.</em></h2>
+        <p>I’m the artist behind Art Beats. Painting, teaching, and studying Applied Arts each give me a different way to explore what an image can say.</p>
+        <a class="button outline" href="${artistPath}">Read my story</a>
+      </div>
+      ${artistPortrait(true)}
+    </section>
     ${(originals[0] || works[0]) ? wallFeature(originals[0] || works[0]) : ""}
     <section class="wrap home-secondary">
       <div class="feature-panel" data-reveal><p class="eyebrow"><span></span> Custom commissions</p><h2>Something<br><em>just for you.</em></h2><p>Have a place, colour palette or story in mind? Share your ideas for a one-of-a-kind painting.</p><div class="actions"><a class="button cream-button" href="/commissions/">Start a commission</a><a class="wall-inline-link" href="${interiorsPath}">Paintings for interior designers</a></div></div>
@@ -302,10 +314,13 @@ const heading = (label, title, text) => `<div class="page-intro" data-reveal><p 
 
 export function about(settings) {
   const title = "About the Artist";
-  const description = "Meet Saloni Vijay, the artist behind Art Beats. Explore her original paintings and commissions for homes and interior design projects.";
+  const name = esc(settings.artist);
+  const description = `Meet ${settings.artist}, the painter behind Art Beats, and read about her painting practice, teaching and studies in Applied Arts.`;
   return {
     title,
     description,
+    image: artistPhoto,
+    imageAlt: artistPhotoAlt,
     schema: ({ canonical, personId, websiteId }) => ({
       "@type": "AboutPage",
       "@id": canonical.href + "#webpage",
@@ -315,10 +330,23 @@ export function about(settings) {
       isPartOf: { "@id": websiteId },
       mainEntity: { "@id": personId },
     }),
-    body: `<article class="wrap page-shell blog-post">
-      ${heading("About the artist", "Saloni Vijay", "I’m the artist behind Art Beats. I create original paintings and take commissions for homes and interior design projects.")}
+    body: `<article class="wrap page-shell artist-page">
+      <header class="artist-intro">
+        <div>
+          <p class="eyebrow"><span></span> About the artist</p>
+          <h1>${name}</h1>
+          <p class="artist-lead">I’m the artist behind Art Beats. Five years into painting, I’m still drawn to the moment when an idea begins to take shape on canvas.</p>
+          <p>A shift in colour or a brushstroke that leaves a little texture can change the feeling of a whole piece. I’m ambitious about where I want to take my work, and paying attention to those small decisions is part of how I grow as a painter.</p>
+        </div>
+        ${artistPortrait()}
+      </header>
       <div class="post-body">
-        <section><h2>Paintings and commissions</h2>
+        <section><h2>Learning and teaching</h2>
+          <p>I’m currently pursuing a Bachelor of Visual Arts in Applied Arts. My studies give me another way to think about colour, composition and how an image communicates. I bring those questions back to the canvas.</p>
+          <p>I’ve taught nearly 50 students. One of my favourite things about teaching is seeing how differently people approach the same subject. Give two people the same reference and each will notice something the other might have missed.</p>
+        </section>
+        <section><h2>About Art Beats</h2>
+          <p>Art Beats is my studio for original paintings, commissions and workshops. It gives me a place to share the work I make and help other people feel at home making art themselves.</p>
           <p>I take commissions for portraits, botanical and floral paintings, landscapes, and abstract work. If you have a room, a reference photo, or a colour palette in mind, share it with me so we can discuss the size, materials, timing and price.</p>
           <p>Browse the <a href="/#gallery">gallery</a>, <a href="/commissions/">request a custom painting</a>, or see what to send me if you’re <a href="${interiorsPath}">sourcing paintings for an interior design project</a>.</p>
         </section>

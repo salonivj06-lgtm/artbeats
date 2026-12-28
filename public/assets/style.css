@@ -101,7 +101,7 @@ main:focus { outline: 0; }
 .brand i { display: block; margin-top: .18em; color: var(--copper); font-size: .68em; }
 .nav, .footer-nav { display: flex; align-items: center; }
 .nav { gap: .16rem; }
-.footer-nav { gap: clamp(1.05rem, 2.8vw, 3rem); }
+.footer-nav { flex-wrap: wrap; gap: .7rem clamp(1.05rem, 2.2vw, 2.5rem); }
 .nav a, .gallery-menu summary, .footer-nav a { text-decoration: none; font-weight: 600; font-size: .875rem; }
 .nav > a:not(.button), .gallery-menu summary { display: inline-flex; align-items: center; min-height: 44px; padding-inline: clamp(.7rem, 1.25vw, 1.15rem); border-radius: 999px; }
 .nav > a:not(.button):hover, .nav a[aria-current], .gallery-menu[open] summary, .gallery-menu:has(a[aria-current]) summary, .gallery-menu summary:hover { color: var(--copper); background: var(--warm-panel); }
@@ -276,6 +276,18 @@ body[data-page="home"] { background: radial-gradient(ellipse at 50% 0%, #392d24,
 .feature-panel { display: grid; align-content: start; justify-items: start; grid-template-rows: auto auto 1fr auto; background: radial-gradient(ellipse at 12% 3%, #624637, var(--panel) 78%); border: 1px solid var(--line); border-radius: 12px; padding: clamp(1.7rem, 4.5vw, 4rem); box-shadow: var(--surface-shadow); }
 .feature-panel > p:not(.eyebrow) { margin: 1rem 0 1.4rem; max-width: 30ch; }
 .workshop-panel { background: radial-gradient(ellipse at 12% 3%, #424b42, var(--section) 78%); }
+.artist-feature, .artist-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: center; gap: clamp(1.4rem, 5vw, 5rem); }
+.artist-feature { padding: clamp(1.4rem, 4.5vw, 4rem); margin-block: clamp(1.5rem, 4vw, 3.5rem); border: 1px solid var(--line); border-radius: 12px; background: radial-gradient(ellipse at 20% 0%, #48342b, var(--panel) 75%); }
+.artist-feature h2 { margin-block: .5rem 1rem; font-size: clamp(2.6rem, 5.6vw, 5rem); }
+.artist-feature-copy > p:not(.eyebrow) { max-width: 47ch; margin-bottom: 1.25rem; }
+.artist-portrait { width: 100%; height: auto; border: 1px solid var(--control-border); border-radius: 8px; box-shadow: var(--artwork-shadow); }
+.artist-feature .artist-portrait { width: clamp(12rem, 24vw, 18rem); }
+.artist-page { max-width: 69rem; }
+.artist-intro { padding-bottom: clamp(1rem, 3vw, 2.5rem); border-bottom: 1px solid var(--line); }
+.artist-intro .artist-portrait { width: clamp(14rem, 30vw, 24rem); }
+.artist-intro h1 { margin-block: .55rem 1rem; font-size: clamp(3.4rem, 7vw, 6.5rem); }
+.artist-intro p + p { margin-top: .85rem; }
+.artist-lead { font-size: clamp(1.06rem, 2vw, 1.3rem); }
 .journal-section { padding: 2.65rem 0 3.5rem; border-top: 1px solid var(--line); background: var(--section); }
 .faq-section { padding-block: clamp(2rem, 5vw, 4rem); }
 .faq-section .section-head > a { color: var(--copper); }
@@ -431,7 +443,7 @@ textarea { resize: vertical; min-height: 5rem; }
   :root { --page-inset: 31px; }
   .art-card-copy { flex-wrap: wrap; }
 }
-@media (max-width: 1200px) {
+@media (max-width: 1280px) {
   :root { --header-height: 88px; --header-scrolled-height: 64px; }
   .site-header { --header-scrolled-logo: 44px; }
   .header-inner { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: .5rem; }
@@ -458,7 +470,8 @@ textarea { resize: vertical; min-height: 5rem; }
   .form-layout, .detail-grid, .faq-layout { grid-template-columns: 1fr; }
   .detail-page { padding-bottom: 2.8rem; }
   .footer-inner { grid-template-columns: 1fr; }
-  .footer-nav { flex-wrap: wrap; }
+  .artist-feature, .artist-intro { grid-template-columns: minmax(0, 1fr); }
+  .artist-feature .artist-portrait, .artist-intro .artist-portrait { width: min(100%, 19rem); }
   .post-grid .post-link { flex-direction: column; }
   .post-grid .post-image { flex: 0 0 auto; aspect-ratio: 2.25; min-height: 0; }
   .post-grid .post-copy { align-self: start; }
