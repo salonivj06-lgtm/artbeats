@@ -12,7 +12,7 @@ export async function buildShareCards(works, settings, dist) {
   for (const item of works) {
     const source = sharp(fileURLToPath(new URL(item.image.slice(1), dist))).autoOrient();
     await source.clone().resize(sharePreviewSize, sharePreviewSize, { fit: "contain", background: "#f1e8db" })
-      .jpeg({ quality: 85, mozjpeg: true }).toFile(fileURLToPath(new URL(sharePreviewPath(item).slice(1), dist)));
+      .jpeg({ quality: 76, progressive: false }).toFile(fileURLToPath(new URL(sharePreviewPath(item).slice(1), dist)));
     const artwork = await source
       .resize(1108, 604, { fit: "inside" }).jpeg({ quality: 93 }).toBuffer({ resolveWithObject: true });
     const title = escape(item.title);

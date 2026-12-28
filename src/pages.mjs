@@ -184,10 +184,11 @@ export function layout(settings, page, route) {
   <meta property="og:type" content="${esc(ogType)}">
   <meta property="og:url" content="${esc(canonical)}">
   <meta property="og:image" content="${esc(ogImage)}">
-  <meta property="og:image:alt" content="${esc(page.shareImageAlt || page.imageAlt || title)}">
-  ${page.type === "artwork" ? `<meta property="og:image:width" content="${sharePreviewSize}">
+  ${page.type === "artwork" ? `<meta property="og:image:secure_url" content="${esc(ogImage)}">
+  <meta property="og:image:width" content="${sharePreviewSize}">
   <meta property="og:image:height" content="${sharePreviewSize}">
   <meta property="og:image:type" content="image/jpeg">` : ""}
+  <meta property="og:image:alt" content="${esc(page.shareImageAlt || page.imageAlt || title)}">
   ${page.publishedTime ? '<meta property="article:published_time" content="' + esc(page.publishedTime) + '">' : ""}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
