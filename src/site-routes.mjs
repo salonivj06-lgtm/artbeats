@@ -1,4 +1,4 @@
-import { about, artworkPage, blog, blogPost, cart, commission, contact, home, interiors, prints, privacy, studio, wallPreview, workshops } from "./pages.mjs";
+import { about, account, artworkPage, blog, blogPost, cart, commission, contact, home, interiors, prints, privacy, studio, wallPreview, workshops } from "./pages.mjs";
 
 const common = {
   "/": ({ settings, works, posts }) => home(settings, works, posts),
@@ -11,6 +11,7 @@ const common = {
   "/contact/": ({ works, settings }) => contact(works, settings),
   "/blog/": ({ posts, works }) => blog(posts, works),
   "/cart/": () => cart(),
+  "/account/": () => account(),
   "/privacy/": ({ settings }) => privacy(settings),
   "/studio/": () => studio(),
 };

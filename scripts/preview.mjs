@@ -7,6 +7,7 @@ import { extname } from "node:path";
 import { onRequestPost } from "../functions/api/inquiries.js";
 import { onRequest as studio } from "../functions/api/studio/inquiries.js";
 import { quoteCart } from "../src/cart.mjs";
+import { onRequest as account } from "../src/account.mjs";
 import catalog from "../content/artworks.json" with { type: "json" };
 import settings from "../content/studio.json" with { type: "json" };
 import { faqEntries, publishedFaq } from "../src/faq.mjs";
@@ -16,8 +17,10 @@ const origin = "http://127.0.0.1:" + port;
 const dist = new URL("../dist/", import.meta.url);
 const database = new DatabaseSync(":memory:");
 database.exec(await readFile(new URL("../migrations/0001_inbox.sql", import.meta.url), "utf8"));
+database.exec(await readFile(new URL("../migrations/0004_customer_accounts.sql", import.meta.url), "utf8"));
 const env = {
   STUDIO_ADMIN_TOKEN: randomBytes(24).toString("hex"),
+  CUSTOMER_PASSWORD_SECRET: randomBytes(32).toString("hex"),
   STUDIO_DB: {
     prepare(sql) {
       const statement = database.prepare(sql);
@@ -81,6 +84,7 @@ createServer(async (req, res) => {
         "/api/studio/inquiries": studio,
         "/api/inquiries": req.method === "POST" ? onRequestPost : null,
         "/api/cart": req.method === "POST" ? () => quoteCart(request, settings, catalog) : null,
+        "/api/account": account,
       };
       const handler = handlers[pathname];
       const result = handler ? await handler({ request, env }) : new Response(null, { status: 404 });
@@ -113,5 +117,5 @@ createServer(async (req, res) => {
 }).listen(port, "127.0.0.1", () => {
   console.log("Preview: " + origin);
   console.log("Local-only inbox key: " + env.STUDIO_ADMIN_TOKEN);
-  console.log("Use test details. Preview inquiries are cleared when this process stops.");
+  console.log("Use test details. Preview inquiries and accounts are cleared when this process stops.");
 });

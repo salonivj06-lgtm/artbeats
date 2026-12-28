@@ -4,7 +4,7 @@ Painting portfolio and inquiry site for **salonivijay.in**. GitHub holds the sou
 
 ## Preview on your computer
 
-With Node.js 22 or newer installed, run `npm run preview` from the project folder. In Windows PowerShell, use `npm.cmd run preview` if the shell blocks the npm script. Open the printed local address. You can test website forms with fictional details and read them at `/studio/` using the temporary key printed by the preview server. Local test inquiries disappear when the server stops.
+With Node.js 22 or newer installed, run `npm ci` and `npm run preview` from the project folder. In Windows PowerShell, use `npm.cmd` if the shell blocks the npm script. Open the printed local address. You can test website forms with fictional details and read them at `/studio/` using the temporary key printed by the preview server. Local test inquiries and customer accounts disappear when the server stops.
 
 ## Publish artwork
 
@@ -93,3 +93,13 @@ Edit [content/blog.json](content/blog.json) to add or revise a post. Copy one ex
 ## WhatsApp checkout
 
 Buyers can add available originals and print sizes to the cart and continue to WhatsApp. The draft lists the artworks and prices and provides blanks for the buyer to fill in their recipient name, address, PIN code, and delivery phone. Saloni confirms availability, shipping, and the total in the chat.
+
+## Customer accounts and saved carts
+
+On first deployment, apply [the customer account schema](migrations/0004_customer_accounts.sql) to the Pages project's existing `STUDIO_DB` database. For production, run `npx wrangler d1 execute art-beats-inbox --remote --file=migrations/0004_customer_accounts.sql`. Add an encrypted `CUSTOMER_PASSWORD_SECRET` of at least 32 random characters in the Pages project's production settings. Save it securely and keep it stable across deployments because the accounts use it to verify passwords. Local `npm run preview` creates its own temporary secret and schema.
+
+Shoppers sign up with a username and password. Guest items merge into the saved cart when they log in. Returning shoppers can access their saved cart from another device. Accounts currently have no email-based password recovery.
+
+## Sharing paintings
+
+The build generates a 1200 × 900 JPEG for each painting and includes it in the page's Open Graph metadata. The artwork share icon opens the card, with options to add a caption, save the image, copy the link, or send the image through supported devices' share sheets. To post a clickable Instagram Story, upload the saved card and add the copied artwork URL using Instagram's Link sticker.

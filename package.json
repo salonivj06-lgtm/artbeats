@@ -8,5 +8,10 @@
     "preview": "npm run build && node scripts/preview.mjs",
     "dev": "npm run build && npx wrangler pages dev dist --d1 STUDIO_DB --port 8788"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
 }

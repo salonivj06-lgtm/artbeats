@@ -1,4 +1,5 @@
 const storageKey = "art-beats-cart";
+const accountChangeKey = "art-beats-account-change";
 const counts = document.querySelectorAll("[data-cart-count]");
 const list = document.querySelector("[data-cart-items]");
 const summary = document.querySelector("[data-cart-summary]");
@@ -6,6 +7,10 @@ const status = document.querySelector("[data-cart-status]");
 const checkout = document.querySelector("[data-checkout]");
 let quote;
 let pending;
+let username = null;
+let accountReady = false;
+let syncing;
+let writing = 0;
 
 function readCart() {
   try {
@@ -28,14 +33,160 @@ function updateCounts() {
   }
 }
 
-function saveCart() {
+function saveGuestCart(nextItems) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(items));
-    updateCounts();
+    localStorage.setItem(storageKey, JSON.stringify(nextItems));
     return true;
   } catch {
     return false;
   }
+}
+
+async function accountRequest(data) {
+  const response = await fetch("/api/account", data ? {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data),
+  } : { cache: "no-store" });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result) throw new Error(result?.error || "Your account couldn’t connect. Please try again.");
+  return result;
+}
+
+const accountPage = document.querySelector("[data-account-page]");
+const form = accountPage?.querySelector("[data-account-form]");
+const accountStatus = accountPage?.querySelector("[data-account-status]");
+let accountEnabled = true;
+
+function applyAccount(data) {
+  username = data.username;
+  accountEnabled = data.enabled !== false;
+  items = username ? data.items : readCart();
+  for (const link of document.querySelectorAll("[data-account-link]")) {
+    link.textContent = username ? "Account" : "Log in / Sign up";
+  }
+  const cartCopy = document.querySelector("[data-cart-account-copy]");
+  if (cartCopy) cartCopy.textContent = username ? `· Cart saved for ${username}` : "to save your cart across devices.";
+  if (form) {
+    form.hidden = Boolean(username) || !accountEnabled;
+    accountPage.querySelector("[data-account-active]").hidden = !username;
+    accountPage.querySelector("[data-account-username]").textContent = username || "";
+    if (!accountEnabled) accountStatus.textContent = "Accounts are temporarily unavailable.";
+  }
+  updateCounts();
+}
+
+function syncAccount() {
+  if (syncing) return syncing;
+  syncing = (async () => {
+    try {
+      const result = await accountRequest();
+      if (writing) return;
+      accountReady = true;
+      applyAccount(result);
+      if (list) refresh();
+    } catch (error) {
+      if (!accountReady) {
+        if (accountStatus) accountStatus.textContent = error.message;
+        if (list) {
+          status.textContent = error.message;
+          const retry = node("button", "Retry", "button outline");
+          retry.addEventListener("click", syncAccount);
+          list.replaceChildren(retry);
+        }
+      }
+    } finally {
+      syncing = null;
+    }
+  })();
+  return syncing;
+}
+
+let edits = Promise.resolve();
+function editCart(action, item) {
+  const operation = edits.then(async () => {
+    if (!accountReady || syncing) await syncAccount();
+    if (!accountReady) throw new Error("Your cart couldn’t connect. Please try again.");
+    writing++;
+    try {
+      if (username) {
+        const updated = await accountRequest({ action, item, username });
+        applyAccount(updated);
+        return updated.message;
+      }
+      const guest = readCart();
+      const index = guest.findIndex((entry) => entry.id === item.id && entry.size === item.size);
+      if (action === "add") {
+        if (index !== -1) return "Already in cart.";
+        if (guest.length >= 8) return "Your cart is full.";
+        guest.push(item);
+      }
+      if (action === "remove" && index !== -1) guest.splice(index, 1);
+      if (action === "quantity" && index !== -1) guest[index].quantity = item.quantity;
+      if (!saveGuestCart(guest)) throw new Error("Allow browser storage to update your cart.");
+      items = guest;
+      updateCounts();
+    } finally {
+      writing--;
+    }
+  });
+  edits = operation.catch(() => {});
+  return operation;
+}
+
+function signalAccountChange() {
+  try { localStorage.setItem(accountChangeKey, String(Date.now())); } catch {}
+}
+
+if (form) {
+  const params = new URLSearchParams(location.search);
+  const signup = params.get("mode") === "signup";
+  const requestedNext = params.get("next");
+  const next = /^\/(?:[a-z0-9-]+\/)*$/.test(requestedNext) && requestedNext !== "/account/" ? requestedNext : "/cart/";
+  const password = form.elements.password;
+  const submit = form.querySelector("[data-account-submit]");
+  const logout = accountPage.querySelector("[data-account-logout]");
+  submit.textContent = signup ? "Create account" : "Log in";
+  password.autocomplete = signup ? "new-password" : "current-password";
+  password.minLength = signup ? 15 : 1;
+  accountPage.querySelector("[data-password-hint]").hidden = !signup;
+  for (const link of form.querySelectorAll("[data-account-mode]")) {
+    link.href = "/account/?" + new URLSearchParams({ mode: link.dataset.accountMode, next });
+    if (link.dataset.accountMode === (signup ? "signup" : "login")) link.setAttribute("aria-current", "page");
+  }
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    submit.disabled = true;
+    accountStatus.textContent = signup ? "Creating your account…" : "Logging in…";
+    writing++;
+    try {
+      const guest = readCart();
+      const result = await accountRequest({ action: signup ? "signup" : "login", username: form.elements.username.value, password: password.value, items: guest });
+      if (JSON.stringify(readCart()) === JSON.stringify(guest)) saveGuestCart(result.remaining);
+      form.reset();
+      applyAccount(result);
+      signalAccountChange();
+      if (result.remaining.length) accountStatus.textContent = "Your saved cart is full. Extra items are still in the guest cart on this device.";
+      else location.assign(next);
+    } catch (error) {
+      accountStatus.textContent = error.message;
+    } finally {
+      writing--;
+      submit.disabled = false;
+    }
+  });
+  logout.addEventListener("click", async () => {
+    logout.disabled = true;
+    writing++;
+    try {
+      applyAccount(await accountRequest({ action: "logout" }));
+      signalAccountChange();
+      accountStatus.textContent = "You’re logged out.";
+    } catch (error) {
+      accountStatus.textContent = error.message;
+    } finally {
+      writing--;
+      logout.disabled = false;
+    }
+  });
 }
 
 function node(tag, text = "", className = "") {
@@ -63,7 +214,7 @@ function render(data) {
   list.replaceChildren();
   summary.replaceChildren();
   if (!data.items.length) list.append(node("p", "Your cart is empty."));
-  for (const [index, item] of data.items.entries()) {
+  for (const item of data.items) {
     const row = node("article", "", "cart-line");
     if (item.image) {
       const image = node("img");
@@ -91,19 +242,15 @@ function render(data) {
           quantity.value = item.quantity;
           return;
         }
-        items[index].quantity = Number(quantity.value);
-        saveCart();
-        refresh();
+        updateLine("quantity", { id: item.id, size: item.size, quantity: Number(quantity.value) }, () => {
+          quantity.value = item.quantity;
+        });
       });
     }
     const remove = node("button", "Remove", "button outline");
     remove.type = "button";
     remove.setAttribute("aria-label", "Remove " + item.title + (item.size ? " " + item.size : ""));
-    remove.addEventListener("click", () => {
-      items.splice(index, 1);
-      saveCart();
-      refresh();
-    });
+    remove.addEventListener("click", () => updateLine("remove", { id: item.id, size: item.size, quantity: item.quantity }));
     row.append(copy, remove);
     list.append(row);
   }
@@ -114,6 +261,21 @@ function render(data) {
   checkout.disabled = false;
   status.textContent = data.items.some((item) => !item.available)
     ? "Remove unavailable items to continue." : data.checkoutNote || (data.url ? "Fill in your delivery details in the WhatsApp draft, then tap Send." : "");
+}
+
+async function updateLine(action, item, reset) {
+  list.inert = true;
+  checkout.disabled = true;
+  status.textContent = "Saving your cart…";
+  try {
+    await editCart(action, item);
+    await refresh();
+  } catch (error) {
+    reset?.();
+    status.textContent = error.message;
+    list.inert = false;
+    checkout.disabled = false;
+  }
 }
 
 async function refresh() {
@@ -140,15 +302,27 @@ async function refresh() {
 }
 
 updateCounts();
+if (list) status.textContent = "Loading your cart…";
+syncAccount();
 window.addEventListener("storage", (event) => {
-  if (event.key !== storageKey && event.key !== null) return;
+  if (event.key === accountChangeKey || event.key === null) {
+    if (!writing) syncAccount();
+    return;
+  }
+  if (event.key !== storageKey || username || !accountReady) return;
   items = readCart();
   updateCounts();
   if (list) refresh();
 });
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && !writing) syncAccount();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !writing) syncAccount();
+});
 
 for (const button of document.querySelectorAll("[data-add-artwork]")) {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
     const { addArtwork: id, printSize: size } = button.dataset;
     let notice = button.parentElement.querySelector("[data-cart-notice]");
     if (!notice) {
@@ -157,26 +331,23 @@ for (const button of document.querySelectorAll("[data-add-artwork]")) {
       notice.setAttribute("role", "status");
       button.after(notice);
     }
-    items = readCart();
-    const existing = items.some((item) => item.id === id && item.size === size);
-    if (!existing && items.length >= 8) {
-      notice.textContent = "Your cart is full. ";
-    } else {
-      if (!existing) items.push({ id, size, quantity: 1 });
-      if (!saveCart()) {
-        notice.textContent = "Allow browser storage to add artwork to your cart.";
-        return;
-      }
-      notice.textContent = existing ? "Already in cart. " : "Added. ";
+    button.disabled = true;
+    notice.textContent = "Saving…";
+    try {
+      const message = await editCart("add", { id, size, quantity: 1 });
+      notice.textContent = (message || "Added.") + " ";
+      const link = node("a", "View cart");
+      link.href = "/cart/";
+      notice.append(link);
+    } catch (error) {
+      notice.textContent = error.message;
+    } finally {
+      button.disabled = false;
     }
-    const link = node("a", "View cart");
-    link.href = "/cart/";
-    notice.append(link);
   });
 }
 
 if (list) {
-  refresh();
   checkout.addEventListener("click", async () => {
     if (!quote?.url || checkout.disabled) return;
     checkout.disabled = true;

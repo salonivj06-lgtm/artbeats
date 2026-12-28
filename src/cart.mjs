@@ -1,19 +1,26 @@
 import { body, json, sameOrigin } from "./inbox.js";
 import { slug, visibleCatalog } from "./site-content.mjs";
 
-const cartLimit = 8;
+export const cartLimit = 8;
+export const cartItemLimit = (size) => size ? 20 : 1;
+export const sameCartItem = (a, b) => a.id === b.id && a.size === b.size;
+
+export function validCartItem(item) {
+  return typeof item?.id === "string" && slug.test(item.id) && item.id.length <= 90 &&
+    typeof item.size === "string" && item.size.length <= 60 && Number.isInteger(item.quantity) &&
+    item.quantity >= 1 && item.quantity <= cartItemLimit(item.size);
+}
+
+export function validCart(items) {
+  return Array.isArray(items) && items.length <= cartLimit && items.every((item, index) =>
+    validCartItem(item) && items.findIndex((other) => other && sameCartItem(item, other)) === index);
+}
 
 export async function quoteCart(request, studio, catalog) {
   if (!sameOrigin(request)) return json({ error: "Open your cart on the studio website." }, 403);
   const input = await body(request);
-  if (!Array.isArray(input?.items) || input.items.length > cartLimit ||
-      input.items.some((item) => typeof item?.id !== "string" || !slug.test(item.id) || item.id.length > 90 ||
-        typeof item.size !== "string" || item.size.length > 60 || !Number.isInteger(item.quantity) ||
-        item.quantity < 1 || item.quantity > (item.size ? 20 : 1))) {
+  if (!validCart(input?.items)) {
     return json({ error: "Check the items in your cart." }, 400);
-  }
-  if (new Set(input.items.map(({ id, size }) => JSON.stringify([id, size]))).size !== input.items.length) {
-    return json({ error: "Each artwork or print size can only appear once." }, 400);
   }
   try {
     const { settings, works } = visibleCatalog(studio, catalog);

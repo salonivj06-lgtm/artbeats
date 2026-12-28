@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { notFound, layout } from "../src/pages.mjs";
 import { publicPages, sitemap } from "../src/site-routes.mjs";
 import { visibleCatalog, slug } from "../src/site-content.mjs";
+import { buildShareCards } from "./share-cards.mjs";
 
 const root = new URL("../", import.meta.url);
 const path = (name) => new URL(name, root);
@@ -65,6 +66,7 @@ settings.assetVersion = createHash("sha256")
   .update(await readFile(path("public/assets/analytics.js")))
   .update(await readFile(path("public/assets/wall-preview.js")))
   .update(await readFile(path("public/assets/cart.js")))
+  .update(await readFile(path("public/assets/share.js")))
   .digest("hex").slice(0, 12);
 if (settings.whatsapp && !/^[1-9]\d{6,14}$/.test(settings.whatsapp)) throw new Error("Use a WhatsApp number with its country code and digits only.");
 const postIds = new Set();
@@ -86,6 +88,7 @@ const dist = path("dist/");
 await rm(dist, { recursive: true, force: true });
 await cp(path("public/"), dist, { recursive: true });
 await writeFile(new URL("assets/style.css", dist), publicStylesheet);
+await buildShareCards(display.works, display.settings, root, dist);
 
 const pages = [
   ...publicPages({ ...display, posts, events }),

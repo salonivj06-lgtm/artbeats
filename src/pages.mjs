@@ -151,7 +151,7 @@ export function layout(settings, page, route) {
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  ${page.type !== "studio" && route !== "/404.html" ? `<script defer src="/assets/analytics.js${assetVersion}"></script>` : ""}
+  ${page.type !== "studio" && page.type !== "account" && route !== "/404.html" ? `<script defer src="/assets/analytics.js${assetVersion}"></script>` : ""}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#171817">
@@ -166,7 +166,8 @@ export function layout(settings, page, route) {
   <meta property="og:type" content="${esc(ogType)}">
   <meta property="og:url" content="${esc(canonical)}">
   <meta property="og:image" content="${esc(ogImage)}">
-  <meta property="og:image:alt" content="${esc(page.imageAlt || title)}">
+  <meta property="og:image:alt" content="${esc(page.shareImageAlt || page.imageAlt || title)}">
+  ${page.type === "artwork" ? '<meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="900">\n  <meta property="og:image:type" content="image/jpeg">' : ""}
   ${page.publishedTime ? '<meta property="article:published_time" content="' + esc(page.publishedTime) + '">' : ""}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
@@ -187,6 +188,7 @@ export function layout(settings, page, route) {
   <script type="module" src="/assets/main.js${assetVersion}"></script>
   ${page.type !== "studio" ? `<script type="module" src="/assets/cart.js${assetVersion}"></script>` : ""}
   ${page.type === "wall" ? `<script type="module" src="/assets/wall-preview.js${assetVersion}"></script>` : ""}
+  ${page.type === "artwork" ? `<script type="module" src="/assets/share.js${assetVersion}"></script>` : ""}
 </head>
 <body${page.type ? ' data-page="' + page.type + '"' : ""}>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -197,9 +199,11 @@ export function layout(settings, page, route) {
       <nav class="nav" id="main-nav" aria-label="Main navigation">
         <details class="gallery-menu"><summary>Gallery</summary><div class="gallery-submenu">${collectionLinks(route)}</div></details>
         ${navLinks(route)}
+        ${page.type !== "studio" ? `<a class="mobile-account" href="/account/?next=${encodeURIComponent(route)}" data-account-link>Log in / Sign up</a>` : ""}
         ${page.type !== "studio" && settings.whatsapp ? chatLink(whatsapp(settings), "Chat on WhatsApp", "button outline mobile-chat") : ""}
       </nav>
       ${page.type !== "studio" ? `<div class="header-cta">
+        <a class="desktop-account" href="/account/?next=${encodeURIComponent(route)}" data-account-link>Log in / Sign up</a>
         <a href="/cart/" class="button outline"${route === "/cart/" ? ' aria-current="page"' : ""}>Cart <span data-cart-count hidden></span></a>
         ${settings.whatsapp ? chatLink(whatsapp(settings), "Chat on WhatsApp", "button outline desktop-chat") : ""}
       </div>` : ""}
@@ -544,14 +548,16 @@ export function artworkPage(settings, item, works = []) {
   const canBuy = item.status === "available";
   const preview = item.status === "preview";
   const shareUrl = new URL(artworkUrl(item), settings.domain).href;
-  const shareText = `${availability[item.status]} · ${item.title} by ${item.artist || settings.artist}`;
+  const artist = item.artist || settings.artist;
+  const shareCard = `/share/${item.id}.jpg`;
   const index = works.findIndex((work) => work.id === item.id);
   const next = index === -1 || works.length < 2 ? null : works[(index + 1) % works.length];
   return {
     title: item.title,
     description: item.description,
     image: item.image,
-    shareImage: item.shareImage,
+    shareImage: shareCard,
+    shareImageAlt: `${item.title}. Painting by ${artist}. ${item.alt}`,
     imageAlt: item.alt,
     noIndex: preview,
     sitemapImage: item.image,
@@ -589,14 +595,26 @@ export function artworkPage(settings, item, works = []) {
           <dl class="art-facts"><div><dt>Artist</dt><dd>${esc(item.artist || settings.artist)}</dd></div><div><dt>Medium</dt><dd>${esc(item.medium)}</dd></div><div><dt>Style</dt><dd>${esc(item.category)}</dd></div>${item.size ? "<div><dt>Size</dt><dd>" + esc(item.size) + "</dd></div>" : ""}</dl>
           ${canBuy ? `<p class="price-large">${esc(price(item))}</p><div class="actions">${cartButton(item)}<a class="button outline" href="${contactUrl("artwork", item.title)}">Inquire on the website</a></div>` : preview ? '<p class="form-note">' + sampleNotice + '</p><a class="button primary" href="/commissions/">Ask about a similar piece</a>' : '<a class="button primary" href="/commissions/">Commission a similar piece</a>'}
           ${!preview && item.prints?.length ? `<p><a href="${printUrl(item)}">View print sizes and prices</a></p>` : ""}
-          <div class="art-share" data-art-share data-share-title="${esc(item.title)}" data-share-text="${esc(shareText)}">
+          <div class="art-share" data-art-share data-share-title="${esc(item.title)}" data-share-text="${esc(`Painting by ${artist}`)}" data-card-file="${esc(item.id)}">
             <div class="actions">
-              <button type="button" class="button outline" data-share-artwork hidden>Share painting</button>
-              <button type="button" class="button outline" data-copy-artwork hidden>Copy link</button>
-              ${preview ? "" : `<a class="wall-inline-link" href="${esc(item.shareImage || item.image)}" download>Save photo</a>`}
+              <button type="button" class="button outline share-icon" data-share-artwork aria-label="Share painting" title="Share painting" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-2"/></svg></button>
+              <noscript><a class="wall-inline-link" href="${shareCard}" download>Save share card</a></noscript>
             </div>
-            <label data-share-link hidden>Painting link <input type="url" readonly value="${esc(shareUrl)}"></label>
-            <p class="form-status" role="status" data-share-status></p>
+            <dialog class="share-dialog" aria-labelledby="share-heading">
+              <div class="share-dialog-heading"><h2 id="share-heading">Share this painting</h2><form method="dialog"><button type="submit" class="button outline share-icon" aria-label="Close sharing" autofocus>×</button></form></div>
+              <img src="${shareCard}" alt="${esc(`${item.title}. Painting by ${artist}.`)}" width="1200" height="900" loading="lazy" data-share-card>
+              <canvas width="1200" height="900" role="img" aria-label="Painting share card with your caption" data-share-preview hidden></canvas>
+              <label>Your caption <input data-share-caption type="text" maxlength="100" placeholder="Add a caption (optional)"></label>
+              <div class="actions">
+                <button type="button" class="button primary" data-share-image hidden>Share image</button>
+                <a class="button outline" data-save-share href="${shareCard}" download="${esc(item.id)}-art-beats.jpg">Save image</a>
+                <button type="button" class="button outline" data-copy-artwork>Copy link</button>
+              </div>
+              <label data-share-link hidden>Painting link <input type="url" readonly value="${esc(shareUrl)}"></label>
+              <p class="form-note">For Instagram Stories, add the saved image and paste the painting URL into a Link sticker.</p>
+              ${preview ? "" : `<a class="wall-inline-link" href="${esc(item.shareImage || item.image)}" download>Save original photo</a>`}
+              <p class="form-status" role="status" data-share-status></p>
+            </dialog>
           </div>
         </section>
       </div>
@@ -767,6 +785,34 @@ export function studio() {
   };
 }
 
+export function account() {
+  return {
+    title: "Your account",
+    description: "Log in or create an Art Beats account to save your cart.",
+    noIndex: true,
+    type: "account",
+    body: `<section class="wrap page-shell" data-account-page>
+      ${heading("Art Beats", "Your <em>account.</em>", "Save your cart and pick up where you left off on any device.")}
+      <div class="account-panel">
+        <form method="post" data-account-form hidden>
+          <div class="actions account-modes"><a href="/account/" data-account-mode="login">Log in</a><a href="/account/?mode=signup" data-account-mode="signup">Sign up</a></div>
+          <label>Username <input name="username" autocomplete="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9_\\-]{2,29}" autocapitalize="none" spellcheck="false" aria-describedby="username-hint"></label>
+          <p class="form-note" id="username-hint">Use 3–30 letters, numbers, underscores or hyphens.</p>
+          <label>Password <input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+          <p class="form-note" data-password-hint hidden>Use at least 15 characters. Save your password so you can access your cart later.</p>
+          <div class="actions"><button class="button primary" type="submit" data-account-submit>Log in</button></div>
+        </form>
+        <div data-account-active hidden>
+          <p>Signed in as <strong data-account-username></strong>.</p>
+          <div class="actions"><a href="/cart/" class="button primary">View saved cart</a><button type="button" class="button outline" data-account-logout>Log out</button></div>
+        </div>
+        <p class="form-status" role="status" data-account-status></p>
+        <noscript><p>Enable JavaScript to log in or create an account.</p></noscript>
+      </div>
+    </section>`,
+  };
+}
+
 export function cart() {
   return {
     title: "Your cart",
@@ -774,6 +820,7 @@ export function cart() {
     noIndex: true,
     body: `<section class="wrap page-shell">
       ${heading("Shop", "Your <em>cart.</em>", "Review your artworks, then arrange delivery and payment with the studio on WhatsApp.")}
+      <p class="form-note cart-account"><a href="/account/?next=%2Fcart%2F" data-account-link>Log in / Sign up</a> <span data-cart-account-copy>to save your cart across devices.</span></p>
       <div data-cart-items></div>
       <div class="cart-summary" data-cart-summary hidden></div>
       <p class="form-status" role="status" data-cart-status></p>
@@ -795,8 +842,9 @@ export function privacy(settings) {
       <h2>Website inquiries</h2><p>When you submit a form, the studio receives your name, email address, message and any commission details or reference links you provide. This information is stored by Cloudflare for Saloni to review and reply to your request. A scrambled identifier helps limit spam.</p>
       <h2>FAQ questions</h2><p>When you give permission on the FAQ form, Saloni may publish an edited version of your question and her answer. Your name and email stay private.</p>
       <h2>Wall preview</h2><p>The wall preview uses your camera only when you choose to turn it on. The camera feed and wall photos are processed in your browser and stay on your device.</p>
-      <h2>Cart and WhatsApp</h2><p>Your browser stores the items in your cart. At checkout, the site opens a draft in WhatsApp with your order details. Enter your delivery information in WhatsApp and send it to Saloni to arrange shipping and payment.</p>
-      <h2>Contact</h2><p>Use the <a href="/contact/">contact page</a> to ask about or request deletion of a website inquiry.</p>
+      <h2>Accounts and carts</h2><p>Cloudflare stores your account username, a protected password hash and your saved cart. A session cookie keeps you signed in for up to 30 days. Your browser stores guest cart items on this device.</p>
+      <h2>WhatsApp checkout</h2><p>At checkout, the site opens a draft in WhatsApp with your order details. Enter your delivery information in WhatsApp and send it to Saloni to arrange shipping and payment.</p>
+      <h2>Contact</h2><p>Use the <a href="/contact/">contact page</a> to ask about or request deletion of your account or a website inquiry.</p>
     </div>`,
   };
 }
