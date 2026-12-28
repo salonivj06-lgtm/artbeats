@@ -39,10 +39,20 @@ async function session(request, db, now) {
   const token = (request.headers.get("cookie") || "").match(pattern)?.[1];
   if (!token) return {};
   const tokenHash = await digest(token);
-  const customer = await db.prepare(`SELECT c.id, c.email, c.cart, c.cart_version
+  const customer = await db.prepare(`SELECT c.id, c.email, c.greeting_name, c.cart, c.cart_version
     FROM shopper_sessions s JOIN shopper_accounts c ON c.id = s.customer_id
     WHERE s.token_hash = ? AND s.expires_at > ?`).bind(tokenHash, now).first();
   return { tokenHash, customer };
+}
+
+function accountDetails(customer) {
+  return { email: customer.email, greetingName: customer.greeting_name, items: JSON.parse(customer.cart) };
+}
+
+function preferredName(value) {
+  if (typeof value !== "string" || value.length > 100) return null;
+  const name = value.trim().normalize("NFC").split(/\s+/, 1)[0];
+  return /^\p{L}[\p{L}\p{M}.'’ʼ\p{Pd}\u200C\u200D]{0,39}$/u.test(name) ? name : null;
 }
 
 async function attempt(db, scope, now, limit, seconds = 900) {
@@ -187,13 +197,13 @@ async function verifyCode(request, env, data, now, existingToken) {
   await db.prepare("DELETE FROM customer_auth_attempts WHERE scope = ?").bind("resend:" + recipient).run();
   await db.prepare("INSERT INTO shopper_accounts (id, email) VALUES (?, ?) ON CONFLICT(email) DO NOTHING")
     .bind(crypto.randomUUID(), email).run();
-  const customer = await db.prepare("SELECT id, cart, cart_version FROM shopper_accounts WHERE email = ?").bind(email).first();
+  const customer = await db.prepare("SELECT id, greeting_name, cart, cart_version FROM shopper_accounts WHERE email = ?").bind(email).first();
   const cart = await updateCart(db, customer, (items) => mergeCart(items, data.items));
   const token = randomHex(32);
   await db.prepare("INSERT INTO shopper_sessions (token_hash, customer_id, expires_at) VALUES (?, ?, ?)")
     .bind(await digest(token), customer.id, now + sessionSeconds).run();
   if (existingToken) await db.prepare("DELETE FROM shopper_sessions WHERE token_hash = ?").bind(existingToken).run();
-  return withCookie(request, { email, ...cart }, token, sessionSeconds);
+  return withCookie(request, { email, greetingName: customer.greeting_name, ...cart }, token, sessionSeconds);
 }
 
 export async function onRequest({ request, env }) {
@@ -207,7 +217,7 @@ export async function onRequest({ request, env }) {
   try {
     const { customer, tokenHash } = await session(request, db, now);
     if (request.method === "GET") {
-      return customer ? json({ email: customer.email, items: JSON.parse(customer.cart) }) : json({ email: null });
+      return customer ? json(accountDetails(customer)) : json({ email: null });
     }
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
     const data = await body(request);
@@ -218,10 +228,17 @@ export async function onRequest({ request, env }) {
       if (tokenHash) await db.prepare("DELETE FROM shopper_sessions WHERE token_hash = ?").bind(tokenHash).run();
       return withCookie(request, { email: null });
     }
+    if (!customer || customer.email !== data?.email) return json({ error: "Your account changed. Log in again to continue." }, 401);
+    if (action === "save-name") {
+      const name = preferredName(data.name);
+      if (!name) return json({ error: "Enter a first or preferred name of up to 40 characters." }, 400);
+      const updated = await db.prepare("UPDATE shopper_accounts SET greeting_name = ? WHERE id = ? RETURNING email, greeting_name, cart")
+        .bind(name, customer.id).first();
+      return json(accountDetails(updated));
+    }
     if (!["add", "remove", "quantity"].includes(action) || !validCartItem(data.item)) return json({ error: "Check the items in your cart." }, 400);
-    if (!customer || customer.email !== data.email) return json({ error: "Your account changed. Reload the page before editing your cart." }, 401);
     const cart = await updateCart(db, customer, (items) => editCart(items, action, data.item));
-    return json({ email: customer.email, ...cart });
+    return json({ email: customer.email, greetingName: customer.greeting_name, ...cart });
   } catch (error) {
     console.error("Customer account request failed", error);
     return json({ error: "Your account couldn’t connect. Please try again." }, 503);

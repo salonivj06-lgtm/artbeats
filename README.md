@@ -96,9 +96,9 @@ Buyers can add available originals and print sizes to the cart and continue to W
 
 ## Customer accounts and saved carts
 
-Shoppers enter their email address and confirm a six-digit code. The first verification creates an account and later logins use the same cart. Codes expire after 10 minutes and can be used once. Guest items merge into the saved cart on successful verification.
+Shoppers enter their email address and confirm a six-digit code. The first verification creates an account, and shoppers choose the name shown in their greeting. Later logins use the same name and cart. Codes expire after 10 minutes and can be used once. Guest items merge into the saved cart on successful verification.
 
-For production, apply [0004_customer_accounts.sql](migrations/0004_customer_accounts.sql) if it has not been applied, then [0005_customer_otp.sql](migrations/0005_customer_otp.sql), using `npx wrangler d1 execute art-beats-inbox --remote --file=<migration path>` for each. Both migrations use the existing `STUDIO_DB` binding.
+For production, apply each pending migration in order with `npx wrangler d1 execute art-beats-inbox --remote --file=<migration path>`. Customer accounts use the existing `STUDIO_DB` binding and migrations [0004](migrations/0004_customer_accounts.sql), [0005](migrations/0005_customer_otp.sql), and [0006](migrations/0006_shopper_greeting.sql).
 
 Verify a sending domain in [Resend](https://resend.com/docs/dashboard/domains/introduction) and create a sending-only API key restricted to that domain. Set these Cloudflare Pages production variables before deploying.
 

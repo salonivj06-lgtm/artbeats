@@ -19,6 +19,7 @@ const database = new DatabaseSync(":memory:");
 database.exec(await readFile(new URL("../migrations/0001_inbox.sql", import.meta.url), "utf8"));
 database.exec(await readFile(new URL("../migrations/0004_customer_accounts.sql", import.meta.url), "utf8"));
 database.exec(await readFile(new URL("../migrations/0005_customer_otp.sql", import.meta.url), "utf8"));
+database.exec(await readFile(new URL("../migrations/0006_shopper_greeting.sql", import.meta.url), "utf8"));
 const env = {
   STUDIO_ADMIN_TOKEN: randomBytes(24).toString("hex"),
   CUSTOMER_OTP_SECRET: randomBytes(32).toString("hex"),

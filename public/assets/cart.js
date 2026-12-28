@@ -8,6 +8,7 @@ const checkout = document.querySelector("[data-checkout]");
 let quote;
 let pending;
 let email = null;
+let greetingName = null;
 let accountReady = false;
 let syncing;
 let writing = 0;
@@ -54,15 +55,20 @@ async function accountRequest(data) {
 const accountPage = document.querySelector("[data-account-page]");
 const form = accountPage?.querySelector("[data-account-form]");
 const codeForm = accountPage?.querySelector("[data-code-form]");
+const profileForm = accountPage?.querySelector("[data-profile-form]");
 const accountStatus = accountPage?.querySelector("[data-account-status]");
 let challenge = null;
 
 function applyAccount(data) {
+  const profileChanged = email !== data.email || greetingName !== (data.greetingName || null);
   email = data.email;
+  greetingName = data.greetingName || null;
   const accountEnabled = data.enabled !== false;
   items = email ? data.items : readCart();
+  const accountLabel = greetingName ? `Hi ${greetingName}` : email ? "Add name" : "Log in / Sign up";
   for (const link of document.querySelectorAll("[data-account-link]")) {
-    link.textContent = email ? "Account" : "Log in / Sign up";
+    const label = link.querySelector("[data-account-label]") || link;
+    label.textContent = accountLabel;
   }
   const cartCopy = document.querySelector("[data-cart-account-copy]");
   if (cartCopy) cartCopy.textContent = email ? "· Saved across your devices" : "to save your cart across devices.";
@@ -72,6 +78,7 @@ function applyAccount(data) {
     codeForm.hidden = !challenge || !accountEnabled;
     accountPage.querySelector("[data-account-active]").hidden = !email;
     accountPage.querySelector("[data-account-email]").textContent = email || "";
+    if (profileChanged) profileForm.elements.name.value = greetingName || "";
     if (!accountEnabled) accountStatus.textContent = "Accounts are temporarily unavailable.";
   }
   updateCounts();
@@ -148,7 +155,11 @@ if (form) {
   const resend = codeForm.querySelector("[data-resend-code]");
   const changeEmail = codeForm.querySelector("[data-change-email]");
   const logout = accountPage.querySelector("[data-account-logout]");
+  const saveName = profileForm.querySelector("[type=submit]");
+  const overflowNote = "Your saved cart is full. Extra items are still in the guest cart on this device.";
   let cooldown;
+  let continueAfterName = false;
+  let guestOverflow = false;
 
   async function sendCode() {
     const address = form.elements.email.value.trim().toLowerCase();
@@ -209,7 +220,12 @@ if (form) {
       codeForm.reset();
       applyAccount(result);
       signalAccountChange();
-      if (result.remaining.length) accountStatus.textContent = "Your saved cart is full. Extra items are still in the guest cart on this device.";
+      guestOverflow = Boolean(result.remaining.length);
+      if (!result.greetingName) {
+        continueAfterName = !guestOverflow;
+        accountStatus.textContent = guestOverflow ? overflowNote : "";
+        profileForm.elements.name.focus();
+      } else if (guestOverflow) accountStatus.textContent = overflowNote;
       else location.assign(next);
     } catch (error) {
       accountStatus.textContent = error.message;
@@ -219,18 +235,38 @@ if (form) {
       resend.disabled = cooldown !== undefined;
     }
   });
+  profileForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    saveName.disabled = logout.disabled = true;
+    accountStatus.textContent = "Saving your name…";
+    writing++;
+    try {
+      const result = await accountRequest({ action: "save-name", name: profileForm.elements.name.value, email });
+      applyAccount(result);
+      profileForm.elements.name.value = result.greetingName;
+      signalAccountChange();
+      if (continueAfterName) location.assign(next);
+      else accountStatus.textContent = guestOverflow ? "Name saved. " + overflowNote : "Name saved.";
+    } catch (error) {
+      accountStatus.textContent = error.message;
+    } finally {
+      writing--;
+      saveName.disabled = logout.disabled = false;
+    }
+  });
   logout.addEventListener("click", async () => {
-    logout.disabled = true;
+    logout.disabled = saveName.disabled = true;
     writing++;
     try {
       applyAccount(await accountRequest({ action: "logout" }));
+      continueAfterName = guestOverflow = false;
       signalAccountChange();
       accountStatus.textContent = "You’re logged out.";
     } catch (error) {
       accountStatus.textContent = error.message;
     } finally {
       writing--;
-      logout.disabled = false;
+      logout.disabled = saveName.disabled = false;
     }
   });
 }

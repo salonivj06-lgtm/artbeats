@@ -153,7 +153,7 @@ export function layout(settings, page, route) {
   const wordmark = `<span>${esc(settings.name.replace(/ by .+$/i, ""))} <i>by ${esc(settings.artist)}</i></span>`;
   const assetVersion = settings.assetVersion ? `?v=${encodeURIComponent(settings.assetVersion)}` : "";
   const structuredData = buildStructuredData(settings, page, route, canonical, ogImage);
-  const accountLink = (placement) => `<a class="button outline ${placement}" href="/account/?next=${encodeURIComponent(route)}"${route === "/account/" ? ' aria-current="page"' : ""} data-account-link>Log in / Sign up</a>`;
+  const accountLink = (placement) => `<a class="button outline ${placement}" href="/account/?next=${encodeURIComponent(route)}"${route === "/account/" ? ' aria-current="page"' : ""} data-account-link><span data-account-label>Log in / Sign up</span></a>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -813,6 +813,11 @@ export function account() {
         </form>
         <div data-account-active hidden>
           <p>Signed in as <strong data-account-email></strong>.</p>
+          <form method="post" data-profile-form>
+            <label>First or preferred name <input name="name" type="text" autocomplete="given-name" maxlength="100" required aria-describedby="profile-hint"></label>
+            <p class="form-note" id="profile-hint">This is the name we’ll use to greet you on the site.</p>
+            <div class="actions"><button type="submit" class="button outline">Save name</button></div>
+          </form>
           <div class="actions"><a href="/cart/" class="button primary">View saved cart</a><button type="button" class="button outline" data-account-logout>Log out</button></div>
         </div>
         <p class="form-status" role="status" data-account-status></p>
@@ -851,7 +856,7 @@ export function privacy(settings) {
       <h2>Website inquiries</h2><p>When you submit a form, the studio receives your name, email address, message and any commission details or reference links you provide. This information is stored by Cloudflare for Saloni to review and reply to your request. A scrambled identifier helps limit spam.</p>
       <h2>FAQ questions</h2><p>When you give permission on the FAQ form, Saloni may publish an edited version of your question and her answer. Your name and email stay private.</p>
       <h2>Wall preview</h2><p>The wall preview uses your camera only when you choose to turn it on. The camera feed and wall photos are processed in your browser and stay on your device.</p>
-      <h2>Accounts and carts</h2><p>Cloudflare stores your email address and saved cart. Resend uses your email address to deliver your sign-in code. A session cookie keeps you signed in for up to 30 days. Your browser stores guest cart items on this device.</p>
+      <h2>Accounts and carts</h2><p>Cloudflare stores your email address, preferred name and saved cart. Resend uses your email address to deliver your sign-in code. A session cookie keeps you signed in for up to 30 days. Your browser stores guest cart items on this device.</p>
       <h2>WhatsApp checkout</h2><p>At checkout, the site opens a draft in WhatsApp with your order details. Enter your delivery information in WhatsApp and send it to Saloni to arrange shipping and payment.</p>
       <h2>Contact</h2><p>Use the <a href="/contact/">contact page</a> to ask about or request deletion of your account or a website inquiry.</p>
     </div>`,
