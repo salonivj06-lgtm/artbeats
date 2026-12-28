@@ -44,6 +44,15 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+for (const img of document.querySelectorAll(".hero-art img")) {
+  const slide = img.closest(".hero-slide");
+  const setOrientation = () => {
+    if (img.naturalWidth > img.naturalHeight) slide.dataset.orientation = "landscape";
+  };
+  if (img.complete) setOrientation();
+  else img.addEventListener("load", setOrientation, { once: true });
+}
+
 const carousel = document.querySelector("[data-carousel]");
 if (carousel) {
   const slides = [...carousel.querySelectorAll(".hero-slide")];
@@ -93,15 +102,6 @@ if (carousel) {
     playback.textContent = playing ? "Pause" : "Play";
     playback.setAttribute("aria-label", playing ? "Pause slideshow" : "Play slideshow");
     scheduleNextPainting();
-  }
-
-  for (const slide of slides) {
-    const img = slide.querySelector("img");
-    const setOrientation = () => {
-      slide.dataset.orientation = img.naturalWidth > img.naturalHeight ? "landscape" : "portrait";
-    };
-    if (img.complete) setOrientation();
-    else img.addEventListener("load", setOrientation, { once: true });
   }
 
   new IntersectionObserver(([entry]) => {
