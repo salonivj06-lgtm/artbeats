@@ -1,5 +1,5 @@
 import { body, json, sameOrigin } from "./inbox.js";
-import { slug, visibleCatalog } from "./site-content.mjs";
+import { displaySource, slug, visibleCatalog } from "./site-content.mjs";
 import { artworkDiscount, listPrice } from "./pricing.mjs";
 
 export const cartLimit = 8;
@@ -51,7 +51,7 @@ export async function quoteCart(request, studio, catalog, configuredCoupons) {
       return {
         id, size, quantity, url, available,
         title: artwork?.title || id.replaceAll("-", " "),
-        image: artwork?.image || "",
+        image: artwork ? displaySource(artwork) : "",
         dimensions: size || artwork?.size || "",
         artist: artwork?.artist || settings.artist,
         price,

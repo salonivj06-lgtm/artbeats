@@ -6,10 +6,10 @@ const width = 1200;
 const height = 900;
 const escape = (text) => String(text).replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char]);
 
-export async function buildShareCards(works, settings, root, dist) {
+export async function buildShareCards(works, settings, dist) {
   await mkdir(new URL("share/", dist), { recursive: true });
   for (const item of works) {
-    const artwork = await sharp(fileURLToPath(new URL("public" + item.image, root))).autoOrient()
+    const artwork = await sharp(fileURLToPath(new URL(item.image.slice(1), dist))).autoOrient()
       .resize(1108, 604, { fit: "inside" }).jpeg({ quality: 93 }).toBuffer({ resolveWithObject: true });
     const title = escape(item.title);
     const artist = escape(item.artist || settings.artist);

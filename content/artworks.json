@@ -79,9 +79,10 @@
     "currency": "INR",
     "status": "available",
     "image": "/art/hanuman-in-prayer-artwork.jpg",
+    "imageDimensions": [1150, 1380],
     "alt": "Hanuman with bowed head and folded hands beside pink blossoms.",
     "description": "Hanuman bows his head with hands joined in prayer. Bright pink blossoms and a pink-and-white garland surround the figure, bringing warmth to the quiet devotional scene.",
-    "shareImage": "/art/hanuman-in-prayer-on-wall.jpg"
+    "shareImage": "/art/hanuman-in-prayer.jpg"
   },
   {
     "id": "where-the-land-folds",

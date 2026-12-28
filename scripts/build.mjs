@@ -50,6 +50,10 @@ for (const item of catalog) {
       throw new Error("Use a local image under public/art for " + item.id);
     }
   }
+  if (item.imageDimensions !== undefined && (!Array.isArray(item.imageDimensions) || item.imageDimensions.length !== 2 ||
+      item.imageDimensions.some((dimension) => !Number.isInteger(dimension) || dimension < 1 || dimension > 4096))) {
+    throw new Error("Use two positive pixel dimensions up to 4096 for " + item.id);
+  }
   if (item.photoInset !== undefined) {
     const inset = item.photoInset;
     if (!Array.isArray(inset) || inset.length !== 4 ||
@@ -90,7 +94,7 @@ await rm(dist, { recursive: true, force: true });
 await cp(path("public/"), dist, { recursive: true });
 await writeFile(new URL("assets/style.css", dist), publicStylesheet);
 await buildDisplayImages(display.works, root, dist);
-await buildShareCards(display.works, display.settings, root, dist);
+await buildShareCards(display.works, display.settings, dist);
 
 const pages = [
   ...publicPages({ ...display, posts, events }),
