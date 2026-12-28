@@ -18,9 +18,11 @@ const dist = new URL("../dist/", import.meta.url);
 const database = new DatabaseSync(":memory:");
 database.exec(await readFile(new URL("../migrations/0001_inbox.sql", import.meta.url), "utf8"));
 database.exec(await readFile(new URL("../migrations/0004_customer_accounts.sql", import.meta.url), "utf8"));
+database.exec(await readFile(new URL("../migrations/0005_customer_otp.sql", import.meta.url), "utf8"));
 const env = {
   STUDIO_ADMIN_TOKEN: randomBytes(24).toString("hex"),
-  CUSTOMER_PASSWORD_SECRET: randomBytes(32).toString("hex"),
+  CUSTOMER_OTP_SECRET: randomBytes(32).toString("hex"),
+  previewSendCode: (email, code) => console.log(`Local-only sign-in code for ${email}: ${code}`),
   STUDIO_DB: {
     prepare(sql) {
       const statement = database.prepare(sql);

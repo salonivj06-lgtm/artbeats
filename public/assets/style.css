@@ -415,8 +415,6 @@ textarea { resize: vertical; min-height: 5rem; }
 .account-panel [hidden] { display: none; }
 .account-panel p { margin: 0; }
 .account-panel [data-account-status]:not(:empty), .account-panel [data-account-active] .actions { margin-top: .9rem; }
-.account-modes { gap: 1.1rem; margin-bottom: .35rem; }
-.account-modes [aria-current] { color: var(--copper); text-decoration-thickness: 2px; text-underline-offset: .3em; }
 .cart-account { margin-bottom: 1.2rem; }
 .artwork-next { margin-top: 2.2rem; padding-top: 1.3rem; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .artwork-next h2 { font-size: clamp(2.15rem, 4vw, 3.2rem); margin-top: .3rem; }

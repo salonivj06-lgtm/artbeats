@@ -7,7 +7,7 @@ const status = document.querySelector("[data-cart-status]");
 const checkout = document.querySelector("[data-checkout]");
 let quote;
 let pending;
-let username = null;
+let email = null;
 let accountReady = false;
 let syncing;
 let writing = 0;
@@ -53,22 +53,25 @@ async function accountRequest(data) {
 
 const accountPage = document.querySelector("[data-account-page]");
 const form = accountPage?.querySelector("[data-account-form]");
+const codeForm = accountPage?.querySelector("[data-code-form]");
 const accountStatus = accountPage?.querySelector("[data-account-status]");
-let accountEnabled = true;
+let challenge = null;
 
 function applyAccount(data) {
-  username = data.username;
-  accountEnabled = data.enabled !== false;
-  items = username ? data.items : readCart();
+  email = data.email;
+  const accountEnabled = data.enabled !== false;
+  items = email ? data.items : readCart();
   for (const link of document.querySelectorAll("[data-account-link]")) {
-    link.textContent = username ? "Account" : "Log in / Sign up";
+    link.textContent = email ? "Account" : "Log in / Sign up";
   }
   const cartCopy = document.querySelector("[data-cart-account-copy]");
-  if (cartCopy) cartCopy.textContent = username ? `· Cart saved for ${username}` : "to save your cart across devices.";
+  if (cartCopy) cartCopy.textContent = email ? "· Saved across your devices" : "to save your cart across devices.";
   if (form) {
-    form.hidden = Boolean(username) || !accountEnabled;
-    accountPage.querySelector("[data-account-active]").hidden = !username;
-    accountPage.querySelector("[data-account-username]").textContent = username || "";
+    if (email) challenge = null;
+    form.hidden = Boolean(email || challenge) || !accountEnabled;
+    codeForm.hidden = !challenge || !accountEnabled;
+    accountPage.querySelector("[data-account-active]").hidden = !email;
+    accountPage.querySelector("[data-account-email]").textContent = email || "";
     if (!accountEnabled) accountStatus.textContent = "Accounts are temporarily unavailable.";
   }
   updateCounts();
@@ -107,8 +110,8 @@ function editCart(action, item) {
     if (!accountReady) throw new Error("Your cart couldn’t connect. Please try again.");
     writing++;
     try {
-      if (username) {
-        const updated = await accountRequest({ action, item, username });
+      if (email) {
+        const updated = await accountRequest({ action, item, email });
         applyAccount(updated);
         return updated.message;
       }
@@ -137,31 +140,73 @@ function signalAccountChange() {
 }
 
 if (form) {
-  const params = new URLSearchParams(location.search);
-  const signup = params.get("mode") === "signup";
-  const requestedNext = params.get("next");
+  const requestedNext = new URLSearchParams(location.search).get("next");
   const next = /^\/(?:[a-z0-9-]+\/)*$/.test(requestedNext) && requestedNext !== "/account/" ? requestedNext : "/cart/";
-  const password = form.elements.password;
-  const submit = form.querySelector("[data-account-submit]");
+  const recipient = codeForm.querySelector("[data-code-recipient]");
+  const submit = form.querySelector("[type=submit]");
+  const verify = codeForm.querySelector("[type=submit]");
+  const resend = codeForm.querySelector("[data-resend-code]");
+  const changeEmail = codeForm.querySelector("[data-change-email]");
   const logout = accountPage.querySelector("[data-account-logout]");
-  submit.textContent = signup ? "Create account" : "Log in";
-  password.autocomplete = signup ? "new-password" : "current-password";
-  password.minLength = signup ? 15 : 1;
-  accountPage.querySelector("[data-password-hint]").hidden = !signup;
-  for (const link of form.querySelectorAll("[data-account-mode]")) {
-    link.href = "/account/?" + new URLSearchParams({ mode: link.dataset.accountMode, next });
-    if (link.dataset.accountMode === (signup ? "signup" : "login")) link.setAttribute("aria-current", "page");
+  let cooldown;
+
+  async function sendCode() {
+    const address = form.elements.email.value.trim().toLowerCase();
+    submit.disabled = resend.disabled = changeEmail.disabled = verify.disabled = true;
+    accountStatus.textContent = "Sending your code…";
+    writing++;
+    try {
+      const result = await accountRequest({ action: "send-code", email: address });
+      challenge = result.challenge;
+      recipient.textContent = address;
+      form.hidden = true;
+      codeForm.hidden = false;
+      codeForm.reset();
+      codeForm.elements.code.focus();
+      accountStatus.textContent = "Code sent. Check your spam folder if it doesn’t arrive.";
+      clearTimeout(cooldown);
+      cooldown = setTimeout(() => {
+        cooldown = undefined;
+        resend.disabled = false;
+      }, result.resendSeconds * 1000);
+    } catch (error) {
+      accountStatus.textContent = error.message;
+    } finally {
+      writing--;
+      submit.disabled = changeEmail.disabled = verify.disabled = false;
+      resend.disabled = cooldown !== undefined;
+    }
   }
-  form.addEventListener("submit", async (event) => {
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
-    submit.disabled = true;
-    accountStatus.textContent = signup ? "Creating your account…" : "Logging in…";
+    sendCode();
+  });
+  resend.addEventListener("click", sendCode);
+  changeEmail.addEventListener("click", () => {
+    challenge = null;
+    clearTimeout(cooldown);
+    cooldown = undefined;
+    codeForm.reset();
+    codeForm.hidden = true;
+    form.hidden = false;
+    form.elements.email.focus();
+    accountStatus.textContent = "";
+  });
+  codeForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    verify.disabled = changeEmail.disabled = resend.disabled = true;
+    accountStatus.textContent = "Verifying your code…";
     writing++;
     try {
       const guest = readCart();
-      const result = await accountRequest({ action: signup ? "signup" : "login", username: form.elements.username.value, password: password.value, items: guest });
+      const code = codeForm.elements.code.value.trim();
+      const result = await accountRequest({ action: "verify-code", challenge, code, items: guest });
       if (JSON.stringify(readCart()) === JSON.stringify(guest)) saveGuestCart(result.remaining);
+      challenge = null;
+      clearTimeout(cooldown);
+      cooldown = undefined;
       form.reset();
+      codeForm.reset();
       applyAccount(result);
       signalAccountChange();
       if (result.remaining.length) accountStatus.textContent = "Your saved cart is full. Extra items are still in the guest cart on this device.";
@@ -170,7 +215,8 @@ if (form) {
       accountStatus.textContent = error.message;
     } finally {
       writing--;
-      submit.disabled = false;
+      verify.disabled = changeEmail.disabled = false;
+      resend.disabled = cooldown !== undefined;
     }
   });
   logout.addEventListener("click", async () => {
@@ -309,7 +355,7 @@ window.addEventListener("storage", (event) => {
     if (!writing) syncAccount();
     return;
   }
-  if (event.key !== storageKey || username || !accountReady) return;
+  if (event.key !== storageKey || email || !accountReady) return;
   items = readCart();
   updateCounts();
   if (list) refresh();

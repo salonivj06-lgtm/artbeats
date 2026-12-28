@@ -4,7 +4,7 @@ Painting portfolio and inquiry site for **salonivijay.in**. GitHub holds the sou
 
 ## Preview on your computer
 
-With Node.js 22 or newer installed, run `npm ci` and `npm run preview` from the project folder. In Windows PowerShell, use `npm.cmd` if the shell blocks the npm script. Open the printed local address. You can test website forms with fictional details and read them at `/studio/` using the temporary key printed by the preview server. Local test inquiries and customer accounts disappear when the server stops.
+With Node.js 22 or newer installed, run `npm ci` and `npm run preview` from the project folder. In Windows PowerShell, use `npm.cmd` if the shell blocks the npm script. Open the printed local address. You can test website forms with fictional details and read them at `/studio/` using the temporary key printed by the preview server. Test sign-in codes appear in the preview terminal. Local test inquiries and customer accounts disappear when the server stops.
 
 ## Publish artwork
 
@@ -96,9 +96,15 @@ Buyers can add available originals and print sizes to the cart and continue to W
 
 ## Customer accounts and saved carts
 
-On first deployment, apply [the customer account schema](migrations/0004_customer_accounts.sql) to the Pages project's existing `STUDIO_DB` database. For production, run `npx wrangler d1 execute art-beats-inbox --remote --file=migrations/0004_customer_accounts.sql`. Add an encrypted `CUSTOMER_PASSWORD_SECRET` of at least 32 random characters in the Pages project's production settings. Save it securely and keep it stable across deployments because the accounts use it to verify passwords. Local `npm run preview` creates its own temporary secret and schema.
+Shoppers enter their email address and confirm a six-digit code. The first verification creates an account and later logins use the same cart. Codes expire after 10 minutes and can be used once. Guest items merge into the saved cart on successful verification.
 
-Shoppers sign up with a username and password. Guest items merge into the saved cart when they log in. Returning shoppers can access their saved cart from another device. Accounts currently have no email-based password recovery.
+For production, apply [0004_customer_accounts.sql](migrations/0004_customer_accounts.sql) if it has not been applied, then [0005_customer_otp.sql](migrations/0005_customer_otp.sql), using `npx wrangler d1 execute art-beats-inbox --remote --file=<migration path>` for each. Both migrations use the existing `STUDIO_DB` binding.
+
+Verify a sending domain in [Resend](https://resend.com/docs/dashboard/domains/introduction) and create a sending-only API key restricted to that domain. Set these Cloudflare Pages production variables before deploying.
+
+- `RESEND_API_KEY` holds the encrypted sending-only key.
+- `CUSTOMER_OTP_SECRET` holds an encrypted random value of at least 32 characters for protecting sign-in codes.
+- `CUSTOMER_OTP_FROM` holds the From address on the verified domain, for example `Art Beats by Saloni Vijay <accounts@mail.salonivijay.in>`.
 
 ## Sharing paintings
 

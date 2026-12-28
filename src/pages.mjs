@@ -795,15 +795,18 @@ export function account() {
       ${heading("Art Beats", "Your <em>account.</em>", "Save your cart and pick up where you left off on any device.")}
       <div class="account-panel">
         <form method="post" data-account-form hidden>
-          <div class="actions account-modes"><a href="/account/" data-account-mode="login">Log in</a><a href="/account/?mode=signup" data-account-mode="signup">Sign up</a></div>
-          <label>Username <input name="username" autocomplete="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9_\\-]{2,29}" autocapitalize="none" spellcheck="false" aria-describedby="username-hint"></label>
-          <p class="form-note" id="username-hint">Use 3–30 letters, numbers, underscores or hyphens.</p>
-          <label>Password <input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
-          <p class="form-note" data-password-hint hidden>Use at least 15 characters. Save your password so you can access your cart later.</p>
-          <div class="actions"><button class="button primary" type="submit" data-account-submit>Log in</button></div>
+          <p>Log in or sign up with a one-time code sent to your email.</p>
+          <label>Email address <input name="email" type="email" autocomplete="email" required maxlength="254" autocapitalize="none" spellcheck="false"></label>
+          <div class="actions"><button class="button primary" type="submit">Email me a code</button></div>
+        </form>
+        <form method="post" data-code-form hidden>
+          <p>Enter the six-digit code sent to <strong data-code-recipient></strong>. It expires in 10 minutes.</p>
+          <label>Sign-in code <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+          <div class="actions"><button class="button primary" type="submit">Verify code</button><button class="button outline" type="button" data-resend-code>Resend code</button></div>
+          <div><button class="button outline" type="button" data-change-email>Use a different email</button></div>
         </form>
         <div data-account-active hidden>
-          <p>Signed in as <strong data-account-username></strong>.</p>
+          <p>Signed in as <strong data-account-email></strong>.</p>
           <div class="actions"><a href="/cart/" class="button primary">View saved cart</a><button type="button" class="button outline" data-account-logout>Log out</button></div>
         </div>
         <p class="form-status" role="status" data-account-status></p>
@@ -842,7 +845,7 @@ export function privacy(settings) {
       <h2>Website inquiries</h2><p>When you submit a form, the studio receives your name, email address, message and any commission details or reference links you provide. This information is stored by Cloudflare for Saloni to review and reply to your request. A scrambled identifier helps limit spam.</p>
       <h2>FAQ questions</h2><p>When you give permission on the FAQ form, Saloni may publish an edited version of your question and her answer. Your name and email stay private.</p>
       <h2>Wall preview</h2><p>The wall preview uses your camera only when you choose to turn it on. The camera feed and wall photos are processed in your browser and stay on your device.</p>
-      <h2>Accounts and carts</h2><p>Cloudflare stores your account username, a protected password hash and your saved cart. A session cookie keeps you signed in for up to 30 days. Your browser stores guest cart items on this device.</p>
+      <h2>Accounts and carts</h2><p>Cloudflare stores your email address and saved cart. Resend uses your email address to deliver your sign-in code. A session cookie keeps you signed in for up to 30 days. Your browser stores guest cart items on this device.</p>
       <h2>WhatsApp checkout</h2><p>At checkout, the site opens a draft in WhatsApp with your order details. Enter your delivery information in WhatsApp and send it to Saloni to arrange shipping and payment.</p>
       <h2>Contact</h2><p>Use the <a href="/contact/">contact page</a> to ask about or request deletion of your account or a website inquiry.</p>
     </div>`,
