@@ -568,7 +568,6 @@ export function artworkPage(settings, item, works = []) {
   const preview = item.status === "preview";
   const shareUrl = new URL(artworkUrl(item), settings.domain).href;
   const artist = item.artist || settings.artist;
-  const shareCard = `/share/${item.id}.jpg`;
   const sharePreview = sharePreviewPath(item);
   const index = works.findIndex((work) => work.id === item.id);
   const next = index === -1 || works.length < 2 ? null : works[(index + 1) % works.length];
@@ -604,34 +603,24 @@ export function artworkPage(settings, item, works = []) {
     body: `<div class="wrap detail-page">
       <a class="back-link" href="/#gallery">Back to the gallery</a>
       <div class="detail-grid">
-        <div class="art-viewer" data-art-share data-share-title="${esc(item.title)}" data-share-text="${esc(`Painting by ${artist}`)}" data-card-file="${esc(item.id)}" data-link-preview="${sharePreview}">
+        <div class="art-viewer" data-art-share>
           <div class="art-viewer-tools">
             <button type="button" class="button share-icon share-frame-button" data-share-artwork aria-label="Share painting" title="Share painting" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-2"/></svg></button>
           </div>
           <div class="detail-image tilt" data-tilt>${artworkImage(item, { sizes: "(max-width: 800px) 84vw, min(42vw, 550px)", priority: true })}</div>
           <button type="button" class="button outline view-button" data-zoom>View artwork up close</button>
           <a class="button cream-button view-button" href="${wallUrl(item)}">View on your wall</a>
-          <noscript><a class="wall-inline-link" href="${shareCard}" download>Save share card</a></noscript>
-          <dialog class="share-dialog" aria-labelledby="share-heading">
-              <div class="share-dialog-heading"><h2 id="share-heading">Share this painting</h2><form method="dialog"><button type="submit" class="button outline share-icon" aria-label="Close sharing" autofocus>×</button></form></div>
-              <label for="painting-share-link">Painting link</label>
-              <div class="share-link-row">
-                <input id="painting-share-link" type="text" readonly value="${esc(shareUrl)}" data-share-link>
-                <button type="button" class="button outline" data-copy-artwork>Copy link</button>
+          <dialog class="share-dialog" aria-label="Share this painting">
+            <form class="share-dialog-close" method="dialog"><button type="submit" class="button outline share-icon" aria-label="Close sharing" autofocus>×</button></form>
+            <a class="share-card" href="${esc(shareUrl)}" data-share-card>
+              <img src="${sharePreview}" alt="${esc(item.alt)}" width="${sharePreviewSize}" height="${sharePreviewSize}" loading="lazy" decoding="async">
+              <div class="share-card-details">
+                <h2 data-share-title>${esc(item.title)}</h2>
+                <span data-share-url>${esc(shareUrl)}</span>
               </div>
-              <label class="share-caption">Your caption <input data-share-caption type="text" maxlength="100" placeholder="Add a caption (optional)"></label>
-              <div class="actions">
-                <button type="button" class="button primary" data-share-page hidden>Share link</button>
-                <a class="button primary" href="${esc("https://wa.me/?text=" + encodeURIComponent(item.title + "\n" + shareUrl))}" target="_blank" rel="noopener noreferrer" data-share-whatsapp>Share on WhatsApp</a>
-              </div>
-              <p class="form-status" role="status" data-share-status></p>
-              <img src="${shareCard}" alt="${esc(`${item.title}. Painting by ${artist}.`)}" width="1200" height="900" loading="lazy" data-share-card>
-              <canvas width="1200" height="900" role="img" aria-label="Painting share card with your caption" data-share-preview hidden></canvas>
-              <div class="actions">
-                <a class="button outline" data-save-share href="${shareCard}" download="${esc(item.id)}-art-beats.jpg">Save image</a>
-                ${preview ? "" : `<a class="button outline" href="${esc(item.shareImage || item.image)}" download>Save original photo</a>`}
-              </div>
-              <p class="form-note">For Instagram Stories, add the saved image and paste the painting link into a Link sticker.</p>
+            </a>
+            <button type="button" class="button primary" data-share-page>Share link</button>
+            <p class="form-status" role="status" data-share-status></p>
           </dialog>
         </div>
         <section class="detail-copy">

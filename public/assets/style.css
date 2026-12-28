@@ -443,16 +443,16 @@ textarea { resize: vertical; min-height: 5rem; }
 .share-icon.button { width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; }
 .share-frame-button { background: var(--panel); color: var(--ink); border-color: var(--deep); }
 .share-frame-button:hover { background: var(--deep); }
-.share-dialog { width: min(37rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: clamp(.8rem, 3vw, 1.4rem); margin: auto; color: var(--ink); background: var(--panel); border: 1px solid var(--control-border); border-radius: 12px; text-align: start; }
+.share-dialog { width: min(28rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: clamp(.8rem, 3vw, 1.4rem); margin: auto; color: var(--ink); background: var(--panel); border: 1px solid var(--control-border); border-radius: 12px; text-align: start; }
 .share-dialog::backdrop { background: #13110fee; }
-.share-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .65rem; }
-.share-dialog-heading h2 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.5rem); }
-.share-link-row { display: flex; align-items: center; gap: .5rem; }
-.share-link-row input { min-width: 0; }
-.share-link-row button { flex-shrink: 0; }
-.share-caption, .share-dialog .form-status { margin-top: .65rem; }
-.share-dialog img, .share-dialog canvas { display: block; width: 100%; max-height: 40dvh; height: auto; margin-top: .75rem; aspect-ratio: 4 / 3; object-fit: contain; }
-.share-dialog .actions, .share-dialog .form-note { margin-top: .75rem; }
+.share-dialog-close { display: flex; justify-content: flex-end; margin-bottom: .65rem; }
+.share-card { display: block; overflow: hidden; border: 1px solid var(--control-border); border-radius: 8px; color: var(--ink); text-decoration: none; }
+.share-card img { display: block; width: 100%; max-height: 45dvh; height: auto; object-fit: contain; background: #f1e8db; }
+.share-card-details { padding: .7rem .85rem; }
+.share-card-details h2 { margin: 0 0 .3rem; font-size: clamp(1.75rem, 5vw, 2.3rem); }
+.share-card-details span { color: var(--copper); font-size: .85rem; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .16em; }
+.share-dialog [data-share-page] { width: 100%; margin-top: .75rem; }
+.share-dialog .form-status { margin-top: .65rem; }
 .share-dialog .form-status:empty { display: none; }
 .account-panel { max-width: 32rem; padding: clamp(1rem, 4vw, 1.8rem); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .account-panel form { display: grid; gap: .75rem; }
