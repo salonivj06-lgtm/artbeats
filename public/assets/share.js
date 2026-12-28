@@ -1,50 +1,42 @@
 const section = document.querySelector("[data-art-share]");
 const open = section.querySelector("[data-share-artwork]");
 const dialog = section.querySelector(".share-dialog");
-const card = dialog.querySelector("[data-share-card]");
 const share = dialog.querySelector("[data-share-page]");
+const caption = dialog.querySelector("[data-share-caption]");
 const status = dialog.querySelector("[data-share-status]");
-const payload = { title: card.querySelector("[data-share-title]").textContent, url: card.href };
 
 open.hidden = false;
 open.addEventListener("click", () => {
+  caption.hidden = true;
   status.textContent = "";
   dialog.showModal();
 });
 
-async function copyLink() {
+async function copyCaption() {
   try {
-    await navigator.clipboard.writeText(payload.url);
+    await navigator.clipboard.writeText(caption.value);
+    return true;
   } catch {
-    card.focus();
-    const selection = window.getSelection();
-    const range = document.createRange();
-    range.selectNodeContents(card.querySelector("[data-share-url]"));
-    selection.removeAllRanges();
-    selection.addRange(range);
+    if (!dialog.open) return false;
+    caption.hidden = false;
+    caption.focus();
+    caption.select();
     try {
       if (document.execCommand("copy")) {
-        selection.removeAllRanges();
+        caption.hidden = true;
         share.focus();
-        status.textContent = "Painting link copied.";
-        return;
+        return true;
       }
     } catch {}
-    status.textContent = "The painting link is selected. Use your device’s Copy command.";
-    return;
+    return false;
   }
-  status.textContent = "Painting link copied.";
 }
 
 share.addEventListener("click", async () => {
+  caption.hidden = true;
   status.textContent = "";
-  if (navigator.share && (navigator.canShare?.(payload) ?? true)) {
-    try {
-      await navigator.share(payload);
-      return;
-    } catch (error) {
-      if (error.name === "AbortError") return;
-    }
-  }
-  await copyLink();
+  const copied = await copyCaption();
+  status.textContent = copied
+    ? "Caption copied. Attach the downloaded painting in WhatsApp and paste the caption before sending."
+    : "Copy the selected caption, then paste it under the downloaded painting in WhatsApp.";
 });

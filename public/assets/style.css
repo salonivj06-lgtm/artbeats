@@ -452,7 +452,7 @@ textarea { resize: vertical; min-height: 5rem; }
 .share-card-details h2 { margin: 0 0 .3rem; font-size: clamp(1.75rem, 5vw, 2.3rem); }
 .share-card-details span { color: var(--copper); font-size: .85rem; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .16em; }
 .share-dialog [data-share-page] { width: 100%; margin-top: .75rem; }
-.share-dialog .form-status { margin-top: .65rem; }
+.share-dialog :is(.form-note, textarea, .form-status) { margin-top: .65rem; }
 .share-dialog .form-status:empty { display: none; }
 .account-panel { max-width: 32rem; padding: clamp(1rem, 4vw, 1.8rem); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .account-panel form { display: grid; gap: .75rem; }

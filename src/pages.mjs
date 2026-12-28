@@ -613,14 +613,16 @@ export function artworkPage(settings, item, works = []) {
           <a class="button cream-button view-button" href="${wallUrl(item)}">View on your wall</a>
           <dialog class="share-dialog" aria-label="Share this painting">
             <form class="share-dialog-close" method="dialog"><button type="submit" class="button outline share-icon" aria-label="Close sharing" autofocus>×</button></form>
-            <a class="share-card" href="${esc(shareUrl)}" data-share-card>
+            <a class="share-card" href="${esc(shareUrl)}">
               <img src="${sharePreview}" alt="${esc(item.alt)}" width="${sharePreviewSize}" height="${sharePreviewSize}" loading="lazy" decoding="async">
               <div class="share-card-details">
-                <h2 data-share-title>${esc(item.title)}</h2>
-                <span data-share-url>${esc(shareUrl)}</span>
+                <h2>${esc(item.title)}</h2>
+                <span>${esc(shareUrl)}</span>
               </div>
             </a>
-            <button type="button" class="button primary" data-share-page>Share link</button>
+            <a class="button primary" href="${sharePreview}" download="${esc(item.id)}.jpg" data-share-page aria-describedby="share-link-help">Share link</a>
+            <p id="share-link-help" class="form-note">Downloads the painting and copies its caption for WhatsApp.</p>
+            <textarea aria-label="WhatsApp caption" data-share-caption rows="2" readonly hidden>${esc(item.title + "\n" + shareUrl)}</textarea>
             <p class="form-status" role="status" data-share-status></p>
           </dialog>
         </div>
