@@ -44,15 +44,6 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-for (const img of document.querySelectorAll(".hero-art img")) {
-  const slide = img.closest(".hero-slide");
-  const setOrientation = () => {
-    if (img.naturalWidth > img.naturalHeight) slide.dataset.orientation = "landscape";
-  };
-  if (img.complete) setOrientation();
-  else img.addEventListener("load", setOrientation, { once: true });
-}
-
 const carousel = document.querySelector("[data-carousel]");
 if (carousel) {
   const slides = [...carousel.querySelectorAll(".hero-slide")];
@@ -208,7 +199,11 @@ for (const catalog of document.querySelectorAll("[data-catalog]")) {
 }
 
 const artDialog = document.querySelector(".art-dialog");
-document.querySelector("[data-zoom]")?.addEventListener("click", () => artDialog.showModal());
+document.querySelector("[data-zoom]")?.addEventListener("click", () => {
+  const image = artDialog.querySelector("[data-zoom-image]");
+  if (!image.hasAttribute("src")) image.src = image.dataset.zoomImage;
+  artDialog.showModal();
+});
 artDialog?.addEventListener("click", (event) => {
   if (event.target === artDialog) artDialog.close();
 });

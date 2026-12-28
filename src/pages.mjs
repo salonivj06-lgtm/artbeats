@@ -41,6 +41,12 @@ const wallUrl = (item, variantIndex) => wallPath + "?artwork=" + item.id +
   (variantIndex === undefined ? "" : "&print=" + (variantIndex + 1));
 const wallTitle = "How It Looks on Your Wall";
 const sampleWall = "/assets/gallery-wall.webp";
+function artworkImage(item, { alt = item.alt, sizes, priority = false, hidden = false } = {}) {
+  const { small, large } = item.displayImage || {};
+  const variants = sizes && large?.width > small?.width
+    ? ` srcset="${small.src} ${small.width}w, ${large.src} ${large.width}w" sizes="${sizes}"` : "";
+  return `<img src="${esc(small?.src || item.image)}"${variants} alt="${esc(alt)}" width="${small?.width || 600}" height="${small?.height || 650}" data-artwork-image="${esc(item.id)}" ${priority ? 'fetchpriority="high"' : 'loading="lazy" decoding="async" fetchpriority="low"'}${hidden ? ' aria-hidden="true"' : ""}>`;
+}
 const postUrl = (post) => "/blog/" + post.id + "/";
 const contactUrl = (key, value) => "/contact/?" + key + "=" + encodeURIComponent(value);
 const dateLabel = (date) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date));
@@ -191,9 +197,6 @@ export function layout(settings, page, route) {
   <link rel="icon" href="/assets/logo-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/assets/logo-180.png" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css${assetVersion}">
   ${structuredData}
   <script type="module" src="/assets/main.js${assetVersion}"></script>
@@ -243,7 +246,7 @@ export function layout(settings, page, route) {
 function artCard(item) {
   return `<article class="art-card" data-art-card data-reveal data-category="${esc(item.category)}">
     <a href="${artworkUrl(item)}" class="art-link">
-      <div class="art-image"><div class="art-mount tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" loading="lazy" width="600" height="650"></div><span class="availability">${availability[item.status]}</span></div>
+      <div class="art-image"><div class="art-mount tilt" data-tilt>${artworkImage(item)}</div><span class="availability">${availability[item.status]}</span></div>
       <div class="art-card-copy"><div><h3>${esc(item.title)}</h3><p>${esc(item.category)} · ${esc(item.medium)}</p></div><span class="art-price">${item.status === "available" ? salePrice(item.price, item.currency) : "View artwork"}<span aria-hidden="true"> ↗</span></span></div>
     </a>
     ${item.status === "available" ? `<div class="art-cart-action">${cartButton(item, "", "outline")}</div>` : ""}
@@ -263,12 +266,13 @@ export function home(settings, works, posts = []) {
   const originals = works.filter((item) => item.status !== "preview");
   const featured = (originals.length ? originals : works).slice(0, 5);
   const backdrop = originals[0]?.image || (settings.previewArt && featured.length ? "/art/studio-hero.webp" : "");
+  const backdropDisplay = featured[0]?.displayImage?.backdrop?.src || backdrop;
   return {
     type: "home",
     description: "Explore original art and custom paintings by Saloni Vijay. Inquire about artwork for your home or interior design project in India or internationally.",
     image: backdrop,
     body: `<section class="hero" aria-labelledby="home-title">
-      <div class="hero-background" aria-hidden="true">${backdrop ? `<img class="hero-backdrop" src="${esc(backdrop)}" alt="" decoding="async" fetchpriority="low">` : ""}</div>
+      <div class="hero-background" aria-hidden="true">${backdropDisplay ? `<img class="hero-backdrop" src="${esc(backdropDisplay)}" alt="" decoding="async" fetchpriority="low">` : ""}</div>
       <div class="wrap hero-copy">
         <p class="eyebrow"><span></span> The studio of ${esc(settings.artist)}</p>
         <h1 id="home-title">${esc(settings.heroTitle || "Art that feels like")} <em>${esc(settings.heroAccent ?? "home.")}</em></h1>
@@ -277,8 +281,11 @@ export function home(settings, works, posts = []) {
         <div class="hero-stage" data-carousel-stage>
           ${featured.map((item, index) => {
             const position = index === 0 ? "active" : index === 1 ? "next" : index === featured.length - 1 ? "previous" : index === 2 ? "far-next" : "far-previous";
-            return `<figure class="hero-slide" data-position="${position}">
-              <div class="hero-art"><div class="hero-mount tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="600" height="650" ${index === 0 ? 'fetchpriority="high"' : 'decoding="async"'}${index ? ' aria-hidden="true"' : ""}></div></div>
+            const size = item.displayImage?.small;
+            const landscape = size && size.width > size.height;
+            const sizes = landscape ? "(max-width: 800px) min(86vw, 29rem), min(38vw, 34rem)" : "(max-width: 800px) min(74vw, 21rem), 350px";
+            return `<figure class="hero-slide" data-position="${position}"${landscape ? ' data-orientation="landscape"' : ""}>
+              <div class="hero-art"><div class="hero-mount tilt" data-tilt>${artworkImage(item, { sizes, priority: index === 0, hidden: index !== 0 })}</div></div>
               <figcaption${index ? " inert" : ""}><div><p>${item.status === "preview" ? "Illustrative artwork · " : ""}${esc(item.category)}</p><h2>${esc(item.title)}</h2></div><a href="${artworkUrl(item)}">Artwork details <span aria-hidden="true">↗</span></a></figcaption>
               ${featured.length > 1 ? `<button type="button" class="hero-select" data-carousel-select="${index}" tabindex="-1" aria-label="Show ${esc(item.title)}"></button>` : ""}
             </figure>`;
@@ -324,7 +331,7 @@ export function home(settings, works, posts = []) {
   };
 }
 
-const heading = (label, title, text) => `<div class="page-intro" data-reveal><p class="eyebrow"><span></span> ${label}</p><h1>${title}</h1><p>${text}</p></div>`;
+const heading = (label, title, text) => `<div class="page-intro"><p class="eyebrow"><span></span> ${label}</p><h1>${title}</h1><p>${text}</p></div>`;
 
 export function about(settings) {
   const title = "About the Artist";
@@ -430,7 +437,7 @@ function printCard(item) {
       <a class="wall-inline-link" href="${esc(wallUrl(item, index))}" aria-label="View ${esc(item.title)} print in ${esc(variant.size)} on your wall">View on your wall</a></div></li>`;
   }).join("");
   return `<article class="art-card print-card" id="${item.id}" data-art-card data-reveal data-category="${esc(item.category)}">
-    <a class="print-image art-image" href="${artworkUrl(item)}" aria-label="View original painting ${esc(item.title)}"><div class="art-mount tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="600" height="650" loading="lazy"></div></a>
+    <a class="print-image art-image" href="${artworkUrl(item)}" aria-label="View original painting ${esc(item.title)}"><div class="art-mount tilt" data-tilt>${artworkImage(item)}</div></a>
     <div class="art-card-copy"><div><h3>${esc(item.title)}</h3><p>${esc(item.category)}</p></div></div>
     <ul class="print-options" aria-label="Print sizes and prices for ${esc(item.title)}">${orders}</ul>
   </article>`;
@@ -456,7 +463,7 @@ export function prints(works) {
 function wallRoom(item, lazy = false) {
   return `<div class="wall-scene" aria-hidden="true">
     <img class="wall-room" src="${sampleWall}" alt="" width="900" height="600"${lazy ? ' loading="lazy" decoding="async"' : ""}>
-    <img class="wall-hanging" src="${esc(item.image)}" alt=""${lazy ? ' loading="lazy" decoding="async"' : ""}>
+    <img class="wall-hanging" src="${esc(item.displayImage?.small.src || item.image)}" data-artwork-image="${esc(item.id)}" alt=""${lazy ? ' loading="lazy" decoding="async"' : ""}>
   </div>`;
 }
 
@@ -593,12 +600,12 @@ export function artworkPage(settings, item, works = []) {
     body: `<div class="wrap detail-page">
       <a class="back-link" href="/#gallery">Back to the gallery</a>
       <div class="detail-grid">
-        <div class="art-viewer" data-reveal>
-          <div class="detail-image tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" width="720" height="800"></div>
+        <div class="art-viewer">
+          <div class="detail-image tilt" data-tilt>${artworkImage(item, { sizes: "(max-width: 800px) 84vw, min(42vw, 550px)", priority: true })}</div>
           <button type="button" class="button outline view-button" data-zoom>View artwork up close</button>
           <a class="button cream-button view-button" href="${wallUrl(item)}">View on your wall</a>
         </div>
-        <section class="detail-copy" data-reveal>
+        <section class="detail-copy">
           <p class="eyebrow"><span></span> ${availability[item.status]}</p>
           <h1>${esc(item.title)}</h1><p>${esc(item.description)}</p>
           <dl class="art-facts"><div><dt>Artist</dt><dd>${esc(item.artist || settings.artist)}</dd></div><div><dt>Medium</dt><dd>${esc(item.medium)}</dd></div><div><dt>Style</dt><dd>${esc(item.category)}</dd></div>${item.size ? "<div><dt>Size</dt><dd>" + esc(item.size) + "</dd></div>" : ""}</dl>
@@ -628,7 +635,7 @@ export function artworkPage(settings, item, works = []) {
         </section>
       </div>
       ${next ? `<nav class="artwork-next" aria-label="Keep exploring"><div><p class="eyebrow"><span></span> Next artwork</p><h2>${esc(next.title)}</h2></div><a class="button outline" href="${artworkUrl(next)}">View next artwork</a></nav>` : ""}
-      <dialog class="art-dialog" aria-label="${esc(item.title)} close-up"><form method="dialog"><button class="button cream-button" autofocus>Close</button></form><img src="${esc(item.image)}" alt="${esc(item.alt)}"></dialog>
+      <dialog class="art-dialog" aria-label="${esc(item.title)} close-up"><form method="dialog"><button class="button cream-button" autofocus>Close</button></form><img data-zoom-image="${esc(item.image)}" alt="${esc(item.alt)}"></dialog>
     </div>`,
   };
 }
@@ -649,7 +656,7 @@ export function commission(works, settings) {
           <div data-commission-chat>${chatLink(whatsapp(settings, `Hello Saloni, I’d like to commission a painting with the ${artworkDiscount}% studio offer.\n\nMy idea:\nPreferred size:\nApproximate budget and currency:\nTarget date:\nDelivery city, country and postal code:\nReference photos or links:`), "Discuss a commission on WhatsApp")}</div>` : ""}
           ${settings.whatsapp ? "<h3>Find a starting point</h3>" : "<h2>Find a starting point</h2>"}
           <p>Use a gallery piece as a reference, or bring your own idea.</p>
-          ${examples.length ? '<div class="reference-grid">' + examples.map((item) => '<button class="reference" type="button" data-reference="' + esc(item.title) + '" aria-pressed="false"><img src="' + esc(item.image) + '" alt="" width="120" height="112" loading="lazy"><span>' + esc(item.title) + '</span></button>').join("") + "</div>" : ""}
+          ${examples.length ? '<div class="reference-grid">' + examples.map((item) => '<button class="reference" type="button" data-reference="' + esc(item.title) + '" aria-pressed="false">' + artworkImage(item, { alt: "" }) + '<span>' + esc(item.title) + '</span></button>').join("") + "</div>" : ""}
           ${examples.some((item) => item.status === "preview") ? '<p class="form-note">Preview references are illustrative studies.</p>' : ""}
           <h3>How it works</h3>
           <ol class="process-list"><li>Share your idea and any reference links.</li><li>Discuss size, materials, timing and price with Saloni.</li><li>Arrange payment and delivery on WhatsApp.</li></ol>
@@ -726,7 +733,7 @@ export function contact(works, settings) {
 function postCard(post, works) {
   const cover = post.image ? post : works.find((item) => item.id === post.coverArtwork);
   return `<article class="post-card" data-reveal><a href="${postUrl(post)}" class="post-link">
-    ${cover ? `<div class="post-image"><img src="${esc(cover.image)}" alt="" width="560" height="416" loading="lazy"></div>` : ""}
+    ${cover ? `<div class="post-image">${artworkImage(cover, { alt: "" })}</div>` : ""}
     <div class="post-copy"><p class="post-meta">${esc(post.category)} <span>·</span> <time datetime="${esc(post.date)}">${dateLabel(post.date)}</time></p>
     <h3>${esc(post.title)}</h3><p>${esc(post.summary)}</p><span class="post-action">Read article</span></div>
   </a></article>`;
@@ -768,7 +775,7 @@ export function blogPost(post, works) {
     body: `<article class="wrap page-shell blog-post">
       <a class="back-link" href="/blog/">Back to the blog</a>
       <header class="post-heading" data-reveal><p class="eyebrow"><span></span> ${esc(post.category)}</p><h1>${esc(post.title)}</h1><p>${esc(post.summary)}</p><time datetime="${esc(post.date)}">${dateLabel(post.date)}</time></header>
-      ${cover ? `<figure class="post-figure"><img src="${esc(cover.image)}" alt="${esc(cover.alt)}" width="880" height="500">${post.image ? "" : `<figcaption>${esc(cover.title)}${cover.status === "preview" ? " · Illustrative artwork" : ""}</figcaption>`}</figure>` : ""}
+      ${cover ? `<figure class="post-figure">${artworkImage(cover, { sizes: "(max-width: 820px) 90vw, 780px", priority: true })}${post.image ? "" : `<figcaption>${esc(cover.title)}${cover.status === "preview" ? " · Illustrative artwork" : ""}</figcaption>`}</figure>` : ""}
       <div class="post-body">${post.sections.map((section) => `<section>${section.title ? "<h2>" + esc(section.title) + "</h2>" : ""}${section.paragraphs.map((paragraph) => "<p>" + esc(paragraph) + "</p>").join("")}</section>`).join("")}
       ${post.ctaUrl && post.ctaLabel ? '<a class="button primary" href="' + esc(post.ctaUrl) + '">' + esc(post.ctaLabel) + '</a>' : ""}</div>
     </article>`,

@@ -1,3 +1,21 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("/assets/fonts/dm-sans-v17.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/assets/fonts/instrument-serif-v5.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/assets/fonts/instrument-serif-italic-v5.woff2") format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   --canvas: #1b1b19;
   --deep: #171817;
@@ -155,7 +173,7 @@ main:focus { outline: 0; }
 body[data-page="home"] { background: radial-gradient(ellipse at 50% 0%, #392d24, var(--canvas) 72%); }
 .hero { position: relative; isolation: isolate; overflow: clip; padding-block: clamp(1.6rem, 3vw, 3rem) 1.85rem; text-align: center; }
 .hero-background { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, #52382b, var(--canvas) 78%); mask-image: linear-gradient(transparent, #000 clamp(7rem, 13vw, 11rem)); }
-.hero-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(42px); opacity: .4; transform: scale(1.1); }
+.hero-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .4; }
 .hero-background::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #1b1b1990, #1b1b1940 51%, var(--canvas)); }
 .hero-copy .eyebrow { justify-content: center; }
 .hero h1 { margin-top: .6rem; font-size: clamp(3.15rem, 6.5vw, 6.6rem); }
@@ -191,7 +209,7 @@ body[data-page="home"] { background: radial-gradient(ellipse at 50% 0%, #392d24,
 .hero-mount { width: 100%; height: 100%; }
 .hero-art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(3px 6px 6px #34251747); }
 .hero-slide[data-orientation="landscape"]:not([data-position="active"]) img { object-fit: cover; }
-.hero-slide:not([data-position="active"]) img[src="/art/in-good-stripes-artwork.jpg"] { object-position: 13% center; }
+.hero-slide:not([data-position="active"]) img[data-artwork-image="in-good-stripes"] { object-position: 13% center; }
 .hero-slide figcaption { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; padding: .65rem .25rem .15rem; }
 .hero-slide figcaption p { color: var(--muted); font-size: .75rem; }
 .hero-slide h2 { margin-top: .2rem; font-size: clamp(1.6rem, 3vw, 2.7rem); }

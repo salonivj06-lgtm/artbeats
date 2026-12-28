@@ -5,6 +5,7 @@ import { notFound, layout } from "../src/pages.mjs";
 import { publicPages, sitemap } from "../src/site-routes.mjs";
 import { visibleCatalog, slug } from "../src/site-content.mjs";
 import { buildShareCards } from "./share-cards.mjs";
+import { buildDisplayImages } from "./display-images.mjs";
 
 const root = new URL("../", import.meta.url);
 const path = (name) => new URL(name, root);
@@ -56,7 +57,7 @@ for (const item of catalog) {
         inset[0] + inset[2] >= 100 || inset[1] + inset[3] >= 100) {
       throw new Error("Use four valid photo inset percentages for " + item.id);
     }
-    photoFraming.push(`img[src="${item.image}"] { object-view-box: inset(${inset.map(value => value + "%").join(" ")}); }`);
+    photoFraming.push(`img:is([src="${item.image}"], [data-artwork-image="${item.id}"]) { object-view-box: inset(${inset.map(value => value + "%").join(" ")}); }`);
   }
 }
 const publicStylesheet = stylesheet + "\n" + photoFraming.join("\n") + "\n";
@@ -88,6 +89,7 @@ const dist = path("dist/");
 await rm(dist, { recursive: true, force: true });
 await cp(path("public/"), dist, { recursive: true });
 await writeFile(new URL("assets/style.css", dist), publicStylesheet);
+await buildDisplayImages(display.works, root, dist);
 await buildShareCards(display.works, display.settings, root, dist);
 
 const pages = [

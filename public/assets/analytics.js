@@ -13,8 +13,10 @@ if (location.origin === "https://salonivijay.in") {
     page_location: location.origin + location.pathname,
   });
 
-  const tag = document.createElement("script");
-  tag.async = true;
-  tag.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-  document.head.append(tag);
+  window.addEventListener("load", () => {
+    const tag = document.createElement("script");
+    tag.async = true;
+    tag.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+    document.head.append(tag);
+  }, { once: true });
 }
