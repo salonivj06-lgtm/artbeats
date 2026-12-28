@@ -19,13 +19,8 @@ const indexNowKey = process.env.INDEXNOW_KEY?.trim() || "";
 if (indexNowKey && !/^[a-zA-Z0-9-]{8,128}$/.test(indexNowKey)) {
   throw new Error("INDEXNOW_KEY must contain 8 to 128 letters, digits or hyphens.");
 }
-settings.assetVersion = createHash("sha256")
-  .update(await readFile(path("public/assets/style.css")))
-  .update(await readFile(path("public/assets/main.js")))
-  .update(await readFile(path("public/assets/analytics.js")))
-  .update(await readFile(path("public/assets/wall-preview.js")))
-  .update(await readFile(path("public/assets/cart.js")))
-  .digest("hex").slice(0, 12);
+const stylesheet = await readFile(path("public/assets/style.css"), "utf8");
+const photoFraming = [];
 if (settings.email && !/^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/.test(settings.email)) {
   throw new Error("Use a valid email address in STUDIO_CONTACT_EMAIL.");
 }
@@ -51,7 +46,24 @@ for (const item of catalog) {
   if (!/^\/art\/[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(item.image) || item.image.includes("..")) {
     throw new Error("Use a local image under public/art for " + item.id);
   }
+  if (item.photoInset !== undefined) {
+    const inset = item.photoInset;
+    if (!Array.isArray(inset) || inset.length !== 4 ||
+        inset.some(value => !Number.isFinite(value) || value < 0) ||
+        inset[0] + inset[2] >= 100 || inset[1] + inset[3] >= 100) {
+      throw new Error("Use four valid photo inset percentages for " + item.id);
+    }
+    photoFraming.push(`img[src="${item.image}"] { object-view-box: inset(${inset.map(value => value + "%").join(" ")}); }`);
+  }
 }
+const publicStylesheet = stylesheet + "\n" + photoFraming.join("\n") + "\n";
+settings.assetVersion = createHash("sha256")
+  .update(publicStylesheet)
+  .update(await readFile(path("public/assets/main.js")))
+  .update(await readFile(path("public/assets/analytics.js")))
+  .update(await readFile(path("public/assets/wall-preview.js")))
+  .update(await readFile(path("public/assets/cart.js")))
+  .digest("hex").slice(0, 12);
 if (settings.whatsapp && !/^[1-9]\d{6,14}$/.test(settings.whatsapp)) throw new Error("Use a WhatsApp number with its country code and digits only.");
 const postIds = new Set();
 for (const post of posts) {
@@ -68,6 +80,7 @@ for (const item of display.works) await stat(path("public" + item.image));
 const dist = path("dist/");
 await rm(dist, { recursive: true, force: true });
 await cp(path("public/"), dist, { recursive: true });
+await writeFile(new URL("assets/style.css", dist), publicStylesheet);
 
 const pages = [
   ...publicPages({ ...display, posts, events }),

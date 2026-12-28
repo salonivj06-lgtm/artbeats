@@ -468,7 +468,7 @@ export function wallPreview(works) {
           </fieldset>
           <div class="wall-control-group">
             <label for="wall-artwork">Artwork</label>
-            <select id="wall-artwork">${works.map((item) => `<option value="${item.id}" data-image="${esc(item.image)}" data-editions="${esc(JSON.stringify([item.size || "", ...(item.prints ?? []).map(({ size }) => size)]))}" data-preview="${item.status === "preview"}"${item === first ? " selected" : ""}>${esc(item.title)}</option>`).join("")}</select>
+            <select id="wall-artwork">${works.map((item) => `<option value="${item.id}" data-image="${esc(item.image)}"${item.photoInset ? ` data-photo-inset="${esc(JSON.stringify(item.photoInset))}"` : ""} data-editions="${esc(JSON.stringify([item.size || "", ...(item.prints ?? []).map(({ size }) => size)]))}" data-preview="${item.status === "preview"}"${item === first ? " selected" : ""}>${esc(item.title)}</option>`).join("")}</select>
             <div class="wall-field"><label for="wall-edition">Edition</label><select id="wall-edition"></select></div>
           </div>
           <div class="wall-control-group">

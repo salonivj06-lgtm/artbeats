@@ -23,6 +23,7 @@ const cameraInput = find("[data-wall-camera-file]");
 const maxEdge = 1440;
 let background = sampleRoom;
 let painting;
+let paintingSource;
 let stream;
 let frame;
 let cameraOpen = false;
@@ -34,9 +35,9 @@ let paintingBounds;
 let drag;
 
 function sizeInMillimetres(size) {
-  const dimensions = size.match(/(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)\s*(mm|cm|in(?:ches)?|["″])/i);
+  const dimensions = size.match(/(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)\s*(mm|cm|ft|feet|in(?:ches)?|["″])/i);
   if (!dimensions) return 0;
-  const multiplier = { mm: 1, cm: 10 }[dimensions[3].toLowerCase()] ?? 25.4;
+  const multiplier = { mm: 1, cm: 10, ft: 304.8, feet: 304.8 }[dimensions[3].toLowerCase()] ?? 25.4;
   return Math.max(Number(dimensions[1]), Number(dimensions[2])) * multiplier;
 }
 
@@ -64,6 +65,13 @@ async function selectArtwork(print = 0) {
   try {
     await image.decode();
     if (paintingRequest !== current) return;
+    const [top, right, bottom, left] = JSON.parse(option.dataset.photoInset || "[0,0,0,0]");
+    paintingSource = {
+      x: image.naturalWidth * left / 100,
+      y: image.naturalHeight * top / 100,
+      width: image.naturalWidth * (100 - left - right) / 100,
+      height: image.naturalHeight * (100 - top - bottom) / 100,
+    };
     painting = image;
     render();
   } catch {
@@ -102,11 +110,13 @@ function render() {
     const largest = Math.max(...sizes);
     const editionScale = size && largest ? Math.max(.15, size / largest) : 1;
     const multiplier = Number(scale.value) / 100 * editionScale;
-    const ratio = Math.min(width * .31 * multiplier / painting.naturalWidth,
-      height * .46 * multiplier / painting.naturalHeight,
-      width * .9 / painting.naturalWidth, height * .9 / painting.naturalHeight);
-    const w = painting.naturalWidth * ratio;
-    const h = painting.naturalHeight * ratio;
+    const sourceWidth = paintingSource.width;
+    const sourceHeight = paintingSource.height;
+    const ratio = Math.min(width * .31 * multiplier / sourceWidth,
+      height * .46 * multiplier / sourceHeight,
+      width * .9 / sourceWidth, height * .9 / sourceHeight);
+    const w = sourceWidth * ratio;
+    const h = sourceHeight * ratio;
     const x = Math.min(width - w - width * .015, Math.max(width * .015, width * position.x - w / 2));
     const y = Math.min(height - h - height * .015, Math.max(height * .015, height * position.y - h / 2));
     paintingBounds = { x, y, w, h };
@@ -117,7 +127,7 @@ function render() {
     context.fillStyle = "#382a21";
     context.fillRect(x, y, w, h);
     context.restore();
-    context.drawImage(painting, x, y, w, h);
+    context.drawImage(painting, paintingSource.x, paintingSource.y, sourceWidth, sourceHeight, x, y, w, h);
   }
   if (live) captureButton.disabled = false;
   fallback.hidden = true;

@@ -1,5 +1,170 @@
 [
   {
+    "id": "beneath-a-gilded-veil",
+    "title": "Beneath a Gilded Veil",
+    "category": "Portrait",
+    "medium": "Acrylic on canvas, textured",
+    "size": "12 × 12 inches",
+    "price": 3999,
+    "currency": "INR",
+    "status": "available",
+    "image": "/art/beneath-a-gilded-veil.jpg",
+    "alt": "Monochrome portrait with a raised gold and silver-grey veil covering the eyes.",
+    "description": "A textured veil of metallic gold and silver-grey falls across a monochrome face. The dark backdrop draws attention to the raised edges and the parts of the portrait left visible.",
+    "photoInset": [
+      6,
+      0,
+      17,
+      2
+    ]
+  },
+  {
+    "id": "in-good-stripes",
+    "title": "In Good Stripes",
+    "category": "Figurative",
+    "medium": "Acrylic on canvas, textured",
+    "size": "2 × 4 feet",
+    "price": 9999,
+    "currency": "INR",
+    "status": "available",
+    "image": "/art/in-good-stripes.jpg",
+    "alt": "Two figures in black wide-brimmed hats and contrasting black-and-white stripes.",
+    "description": "Two figures in wide-brimmed hats stand side by side with folded arms. Vertical and horizontal stripes give each figure a distinct rhythm, while gold-toned details warm the black-and-white composition.",
+    "photoInset": [
+      8,
+      5,
+      11,
+      5
+    ]
+  },
+  {
+    "id": "a-turban-of-many-colours",
+    "title": "A Turban of Many Colours",
+    "category": "Creative Portrait",
+    "medium": "Acrylic on canvas",
+    "size": "12 × 12 inches",
+    "price": 4999,
+    "currency": "INR",
+    "status": "available",
+    "image": "/art/a-turban-of-many-colours.jpg",
+    "alt": "Monochrome portrait of a man wearing a brightly striped multicoloured turban.",
+    "description": "A custom portrait pairs a finely worked monochrome face with a turban striped in brilliant reds, yellows, greens and blues. The bright bands bring colour and movement to a quiet, direct gaze.",
+    "photoInset": [
+      25,
+      14.5,
+      30,
+      9
+    ]
+  },
+  {
+    "id": "leaves-in-gold",
+    "title": "Leaves in Gold",
+    "category": "Botanical",
+    "medium": "Acrylic on canvas, textured",
+    "size": "12 × 12 inches",
+    "price": 2999,
+    "currency": "INR",
+    "status": "available",
+    "image": "/art/leaves-in-gold.jpg",
+    "alt": "Overlapping grey and silver leaves with textured veins and gold outlines.",
+    "description": "Overlapping leaves fill the canvas in layers of grey, silver and gold. Raised veins follow the curve of each leaf, and gold outlines bring out the pattern of the botanical forms.",
+    "photoInset": [
+      17,
+      11,
+      20,
+      7.5
+    ]
+  },
+  {
+    "id": "garlands-of-gold",
+    "title": "Garlands of Gold",
+    "category": "Devotional",
+    "medium": "Acrylic on canvas",
+    "size": "2 × 3 feet",
+    "price": 10999,
+    "currency": "INR",
+    "status": "available",
+    "image": "/art/garlands-of-gold.jpg",
+    "alt": "Devotional portrait under a golden arch, surrounded by colourful garlands.",
+    "description": "An ornate gold arch frames this devotional portrait. The elaborate crown, patterned jewels and layered pink, red and yellow garlands stand out against a deep navy backdrop."
+  },
+  {
+    "id": "hanuman-in-prayer",
+    "title": "Hanuman in Prayer",
+    "category": "Devotional",
+    "medium": "Acrylic on canvas",
+    "size": "10 × 12 inches",
+    "price": 2999,
+    "currency": "INR",
+    "status": "available",
+    "image": "/art/hanuman-in-prayer.jpg",
+    "alt": "Hanuman with bowed head and folded hands beside pink blossoms.",
+    "description": "Hanuman bows his head with hands joined in prayer. Bright pink blossoms and a pink-and-white garland surround the figure, bringing warmth to the quiet devotional scene.",
+    "photoInset": [
+      13,
+      6,
+      25,
+      0
+    ]
+  },
+  {
+    "id": "where-the-land-folds",
+    "title": "Where the Land Folds",
+    "category": "Abstract",
+    "medium": "Acrylic on canvas, textured",
+    "size": "2 × 4 feet",
+    "price": 7499,
+    "currency": "INR",
+    "status": "sold",
+    "image": "/art/where-the-land-folds.jpg",
+    "alt": "Wide textured abstract painting with bands of ivory, taupe and charcoal.",
+    "description": "This custom abstract painting traces a sweeping charcoal line between raised layers of ivory, grey and taupe. The shallow ridges give the broad, quiet composition a sense of movement.",
+    "photoInset": [
+      29,
+      10,
+      18,
+      9
+    ]
+  },
+  {
+    "id": "into-the-blue",
+    "title": "Into the Blue",
+    "category": "Seascape",
+    "medium": "Acrylic on canvas, textured",
+    "size": "12 × 16 inches",
+    "price": 4999,
+    "currency": "INR",
+    "status": "sold",
+    "image": "/art/into-the-blue.jpg",
+    "alt": "Layers of swirling blue texture surround a small golden-brown boat.",
+    "description": "In this custom seascape, curved ridges of acrylic sweep from deep navy into an opening of pale blue. A tiny golden-brown boat gives the swirl of water its scale.",
+    "photoInset": [
+      4,
+      12,
+      9,
+      7.5
+    ]
+  },
+  {
+    "id": "across-the-desk",
+    "title": "Across the Desk",
+    "category": "Illustration",
+    "medium": "Acrylic on canvas",
+    "size": "4 × 4 inches",
+    "price": 1999,
+    "currency": "INR",
+    "status": "sold",
+    "image": "/art/across-the-desk.jpg",
+    "alt": "Two chartered accountants at a desk under the painted words Happy CA Day.",
+    "description": "This custom CA Day painting shows two chartered accountants working across a desk. Tiny office details and the hand-lettered greeting make the piece a personal celebration of their profession.",
+    "photoInset": [
+      20.5,
+      9,
+      13,
+      4
+    ]
+  },
+  {
     "id": "wild-bloom",
     "title": "Wild Bloom",
     "category": "Floral",
