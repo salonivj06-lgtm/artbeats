@@ -116,4 +116,4 @@ Verify a sending domain in [Resend](https://resend.com/docs/dashboard/domains/in
 
 ## Sharing paintings
 
-The artwork share dialog shows the painting, title, and artwork URL together. **Share link** opens WhatsApp with the painting’s name and URL prefilled. WhatsApp uses the artwork’s Open Graph image when it displays an image preview. The build also preserves the downloadable 1200 × 900 cards under `/share/`.
+The artwork share dialog shows the painting, title, and artwork URL together. **Share link** opens the device’s share menu with the painting’s title and URL. Browsers without a share menu show Telegram, WhatsApp, email, and a copy-link option. Apps that render link previews can use the artwork’s Open Graph image. The build also preserves the downloadable 1200 × 900 cards under `/share/`.

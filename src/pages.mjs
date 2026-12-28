@@ -569,6 +569,8 @@ export function artworkPage(settings, item, works = []) {
   const preview = item.status === "preview";
   const shareUrl = new URL(artworkUrl(item), settings.domain).href;
   const shareMessageUrl = "https://wa.me/?text=" + encodeURIComponent(item.title + "\n" + shareUrl);
+  const telegramShareUrl = "https://t.me/share/url?" + new URLSearchParams({ url: shareUrl, text: item.title });
+  const emailShareUrl = `mailto:?subject=${encodeURIComponent(item.title)}&body=${encodeURIComponent(shareUrl)}`;
   const artist = item.artist || settings.artist;
   const sharePreview = item.sharePreview || sharePreviewPath(item);
   const index = works.findIndex((work) => work.id === item.id);
@@ -614,15 +616,21 @@ export function artworkPage(settings, item, works = []) {
           <a class="button cream-button view-button" href="${wallUrl(item)}">View on your wall</a>
           <dialog class="share-dialog" aria-label="Share this painting">
             <form class="share-dialog-close" method="dialog"><button type="submit" class="button outline share-icon" aria-label="Close sharing" autofocus>×</button></form>
-            <a class="share-card" href="${esc(shareUrl)}">
+            <a class="share-card" href="${esc(shareUrl)}" data-share-card>
               <img src="${sharePreview}" alt="${esc(item.alt)}" width="${sharePreviewSize}" height="${sharePreviewSize}" loading="lazy" decoding="async">
               <div class="share-card-details">
-                <h2>${esc(item.title)}</h2>
-                <span>${esc(shareUrl)}</span>
+                <h2 data-share-title>${esc(item.title)}</h2>
+                <span data-share-url>${esc(shareUrl)}</span>
               </div>
             </a>
-            <a class="button primary" href="${esc(shareMessageUrl)}" target="_blank" rel="noopener noreferrer" data-share-page aria-describedby="share-link-help">Share link</a>
-            <p id="share-link-help" class="form-note">Opens WhatsApp with the painting’s name and link.</p>
+            <button type="button" class="button primary" data-share-page>Share link</button>
+            <div class="actions" role="group" aria-label="Share options" data-share-options hidden>
+              <a class="button outline" href="${esc(telegramShareUrl)}" target="_blank" rel="noopener noreferrer">Telegram</a>
+              <a class="button outline" href="${esc(shareMessageUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a class="button outline" href="${esc(emailShareUrl)}">Email</a>
+              <button type="button" class="button outline" data-copy-share-link>Copy link</button>
+            </div>
+            <p class="form-status" role="status" data-share-status></p>
           </dialog>
         </div>
         <section class="detail-copy">
