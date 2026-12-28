@@ -515,6 +515,8 @@ function faqSection(settings) {
 export function artworkPage(settings, item, works = []) {
   const canBuy = item.status === "available";
   const preview = item.status === "preview";
+  const shareUrl = new URL(artworkUrl(item), settings.domain).href;
+  const shareText = `${availability[item.status]} · ${item.title} by ${item.artist || settings.artist}`;
   const index = works.findIndex((work) => work.id === item.id);
   const next = index === -1 || works.length < 2 ? null : works[(index + 1) % works.length];
   return {
@@ -558,6 +560,15 @@ export function artworkPage(settings, item, works = []) {
           <dl class="art-facts"><div><dt>Artist</dt><dd>${esc(item.artist || settings.artist)}</dd></div><div><dt>Medium</dt><dd>${esc(item.medium)}</dd></div><div><dt>Style</dt><dd>${esc(item.category)}</dd></div>${item.size ? "<div><dt>Size</dt><dd>" + esc(item.size) + "</dd></div>" : ""}</dl>
           ${canBuy ? `<p class="price-large">${esc(price(item))}</p><div class="actions">${cartButton(item)}<a class="button outline" href="${contactUrl("artwork", item.title)}">Inquire on the website</a></div>` : preview ? '<p class="form-note">' + sampleNotice + '</p><a class="button primary" href="/commissions/">Ask about a similar piece</a>' : '<a class="button primary" href="/commissions/">Commission a similar piece</a>'}
           ${!preview && item.prints?.length ? `<p><a href="${printUrl(item)}">View print sizes and prices</a></p>` : ""}
+          <div class="art-share" data-art-share data-share-title="${esc(item.title)}" data-share-text="${esc(shareText)}">
+            <div class="actions">
+              <button type="button" class="button outline" data-share-artwork hidden>Share painting</button>
+              <button type="button" class="button outline" data-copy-artwork hidden>Copy link</button>
+              ${preview ? "" : `<a class="wall-inline-link" href="${esc(item.image)}" download>Save photo</a>`}
+            </div>
+            <label data-share-link hidden>Painting link <input type="url" readonly value="${esc(shareUrl)}"></label>
+            <p class="form-status" role="status" data-share-status></p>
+          </div>
         </section>
       </div>
       ${next ? `<nav class="artwork-next" aria-label="Keep exploring"><div><p class="eyebrow"><span></span> Next artwork</p><h2>${esc(next.title)}</h2></div><a class="button outline" href="${artworkUrl(next)}">View next artwork</a></nav>` : ""}

@@ -213,6 +213,50 @@ artDialog?.addEventListener("click", (event) => {
   if (event.target === artDialog) artDialog.close();
 });
 
+const artShare = document.querySelector("[data-art-share]");
+if (artShare) {
+  const share = artShare.querySelector("[data-share-artwork]");
+  const copy = artShare.querySelector("[data-copy-artwork]");
+  const linkField = artShare.querySelector("[data-share-link]");
+  const link = linkField.querySelector("input");
+  const status = artShare.querySelector("[data-share-status]");
+  const shareData = {
+    title: artShare.dataset.shareTitle,
+    text: artShare.dataset.shareText,
+    url: link.value,
+  };
+
+  async function copyArtworkLink() {
+    status.textContent = "";
+    try {
+      await navigator.clipboard.writeText(link.value);
+      linkField.hidden = true;
+      status.textContent = "Painting link copied.";
+    } catch {
+      linkField.hidden = false;
+      link.focus();
+      link.select();
+      status.textContent = "Select and copy the painting link.";
+    }
+  }
+
+  share.hidden = false;
+  copy.hidden = false;
+  copy.addEventListener("click", copyArtworkLink);
+  share.addEventListener("click", async () => {
+    status.textContent = "";
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+      }
+    }
+    await copyArtworkLink();
+  });
+}
+
 const referenceField = document.querySelector("[name=galleryReference]");
 const referenceButtons = document.querySelectorAll("[data-reference]");
 const commissionChat = document.querySelector("[data-commission-chat] a");

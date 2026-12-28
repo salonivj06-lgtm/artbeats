@@ -378,6 +378,9 @@ textarea { resize: vertical; min-height: 5rem; }
 .art-facts dt { font-weight: 700; }
 .art-facts dd { margin: 0; }
 .price-large { font-size: 1.36rem; font-weight: 700; color: var(--copper); }
+.art-share { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.art-share [hidden] { display: none; }
+.art-share label, .art-share .form-status:not(:empty) { margin-top: .7rem; }
 .artwork-next { margin-top: 2.2rem; padding-top: 1.3rem; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .artwork-next h2 { font-size: clamp(2.15rem, 4vw, 3.2rem); margin-top: .3rem; }
 .art-dialog { max-width: calc(100vw - 2rem); max-height: calc(100vh - 2rem); background: var(--panel); border: 1px solid var(--line); padding: .9rem; border-radius: 7px; }
