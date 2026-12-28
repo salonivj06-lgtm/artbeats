@@ -425,6 +425,7 @@ textarea { resize: vertical; min-height: 5rem; }
 .back-link { display: inline-block; margin-bottom: 1.25rem; font-weight: 600; color: var(--copper); font-size: .9rem; }
 .detail-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(1.6rem, 5.5vw, 5.5rem); align-items: start; }
 .art-viewer { min-width: 0; background: #f1e8db url("/assets/gallery-wall.webp") center / cover; border: 1px solid #b6a48b; border-radius: 12px; padding: clamp(1rem, 3.7vw, 2.65rem); text-align: center; box-shadow: var(--surface-shadow); }
+.detail-photo { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
 .detail-image { width: fit-content; margin-inline: auto; box-shadow: 5px 9px 15px #3425174f; }
 .detail-image img { width: auto; height: auto; max-height: 63vh; object-fit: contain; }
 .art-viewer .view-button.outline { background: #fff8ed; border-color: #8c775e; color: #39291d; }
@@ -438,15 +439,18 @@ textarea { resize: vertical; min-height: 5rem; }
 .art-facts dt { font-weight: 700; }
 .art-facts dd { margin: 0; }
 .price-large { font-size: 1.36rem; font-weight: 700; color: var(--copper); }
-.art-share { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
-.art-share [hidden] { display: none; }
-.art-share label, .art-share .form-status:not(:empty) { margin-top: .7rem; }
+[data-art-share] [hidden] { display: none; }
 .share-icon.button { width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; }
-.share-dialog { width: min(37rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: clamp(.8rem, 3vw, 1.4rem); margin: auto; color: var(--ink); background: var(--panel); border: 1px solid var(--control-border); border-radius: 12px; }
+.share-overlay { position: absolute; z-index: 1; inset: .65rem auto auto .65rem; box-shadow: var(--surface-shadow); }
+.share-dialog { width: min(37rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: clamp(.8rem, 3vw, 1.4rem); margin: auto; color: var(--ink); background: var(--panel); border: 1px solid var(--control-border); border-radius: 12px; text-align: start; }
 .share-dialog::backdrop { background: #13110fee; }
 .share-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .65rem; }
 .share-dialog-heading h2 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.5rem); }
-.share-dialog img, .share-dialog canvas { display: block; width: 100%; max-height: 53dvh; height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
+.share-link-row { display: flex; align-items: center; gap: .5rem; }
+.share-link-row input { min-width: 0; }
+.share-link-row button { flex-shrink: 0; }
+.share-caption, .share-dialog .form-status { margin-top: .65rem; }
+.share-dialog img, .share-dialog canvas { display: block; width: 100%; max-height: 40dvh; height: auto; margin-top: .75rem; aspect-ratio: 4 / 3; object-fit: contain; }
 .share-dialog .actions, .share-dialog .form-note { margin-top: .75rem; }
 .share-dialog .form-status:empty { display: none; }
 .account-panel { max-width: 32rem; padding: clamp(1rem, 4vw, 1.8rem); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }

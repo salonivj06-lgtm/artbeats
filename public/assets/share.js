@@ -5,10 +5,10 @@ const image = dialog.querySelector("[data-share-card]");
 const canvas = dialog.querySelector("[data-share-preview]");
 const context = canvas.getContext("2d");
 const caption = dialog.querySelector("[data-share-caption]");
-const share = dialog.querySelector("[data-share-image]");
+const share = dialog.querySelector("[data-share-page]");
+const whatsapp = dialog.querySelector("[data-share-whatsapp]");
 const save = dialog.querySelector("[data-save-share]");
-const linkField = dialog.querySelector("[data-share-link]");
-const link = linkField.querySelector("input");
+const link = dialog.querySelector("[data-share-link]");
 const status = dialog.querySelector("[data-share-status]");
 
 function drawCaption() {
@@ -35,39 +35,40 @@ function cardFile() {
   return new File([bytes], `${section.dataset.cardFile}-art-beats.jpg`, { type: "image/jpeg" });
 }
 
-function canShareImage() {
-  const sample = new File(["image"], "painting.jpg", { type: "image/jpeg" });
-  return Boolean(navigator.canShare?.({ files: [sample] }) && navigator.share);
+function updateWhatsApp() {
+  const text = [section.dataset.shareTitle, caption.value.trim(), link.value].filter(Boolean).join("\n");
+  whatsapp.href = "https://wa.me/?text=" + encodeURIComponent(text);
 }
 
 open.hidden = false;
-caption.disabled = !context;
+const nativeShare = Boolean(navigator.share && (navigator.canShare?.({ url: link.value }) ?? true));
+share.hidden = !nativeShare;
+if (nativeShare) whatsapp.classList.replace("primary", "outline");
 open.addEventListener("click", () => {
+  status.textContent = "";
   dialog.showModal();
-  share.hidden = !context || !image.naturalWidth || !canShareImage();
+  updateWhatsApp();
   drawCaption();
 });
-image.addEventListener("load", () => {
-  share.hidden = !context || !canShareImage();
+image.addEventListener("load", drawCaption);
+caption.addEventListener("input", () => {
+  updateWhatsApp();
   drawCaption();
 });
-caption.addEventListener("input", drawCaption);
 share.addEventListener("click", async () => {
   status.textContent = "";
   try {
-    const files = [cardFile()];
     const text = [section.dataset.shareText, caption.value.trim()].filter(Boolean).join("\n");
-    const payload = { files, title: section.dataset.shareTitle, text, url: link.value };
-    await navigator.share(navigator.canShare(payload) ? payload : { files });
+    await navigator.share({ title: section.dataset.shareTitle, text, url: link.value });
   } catch (error) {
-    if (error.name !== "AbortError") status.textContent = "Save the image and attach it in the app where you want to share.";
+    if (error.name !== "AbortError") status.textContent = "Use Share on WhatsApp or Copy link to send the painting.";
   }
 });
 
 save.addEventListener("click", (event) => {
   status.textContent = "";
-  if (!caption.value.trim()) return;
-  if (!context || !image.naturalWidth) {
+  if (!context || !caption.value.trim()) return;
+  if (!image.naturalWidth) {
     event.preventDefault();
     status.textContent = "The preview is still loading. Try saving again in a moment.";
     return;
@@ -81,14 +82,22 @@ save.addEventListener("click", (event) => {
   event.preventDefault();
 });
 
-dialog.querySelector("[data-copy-artwork]").addEventListener("click", async () => {
+dialog.querySelector("[data-copy-artwork]").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  status.textContent = "";
   try {
     await navigator.clipboard.writeText(link.value);
     status.textContent = "Painting link copied.";
   } catch {
-    linkField.hidden = false;
     link.focus();
     link.select();
-    status.textContent = "Select and copy the painting link.";
+    try {
+      if (document.execCommand("copy")) {
+        button.focus();
+        status.textContent = "Painting link copied.";
+        return;
+      }
+    } catch {}
+    status.textContent = "The painting link is selected. Use your device’s Copy command.";
   }
 });
