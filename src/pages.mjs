@@ -568,6 +568,7 @@ export function artworkPage(settings, item, works = []) {
   const canBuy = item.status === "available";
   const preview = item.status === "preview";
   const shareUrl = new URL(artworkUrl(item), settings.domain).href;
+  const shareMessageUrl = "https://wa.me/?text=" + encodeURIComponent(item.title + "\n" + shareUrl);
   const artist = item.artist || settings.artist;
   const sharePreview = sharePreviewPath(item);
   const index = works.findIndex((work) => work.id === item.id);
@@ -620,10 +621,8 @@ export function artworkPage(settings, item, works = []) {
                 <span>${esc(shareUrl)}</span>
               </div>
             </a>
-            <a class="button primary" href="${sharePreview}" download="${esc(item.id)}.jpg" data-share-page aria-describedby="share-link-help">Share link</a>
-            <p id="share-link-help" class="form-note">Downloads the painting and copies its caption for WhatsApp.</p>
-            <textarea aria-label="WhatsApp caption" data-share-caption rows="2" readonly hidden>${esc(item.title + "\n" + shareUrl)}</textarea>
-            <p class="form-status" role="status" data-share-status></p>
+            <a class="button primary" href="${esc(shareMessageUrl)}" target="_blank" rel="noopener noreferrer" data-share-page aria-describedby="share-link-help">Share link</a>
+            <p id="share-link-help" class="form-note">Opens WhatsApp with the painting’s name and link.</p>
           </dialog>
         </div>
         <section class="detail-copy">
