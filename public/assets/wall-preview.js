@@ -157,7 +157,7 @@ function stopCamera() {
   video.hidden = true;
   cameraButton.hidden = false;
   captureButton.hidden = stopButton.hidden = true;
-  setSourceLabel(background === sampleRoom ? "Sample room" : "Your wall photo");
+  setSourceLabel(background === sampleRoom ? "Sample wall" : "Your wall photo");
 }
 
 function liveFrame() {
@@ -267,7 +267,7 @@ if (context) {
   selectArtwork(Number(params.get("print")));
   sampleRoom.addEventListener("load", render);
   sampleRoom.addEventListener("error", () => {
-    status.textContent = "The sample room couldn’t load. You can still choose your own photo.";
+    status.textContent = "The sample wall couldn’t load. You can still choose your own photo.";
   });
   artwork.addEventListener("change", () => selectArtwork());
   edition.addEventListener("change", updateEdition);

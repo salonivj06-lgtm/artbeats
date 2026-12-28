@@ -30,7 +30,7 @@ const artistPath = "/about/";
 const wallUrl = (item, variantIndex) => wallPath + "?artwork=" + item.id +
   (variantIndex === undefined ? "" : "&print=" + (variantIndex + 1));
 const wallTitle = "How It Looks on Your Wall";
-const sampleRoom = "/assets/wall-preview-room.webp";
+const sampleWall = "/assets/gallery-wall.webp";
 const postUrl = (post) => "/blog/" + post.id + "/";
 const contactUrl = (key, value) => "/contact/?" + key + "=" + encodeURIComponent(value);
 const dateLabel = (date) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date));
@@ -139,7 +139,7 @@ function buildStructuredData(settings, page, route, canonical, ogImage) {
 export function layout(settings, page, route) {
   const title = page.type === "home" ? settings.name + " | Original Art & Custom Paintings" : page.title + " | " + settings.name;
   const canonical = new URL(route, settings.domain);
-  const ogImage = new URL(page.image || (settings.previewArt ? "/art/studio-hero.webp" : "/assets/logo.png"), settings.domain);
+  const ogImage = new URL(page.shareImage || page.image || (settings.previewArt ? "/art/studio-hero.webp" : "/assets/logo.png"), settings.domain);
   const ogType = page.ogType || "website";
   const wordmark = `<span>${esc(settings.name.replace(/ by .+$/i, ""))} <i>by ${esc(settings.artist)}</i></span>`;
   const assetVersion = settings.assetVersion ? `?v=${encodeURIComponent(settings.assetVersion)}` : "";
@@ -414,7 +414,7 @@ export function prints(works) {
 
 function wallRoom(item, lazy = false) {
   return `<div class="wall-scene" aria-hidden="true">
-    <img class="wall-room" src="${sampleRoom}" alt="" width="1440" height="960"${lazy ? ' loading="lazy" decoding="async"' : ""}>
+    <img class="wall-room" src="${sampleWall}" alt="" width="900" height="600"${lazy ? ' loading="lazy" decoding="async"' : ""}>
     <img class="wall-hanging" src="${esc(item.image)}" alt=""${lazy ? ' loading="lazy" decoding="async"' : ""}>
   </div>`;
 }
@@ -436,10 +436,10 @@ export function wallPreview(works) {
     title: wallTitle,
     type: first ? "wall" : undefined,
     description: "Preview Saloni’s original paintings and prints on your own wall using your camera or a room photo.",
-    image: sampleRoom,
+    image: sampleWall,
     body: `<section class="wrap page-shell wall-page" aria-labelledby="wall-title">
       <div class="page-intro wall-intro"><h1 id="wall-title">How It Looks on <em>Your Wall</em></h1>
-      ${first ? "<p>Try an artwork in the sample room, or see it on your own wall.</p>" : '<p>Artworks will be available to preview as they’re added to the <a href="/#gallery">gallery</a>.</p>'}</div>
+      ${first ? "<p>Try an artwork on the sample wall, or see it on your own wall.</p>" : '<p>Artworks will be available to preview as they’re added to the <a href="/#gallery">gallery</a>.</p>'}</div>
       ${first ? `<div class="wall-editor" data-wall-preview>
         <div class="wall-visual">
           <div class="wall-stage">
@@ -447,7 +447,7 @@ export function wallPreview(works) {
             <canvas data-wall-canvas tabindex="0" role="img" aria-label="Wall preview" aria-describedby="wall-position-help" hidden></canvas>
             <video data-wall-video muted autoplay playsinline hidden></video>
           </div>
-          <p class="wall-caption" data-wall-source>Sample room</p>
+          <p class="wall-caption" data-wall-source>Sample wall</p>
           <p id="wall-position-help" class="wall-caption" hidden>Tap or drag to place the artwork. Use the arrow keys on the preview to move it with a keyboard.</p>
         </div>
         <div class="wall-controls" data-wall-controls hidden>
@@ -459,7 +459,7 @@ export function wallPreview(works) {
               <button type="button" class="button cream-button" data-wall-capture hidden>Take photo</button>
               <button type="button" class="button outline" data-wall-stop hidden>Turn camera off</button>
               <button type="button" class="wall-inline-link" data-wall-native hidden>Open phone camera</button>
-              <button type="button" class="wall-inline-link" data-wall-sample hidden>Use sample room</button>
+              <button type="button" class="wall-inline-link" data-wall-sample hidden>Use sample wall</button>
             </div>
             <input type="file" accept="image/*" data-wall-file hidden>
             <input type="file" accept="image/*" capture="environment" data-wall-camera-file hidden>
@@ -523,16 +523,17 @@ export function artworkPage(settings, item, works = []) {
     title: item.title,
     description: item.description,
     image: item.image,
+    shareImage: item.shareImage,
     imageAlt: item.alt,
     noIndex: preview,
     sitemapImage: item.image,
     type: "artwork",
-    schema: preview ? undefined : ({ canonical, ogImage, personId }) => ({
+    schema: preview ? undefined : ({ canonical, personId }) => ({
       "@type": "VisualArtwork",
       name: item.title,
       description: item.description,
       url: canonical.href,
-      image: ogImage.href,
+      image: new URL(item.image, settings.domain).href,
       artMedium: item.medium,
       genre: item.category,
       creator: item.artist && item.artist !== settings.artist ? { "@type": "Person", name: item.artist } : { "@id": personId },
@@ -564,7 +565,7 @@ export function artworkPage(settings, item, works = []) {
             <div class="actions">
               <button type="button" class="button outline" data-share-artwork hidden>Share painting</button>
               <button type="button" class="button outline" data-copy-artwork hidden>Copy link</button>
-              ${preview ? "" : `<a class="wall-inline-link" href="${esc(item.image)}" download>Save photo</a>`}
+              ${preview ? "" : `<a class="wall-inline-link" href="${esc(item.shareImage || item.image)}" download>Save photo</a>`}
             </div>
             <label data-share-link hidden>Painting link <input type="url" readonly value="${esc(shareUrl)}"></label>
             <p class="form-status" role="status" data-share-status></p>

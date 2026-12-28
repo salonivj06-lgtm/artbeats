@@ -43,8 +43,10 @@ for (const item of catalog) {
     variant.size = size;
     printSizes.add(size.toLowerCase());
   }
-  if (!/^\/art\/[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(item.image) || item.image.includes("..")) {
-    throw new Error("Use a local image under public/art for " + item.id);
+  for (const image of (item.shareImage === undefined ? [item.image] : [item.image, item.shareImage])) {
+    if (typeof image !== "string" || !/^\/art\/[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(image) || image.includes("..")) {
+      throw new Error("Use a local image under public/art for " + item.id);
+    }
   }
   if (item.photoInset !== undefined) {
     const inset = item.photoInset;
@@ -76,7 +78,10 @@ for (const post of posts) {
 }
 
 const display = visibleCatalog(settings, catalog);
-for (const item of display.works) await stat(path("public" + item.image));
+for (const item of display.works) {
+  await stat(path("public" + item.image));
+  if (item.shareImage) await stat(path("public" + item.shareImage));
+}
 const dist = path("dist/");
 await rm(dist, { recursive: true, force: true });
 await cp(path("public/"), dist, { recursive: true });
