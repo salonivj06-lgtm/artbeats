@@ -116,4 +116,4 @@ Verify a sending domain in [Resend](https://resend.com/docs/dashboard/domains/in
 
 ## Sharing paintings
 
-The build generates a 1200 × 900 JPEG for each painting and includes it in the page's Open Graph metadata. The artwork share icon opens sharing for the painting's website link, with an optional caption, a direct WhatsApp option, and a copy button. Apps that display link previews can show the artwork card with the link. To post a clickable Instagram Story, upload the saved card and add the copied artwork URL using Instagram's Link sticker.
+The build generates a square JPEG for each painting's link preview and a 1200 × 900 card for download. The artwork share button opens the device share sheet with the image and link when supported, with a link fallback and a direct WhatsApp option. WhatsApp can show the painting as a preview of the shared link. To post a clickable Instagram Story, upload the saved card and add the copied artwork URL using Instagram's Link sticker.

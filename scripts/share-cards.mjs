@@ -1,15 +1,19 @@
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { sharePreviewPath, sharePreviewSize } from "../src/share-preview.mjs";
 
 const width = 1200;
 const height = 900;
 const escape = (text) => String(text).replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char]);
 
 export async function buildShareCards(works, settings, dist) {
-  await mkdir(new URL("share/", dist), { recursive: true });
+  await mkdir(new URL("share/previews/", dist), { recursive: true });
   for (const item of works) {
-    const artwork = await sharp(fileURLToPath(new URL(item.image.slice(1), dist))).autoOrient()
+    const source = sharp(fileURLToPath(new URL(item.image.slice(1), dist))).autoOrient();
+    await source.clone().resize(sharePreviewSize, sharePreviewSize, { fit: "contain", background: "#f1e8db" })
+      .jpeg({ quality: 85, mozjpeg: true }).toFile(fileURLToPath(new URL(sharePreviewPath(item).slice(1), dist)));
+    const artwork = await source
       .resize(1108, 604, { fit: "inside" }).jpeg({ quality: 93 }).toBuffer({ resolveWithObject: true });
     const title = escape(item.title);
     const artist = escape(item.artist || settings.artist);

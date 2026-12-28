@@ -10,6 +10,8 @@ const whatsapp = dialog.querySelector("[data-share-whatsapp]");
 const save = dialog.querySelector("[data-save-share]");
 const link = dialog.querySelector("[data-share-link]");
 const status = dialog.querySelector("[data-share-status]");
+let sharePhoto;
+let loadingPhoto;
 
 function drawCaption() {
   if (!context || !image.complete || !image.naturalWidth) return;
@@ -40,6 +42,20 @@ function updateWhatsApp() {
   whatsapp.href = "https://wa.me/?text=" + encodeURIComponent(text);
 }
 
+function prepareSharePhoto() {
+  if (!navigator.canShare || sharePhoto || loadingPhoto) return;
+  loadingPhoto = fetch(section.dataset.linkPreview)
+    .then((response) => {
+      if (!response.ok || !response.headers.get("content-type")?.startsWith("image/jpeg")) return null;
+      return response.blob();
+    })
+    .then((blob) => {
+      if (blob) sharePhoto = new File([blob], `${section.dataset.cardFile}.jpg`, { type: "image/jpeg" });
+    })
+    .catch(() => {})
+    .finally(() => { loadingPhoto = undefined; });
+}
+
 open.hidden = false;
 const nativeShare = Boolean(navigator.share && (navigator.canShare?.({ url: link.value }) ?? true));
 share.hidden = !nativeShare;
@@ -49,6 +65,7 @@ open.addEventListener("click", () => {
   dialog.showModal();
   updateWhatsApp();
   drawCaption();
+  if (nativeShare) prepareSharePhoto();
 });
 image.addEventListener("load", drawCaption);
 caption.addEventListener("input", () => {
@@ -58,8 +75,12 @@ caption.addEventListener("input", () => {
 share.addEventListener("click", async () => {
   status.textContent = "";
   try {
-    const text = [section.dataset.shareText, caption.value.trim()].filter(Boolean).join("\n");
-    await navigator.share({ title: section.dataset.shareTitle, text, url: link.value });
+    const title = section.dataset.shareTitle;
+    const description = [section.dataset.shareText, caption.value.trim()].filter(Boolean).join("\n");
+    const photoAndLink = sharePhoto && { title, files: [sharePhoto], text: `${description}\n${link.value}` };
+    const payload = photoAndLink && navigator.canShare(photoAndLink)
+      ? photoAndLink : { title, text: description, url: link.value };
+    await navigator.share(payload);
   } catch (error) {
     if (error.name !== "AbortError") status.textContent = "Use Share on WhatsApp or Copy link to send the painting.";
   }

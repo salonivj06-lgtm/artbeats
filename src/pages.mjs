@@ -1,5 +1,6 @@
 import { faqEntries } from "./faq.mjs";
 import { artworkDiscount, listPrice } from "./pricing.mjs";
+import { sharePreviewPath, sharePreviewSize } from "./share-preview.mjs";
 
 const esc = (value = "") => String(value).replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -178,13 +179,15 @@ export function layout(settings, page, route) {
   ${page.noIndex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="robots" content="index, follow, max-image-preview:large">\n  <link rel="canonical" href="' + esc(canonical) + '">'}
   <meta property="og:site_name" content="${esc(settings.name)}">
   <meta property="og:locale" content="en_IN">
-  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:title" content="${esc(page.type === "artwork" ? page.title : title)}">
   <meta property="og:description" content="${esc(page.description)}">
   <meta property="og:type" content="${esc(ogType)}">
   <meta property="og:url" content="${esc(canonical)}">
   <meta property="og:image" content="${esc(ogImage)}">
   <meta property="og:image:alt" content="${esc(page.shareImageAlt || page.imageAlt || title)}">
-  ${page.type === "artwork" ? '<meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="900">\n  <meta property="og:image:type" content="image/jpeg">' : ""}
+  ${page.type === "artwork" ? `<meta property="og:image:width" content="${sharePreviewSize}">
+  <meta property="og:image:height" content="${sharePreviewSize}">
+  <meta property="og:image:type" content="image/jpeg">` : ""}
   ${page.publishedTime ? '<meta property="article:published_time" content="' + esc(page.publishedTime) + '">' : ""}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
@@ -566,13 +569,14 @@ export function artworkPage(settings, item, works = []) {
   const shareUrl = new URL(artworkUrl(item), settings.domain).href;
   const artist = item.artist || settings.artist;
   const shareCard = `/share/${item.id}.jpg`;
+  const sharePreview = sharePreviewPath(item);
   const index = works.findIndex((work) => work.id === item.id);
   const next = index === -1 || works.length < 2 ? null : works[(index + 1) % works.length];
   return {
     title: item.title,
     description: item.description,
     image: item.image,
-    shareImage: shareCard,
+    shareImage: sharePreview,
     shareImageAlt: `${item.title}. Painting by ${artist}. ${item.alt}`,
     imageAlt: item.alt,
     noIndex: preview,
@@ -600,11 +604,11 @@ export function artworkPage(settings, item, works = []) {
     body: `<div class="wrap detail-page">
       <a class="back-link" href="/#gallery">Back to the gallery</a>
       <div class="detail-grid">
-        <div class="art-viewer" data-art-share data-share-title="${esc(item.title)}" data-share-text="${esc(`Painting by ${artist}`)}" data-card-file="${esc(item.id)}">
-          <div class="detail-photo">
-            <div class="detail-image tilt" data-tilt>${artworkImage(item, { sizes: "(max-width: 800px) 84vw, min(42vw, 550px)", priority: true })}</div>
-            <button type="button" class="button primary share-icon share-overlay" data-share-artwork aria-label="Share painting" title="Share painting" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-2"/></svg></button>
+        <div class="art-viewer" data-art-share data-share-title="${esc(item.title)}" data-share-text="${esc(`Painting by ${artist}`)}" data-card-file="${esc(item.id)}" data-link-preview="${sharePreview}">
+          <div class="art-viewer-tools">
+            <button type="button" class="button share-icon share-frame-button" data-share-artwork aria-label="Share painting" title="Share painting" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-2"/></svg></button>
           </div>
+          <div class="detail-image tilt" data-tilt>${artworkImage(item, { sizes: "(max-width: 800px) 84vw, min(42vw, 550px)", priority: true })}</div>
           <button type="button" class="button outline view-button" data-zoom>View artwork up close</button>
           <a class="button cream-button view-button" href="${wallUrl(item)}">View on your wall</a>
           <noscript><a class="wall-inline-link" href="${shareCard}" download>Save share card</a></noscript>

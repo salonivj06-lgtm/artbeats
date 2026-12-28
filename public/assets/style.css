@@ -424,8 +424,8 @@ textarea { resize: vertical; min-height: 5rem; }
 .detail-page { padding-block: 2rem 4.5rem; }
 .back-link { display: inline-block; margin-bottom: 1.25rem; font-weight: 600; color: var(--copper); font-size: .9rem; }
 .detail-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(1.6rem, 5.5vw, 5.5rem); align-items: start; }
-.art-viewer { min-width: 0; background: #f1e8db url("/assets/gallery-wall.webp") center / cover; border: 1px solid #b6a48b; border-radius: 12px; padding: clamp(1rem, 3.7vw, 2.65rem); text-align: center; box-shadow: var(--surface-shadow); }
-.detail-photo { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
+.art-viewer { --frame-padding: clamp(1rem, 3.7vw, 2.65rem); min-width: 0; background: #f1e8db url("/assets/gallery-wall.webp") center / cover; border: 1px solid #b6a48b; border-radius: 12px; padding: .65rem var(--frame-padding) var(--frame-padding); text-align: center; box-shadow: var(--surface-shadow); }
+.art-viewer-tools { display: flex; justify-content: flex-end; min-height: 44px; margin-inline-end: calc(.65rem - var(--frame-padding)); margin-block-end: .65rem; }
 .detail-image { width: fit-content; margin-inline: auto; box-shadow: 5px 9px 15px #3425174f; }
 .detail-image img { width: auto; height: auto; max-height: 63vh; object-fit: contain; }
 .art-viewer .view-button.outline { background: #fff8ed; border-color: #8c775e; color: #39291d; }
@@ -441,7 +441,8 @@ textarea { resize: vertical; min-height: 5rem; }
 .price-large { font-size: 1.36rem; font-weight: 700; color: var(--copper); }
 [data-art-share] [hidden] { display: none; }
 .share-icon.button { width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; }
-.share-overlay { position: absolute; z-index: 1; inset: .65rem auto auto .65rem; box-shadow: var(--surface-shadow); }
+.share-frame-button { background: var(--panel); color: var(--ink); border-color: var(--deep); }
+.share-frame-button:hover { background: var(--deep); }
 .share-dialog { width: min(37rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: clamp(.8rem, 3vw, 1.4rem); margin: auto; color: var(--ink); background: var(--panel); border: 1px solid var(--control-border); border-radius: 12px; text-align: start; }
 .share-dialog::backdrop { background: #13110fee; }
 .share-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .65rem; }
