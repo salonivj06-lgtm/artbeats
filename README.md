@@ -94,6 +94,14 @@ Edit [content/blog.json](content/blog.json) to add or revise a post. Copy one ex
 
 Buyers can add available originals and print sizes to the cart and continue to WhatsApp. The draft lists the artworks and prices and provides blanks for the buyer to fill in their recipient name, address, PIN code, and delivery phone. Saloni confirms availability, shipping, and the total in the chat.
 
+Catalog prices are the final sale prices before coupons. The site calculates the displayed list price so the 10% artwork discount rounds back to the catalog price. For custom paintings, include the 10% discount in the quote you send to the customer.
+
+### Releasing a coupon
+
+Set the server-side `CART_COUPONS` secret for the Cloudflare Pages project to a JSON object mapping coupon codes to whole-number percentages. For example, `{"STUDIO5":5,"ART15":15}` would enable two codes. To turn off a code, remove its entry. Use `{}` to turn off all codes. Deploy after changing the secret so the new configuration takes effect. The example codes are inactive unless configured.
+
+Use uppercase letters, digits, hyphens or underscores, starting with a letter or digit, with up to 40 characters. Shoppers can enter codes in either case. The cart applies one code to the priced artwork subtotal after the 10% sale. The WhatsApp draft includes the code, savings and discounted total. Confirm coupons in the studio before accepting payment, since WhatsApp drafts can be edited. The local Node preview also reads `CART_COUPONS` from its environment.
+
 ## Customer accounts and saved carts
 
 Shoppers enter their email address and confirm a six-digit code. The first verification creates an account, and shoppers choose the name shown in their greeting. Later logins use the same name and cart. Codes expire after 10 minutes and can be used once. Guest items merge into the saved cart on successful verification.

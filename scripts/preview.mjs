@@ -23,6 +23,7 @@ database.exec(await readFile(new URL("../migrations/0006_shopper_greeting.sql", 
 const env = {
   STUDIO_ADMIN_TOKEN: randomBytes(24).toString("hex"),
   CUSTOMER_OTP_SECRET: randomBytes(32).toString("hex"),
+  CART_COUPONS: process.env.CART_COUPONS,
   previewSendCode: (email, code) => console.log(`Local-only sign-in code for ${email}: ${code}`),
   STUDIO_DB: {
     prepare(sql) {
@@ -86,7 +87,7 @@ createServer(async (req, res) => {
       const handlers = {
         "/api/studio/inquiries": studio,
         "/api/inquiries": req.method === "POST" ? onRequestPost : null,
-        "/api/cart": req.method === "POST" ? () => quoteCart(request, settings, catalog) : null,
+        "/api/cart": req.method === "POST" ? () => quoteCart(request, settings, catalog, env.CART_COUPONS) : null,
         "/api/account": account,
       };
       const handler = handlers[pathname];

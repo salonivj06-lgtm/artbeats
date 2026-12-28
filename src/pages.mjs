@@ -1,4 +1,5 @@
 import { faqEntries } from "./faq.mjs";
+import { artworkDiscount, listPrice } from "./pricing.mjs";
 
 const esc = (value = "") => String(value).replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -43,8 +44,11 @@ const sampleWall = "/assets/gallery-wall.webp";
 const postUrl = (post) => "/blog/" + post.id + "/";
 const contactUrl = (key, value) => "/contact/?" + key + "=" + encodeURIComponent(value);
 const dateLabel = (date) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date));
-const price = (item) => item.price == null ? "Price on request" :
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: item.currency || "INR", maximumFractionDigits: 2 }).format(item.price);
+const money = (amount, currency = "INR") => new Intl.NumberFormat("en-IN", {
+  style: "currency", currency, maximumFractionDigits: 2,
+}).format(amount);
+const salePrice = (amount, currency) => amount == null ? "Price on request" :
+  `<del class="list-price">${esc(money(listPrice(amount), currency))}</del> <strong>${esc(money(amount, currency))}</strong> <small class="sale-rate">${artworkDiscount}% off</small>`;
 const availability = { preview: "Preview artwork", available: "Available", reserved: "Reserved", sold: "Sold" };
 const sampleNotice = "The artwork shown in this preview is illustrative. Saloni’s original paintings will be added here.";
 const navigation = [["/commissions/", "Commissions"], ["/workshops/", "Workshops"], [artistPath, "About"], ["/blog/", "Blog"], ["/contact/", "Contact"]];
@@ -240,7 +244,7 @@ function artCard(item) {
   return `<article class="art-card" data-art-card data-reveal data-category="${esc(item.category)}">
     <a href="${artworkUrl(item)}" class="art-link">
       <div class="art-image"><div class="art-mount tilt" data-tilt><img src="${esc(item.image)}" alt="${esc(item.alt)}" loading="lazy" width="600" height="650"></div><span class="availability">${availability[item.status]}</span></div>
-      <div class="art-card-copy"><div><h3>${esc(item.title)}</h3><p>${esc(item.category)} · ${esc(item.medium)}</p></div><span class="art-price">${item.status === "available" ? esc(price(item)) : "View artwork"}<span aria-hidden="true"> ↗</span></span></div>
+      <div class="art-card-copy"><div><h3>${esc(item.title)}</h3><p>${esc(item.category)} · ${esc(item.medium)}</p></div><span class="art-price">${item.status === "available" ? salePrice(item.price, item.currency) : "View artwork"}<span aria-hidden="true"> ↗</span></span></div>
     </a>
     ${item.status === "available" ? `<div class="art-cart-action">${cartButton(item, "", "outline")}</div>` : ""}
   </article>`;
@@ -421,8 +425,7 @@ export function interiors(settings) {
 
 function printCard(item) {
   const orders = item.prints.map((variant, index) => {
-    const variantPrice = price({ price: variant.price, currency: item.currency });
-    return `<li><span>${esc(variant.size)} <strong>${esc(variantPrice)}</strong></span>
+    return `<li><span>${esc(variant.size)} <span class="print-price">${salePrice(variant.price, item.currency)}</span></span>
       <div class="print-option-actions">${cartButton(item, variant.size, "outline")}
       <a class="wall-inline-link" href="${esc(wallUrl(item, index))}" aria-label="View ${esc(item.title)} print in ${esc(variant.size)} on your wall">View on your wall</a></div></li>`;
   }).join("");
@@ -599,7 +602,7 @@ export function artworkPage(settings, item, works = []) {
           <p class="eyebrow"><span></span> ${availability[item.status]}</p>
           <h1>${esc(item.title)}</h1><p>${esc(item.description)}</p>
           <dl class="art-facts"><div><dt>Artist</dt><dd>${esc(item.artist || settings.artist)}</dd></div><div><dt>Medium</dt><dd>${esc(item.medium)}</dd></div><div><dt>Style</dt><dd>${esc(item.category)}</dd></div>${item.size ? "<div><dt>Size</dt><dd>" + esc(item.size) + "</dd></div>" : ""}</dl>
-          ${canBuy ? `<p class="price-large">${esc(price(item))}</p><div class="actions">${cartButton(item)}<a class="button outline" href="${contactUrl("artwork", item.title)}">Inquire on the website</a></div>` : preview ? '<p class="form-note">' + sampleNotice + '</p><a class="button primary" href="/commissions/">Ask about a similar piece</a>' : '<a class="button primary" href="/commissions/">Commission a similar piece</a>'}
+          ${canBuy ? `<p class="price-large">${salePrice(item.price, item.currency)}</p><div class="actions">${cartButton(item)}<a class="button outline" href="${contactUrl("artwork", item.title)}">Inquire on the website</a></div>` : preview ? '<p class="form-note">' + sampleNotice + '</p><a class="button primary" href="/commissions/">Ask about a similar piece</a>' : '<a class="button primary" href="/commissions/">Commission a similar piece</a>'}
           ${!preview && item.prints?.length ? `<p><a href="${printUrl(item)}">View print sizes and prices</a></p>` : ""}
           <div class="art-share" data-art-share data-share-title="${esc(item.title)}" data-share-text="${esc(`Painting by ${artist}`)}" data-card-file="${esc(item.id)}">
             <div class="actions">
@@ -638,11 +641,12 @@ export function commission(works, settings) {
     description: "Request a custom painting from Saloni Vijay. The studio welcomes commission inquiries from across India and internationally.",
     body: `<div class="wrap page-shell">
       ${heading("Custom paintings", "A piece <em>of your own.</em>", "Tell me what you’d like painted, where it will live, and what you want it to feel like.")}
+      <p class="commission-offer"><strong>${artworkDiscount}% off custom paintings.</strong> Saloni will include the discount in your quote.</p>
       <div class="form-layout">
         <aside class="side-panel">
           ${settings.whatsapp ? `<h2>Ask about a commission</h2>
           <p>${replyHours}</p>
-          <div data-commission-chat>${chatLink(whatsapp(settings, "Hello Saloni, I’d like to commission a painting.\n\nMy idea:\nPreferred size:\nApproximate budget and currency:\nTarget date:\nDelivery city, country and postal code:\nReference photos or links:"), "Discuss a commission on WhatsApp")}</div>` : ""}
+          <div data-commission-chat>${chatLink(whatsapp(settings, `Hello Saloni, I’d like to commission a painting with the ${artworkDiscount}% studio offer.\n\nMy idea:\nPreferred size:\nApproximate budget and currency:\nTarget date:\nDelivery city, country and postal code:\nReference photos or links:`), "Discuss a commission on WhatsApp")}</div>` : ""}
           ${settings.whatsapp ? "<h3>Find a starting point</h3>" : "<h2>Find a starting point</h2>"}
           <p>Use a gallery piece as a reference, or bring your own idea.</p>
           ${examples.length ? '<div class="reference-grid">' + examples.map((item) => '<button class="reference" type="button" data-reference="' + esc(item.title) + '" aria-pressed="false"><img src="' + esc(item.image) + '" alt="" width="120" height="112" loading="lazy"><span>' + esc(item.title) + '</span></button>').join("") + "</div>" : ""}
@@ -836,6 +840,15 @@ export function cart() {
       ${heading("Shop", "Your <em>cart.</em>", "Review your artworks, then arrange delivery and payment with the studio on WhatsApp.")}
       <p class="form-note cart-account"><a href="/account/?next=%2Fcart%2F" data-account-link>Log in / Sign up</a> <span data-cart-account-copy>to save your cart across devices.</span></p>
       <div data-cart-items></div>
+      <form class="cart-coupon" data-coupon-form hidden>
+        <label for="cart-coupon">Coupon code</label>
+        <div class="cart-coupon-actions">
+          <input id="cart-coupon" name="coupon" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="coupon-status" required>
+          <button type="submit" class="button outline">Apply</button>
+          <button type="button" class="button outline" data-remove-coupon hidden>Remove coupon</button>
+        </div>
+        <p id="coupon-status" class="form-status" role="status"></p>
+      </form>
       <div class="cart-summary" data-cart-summary hidden></div>
       <p class="form-status" role="status" data-cart-status></p>
       <div class="actions"><button type="button" class="button primary" data-checkout hidden>Checkout on WhatsApp</button>

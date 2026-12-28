@@ -5,6 +5,12 @@ const list = document.querySelector("[data-cart-items]");
 const summary = document.querySelector("[data-cart-summary]");
 const status = document.querySelector("[data-cart-status]");
 const checkout = document.querySelector("[data-checkout]");
+const couponForm = document.querySelector("[data-coupon-form]");
+const couponInput = couponForm?.elements.coupon;
+const applyCoupon = couponForm?.querySelector("[type=submit]");
+const removeCoupon = couponForm?.querySelector("[data-remove-coupon]");
+const couponStatus = document.querySelector("#coupon-status");
+let couponCode = "";
 let quote;
 let pending;
 let email = null;
@@ -284,11 +290,15 @@ function money(price, currency) {
 
 async function getQuote(signal) {
   const response = await fetch("/api/cart", {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items }), signal,
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items, couponCode }), signal,
   });
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) throw new Error(data?.error || "The cart couldn’t connect. Please try again.");
   return data;
+}
+
+function setCouponPending(busy) {
+  applyCoupon.disabled = removeCoupon.disabled = couponInput.readOnly = busy;
 }
 
 function render(data) {
@@ -308,8 +318,13 @@ function render(data) {
     const title = node("a", item.title);
     title.href = item.url;
     const details = [item.size ? "Print" : "Original", item.artist, item.dimensions].filter(Boolean).join(" · ");
-    copy.append(title, node("p", details, "form-note"), node("p", !item.available ? "Unavailable" :
-      item.price == null ? "Price on request" : money(item.price, item.currency) + (item.size ? " each" : "")));
+    const price = node("p", !item.available ? "Unavailable" : "Price on request");
+    if (item.price != null) {
+      const sale = money(item.price, item.currency) + (item.size ? " each" : "");
+      price.replaceChildren(node("del", money(item.listPrice, item.currency), "list-price"), " ",
+        node("strong", sale), " ", node("small", `${data.artworkDiscount}% off`, "sale-rate"));
+    }
+    copy.append(title, node("p", details, "form-note"), price);
     if (item.size && item.available) {
       const label = node("label", "Quantity ", "cart-quantity");
       const quantity = node("input");
@@ -336,7 +351,20 @@ function render(data) {
     row.append(copy, remove);
     list.append(row);
   }
-  for (const [currency, cents] of Object.entries(data.totals)) summary.append(node("p", "Subtotal · " + money(cents / 100, currency)));
+  const applied = data.coupon;
+  couponCode = applied?.code || "";
+  couponForm.hidden = !data.items.length;
+  removeCoupon.hidden = !applied;
+  if (applied) couponInput.value = applied.code;
+  if (!data.items.length) couponForm.reset();
+  couponStatus.textContent = data.couponError || (applied ? `${applied.code} applied.` : "");
+  for (const [currency, cents] of Object.entries(data.subtotals)) {
+    summary.append(node("p", "Subtotal after artwork discount · " + money(cents / 100, currency)));
+    if (applied) {
+      summary.append(node("p", `Coupon ${applied.code} (${applied.percent}% off) · −` + money(data.discounts[currency] / 100, currency)),
+        node("p", "Total after coupon · " + money(data.totals[currency] / 100, currency), "cart-total"));
+    }
+  }
   if (data.items.some((item) => item.available && item.price == null)) summary.append(node("p", "The studio will confirm prices for items marked Price on request."));
   summary.hidden = !summary.childElementCount;
   checkout.hidden = !data.url;
@@ -348,6 +376,7 @@ function render(data) {
 async function updateLine(action, item, reset) {
   list.inert = true;
   checkout.disabled = true;
+  setCouponPending(true);
   status.textContent = "Saving your cart…";
   try {
     await editCart(action, item);
@@ -357,6 +386,7 @@ async function updateLine(action, item, reset) {
     status.textContent = error.message;
     list.inert = false;
     checkout.disabled = false;
+    setCouponPending(false);
   }
 }
 
@@ -366,9 +396,10 @@ async function refresh() {
   pending = controller;
   checkout.disabled = true;
   list.inert = true;
+  setCouponPending(true);
   status.textContent = items.length ? "Checking availability…" : "";
   try {
-    const data = items.length ? await getQuote(controller.signal) : { items: [], totals: {} };
+    const data = items.length ? await getQuote(controller.signal) : { items: [], subtotals: {} };
     if (!controller.signal.aborted) render(data);
   } catch (error) {
     if (!controller.signal.aborted) {
@@ -376,10 +407,13 @@ async function refresh() {
       const retry = node("button", "Retry", "button outline");
       retry.addEventListener("click", refresh);
       list.replaceChildren(retry);
-      summary.hidden = checkout.hidden = true;
+      summary.hidden = checkout.hidden = couponForm.hidden = true;
     }
   } finally {
-    if (pending === controller) list.inert = false;
+    if (pending === controller) {
+      list.inert = false;
+      setCouponPending(false);
+    }
   }
 }
 
@@ -430,10 +464,23 @@ for (const button of document.querySelectorAll("[data-add-artwork]")) {
 }
 
 if (list) {
+  couponForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (applyCoupon.disabled) return;
+    couponCode = couponInput.value.trim();
+    couponStatus.textContent = "Checking coupon…";
+    refresh();
+  });
+  removeCoupon.addEventListener("click", () => {
+    couponForm.reset();
+    couponCode = "";
+    refresh().then(() => couponInput.focus());
+  });
   checkout.addEventListener("click", async () => {
     if (!quote?.url || checkout.disabled) return;
     checkout.disabled = true;
     list.inert = true;
+    setCouponPending(true);
     const previous = quote;
     const controller = new AbortController();
     pending = controller;
@@ -449,7 +496,10 @@ if (list) {
     } catch (error) {
       if (!controller.signal.aborted) status.textContent = error.message;
     } finally {
-      if (pending === controller) checkout.disabled = list.inert = false;
+      if (pending === controller) {
+        checkout.disabled = list.inert = false;
+        setCouponPending(false);
+      }
     }
   });
 }
