@@ -206,20 +206,26 @@ async function verifyCode(request, env, data, now, existingToken) {
   return withCookie(request, { email, greetingName: customer.greeting_name, ...cart }, token, sessionSeconds);
 }
 
+function accountsEnabled(env) {
+  const deliveryReady = typeof env.previewSendCode === "function" || Boolean(env.RESEND_API_KEY && env.CUSTOMER_OTP_FROM);
+  return env.STUDIO_DB && (env.CUSTOMER_OTP_SECRET?.length ?? 0) >= 32 && deliveryReady;
+}
+
+export async function readAccount(request, env) {
+  if (!accountsEnabled(env)) return { email: null, enabled: false };
+  const { customer } = await session(request, env.STUDIO_DB, Math.floor(Date.now() / 1000));
+  return customer ? accountDetails(customer) : { email: null };
+}
+
 export async function onRequest({ request, env }) {
   if (!sameOrigin(request)) return json({ error: "Open your account on the studio website." }, 403);
-  const deliveryReady = typeof env.previewSendCode === "function" || Boolean(env.RESEND_API_KEY && env.CUSTOMER_OTP_FROM);
-  if (!env.STUDIO_DB || (env.CUSTOMER_OTP_SECRET?.length ?? 0) < 32 || !deliveryReady) {
-    return request.method === "GET" ? json({ email: null, enabled: false }) : json({ error: "Accounts are temporarily unavailable." }, 503);
-  }
   const db = env.STUDIO_DB;
   const now = Math.floor(Date.now() / 1000);
   try {
-    const { customer, tokenHash } = await session(request, db, now);
-    if (request.method === "GET") {
-      return customer ? json(accountDetails(customer)) : json({ email: null });
-    }
+    if (request.method === "GET") return json(await readAccount(request, env));
+    if (!accountsEnabled(env)) return json({ error: "Accounts are temporarily unavailable." }, 503);
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+    const { customer, tokenHash } = await session(request, db, now);
     const data = await body(request);
     const action = data?.action;
     if (action === "send-code") return await requestCode(request, env, data, now);

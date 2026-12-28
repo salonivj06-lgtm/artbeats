@@ -20,11 +20,16 @@ share.addEventListener("click", async () => {
   let cancelled = false;
   try {
     if (navigator.share && (navigator.canShare?.(payload) ?? true)) {
+      share.disabled = true;
+      status.textContent = "Opening share options…";
       await navigator.share(payload);
       return;
     }
   } catch (error) {
     cancelled = error.name === "AbortError";
+  } finally {
+    share.disabled = false;
+    status.textContent = "";
   }
   if (!dialog.open) return;
   options.hidden = false;

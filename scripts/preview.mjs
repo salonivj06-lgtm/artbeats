@@ -7,7 +7,7 @@ import { extname } from "node:path";
 import { onRequestPost } from "../functions/api/inquiries.js";
 import { onRequest as studio } from "../functions/api/studio/inquiries.js";
 import { quoteCart } from "../src/cart.mjs";
-import { onRequest as account } from "../src/account.mjs";
+import { onRequest as account, readAccount } from "../src/account.mjs";
 import catalog from "../content/artworks.json" with { type: "json" };
 import settings from "../content/studio.json" with { type: "json" };
 import { faqEntries, publishedFaq } from "../src/faq.mjs";
@@ -88,7 +88,7 @@ createServer(async (req, res) => {
       const handlers = {
         "/api/studio/inquiries": studio,
         "/api/inquiries": req.method === "POST" ? onRequestPost : null,
-        "/api/cart": req.method === "POST" ? () => quoteCart(request, settings, catalog, env.CART_COUPONS) : null,
+        "/api/cart": req.method === "POST" ? () => quoteCart(request, settings, catalog, env.CART_COUPONS, () => readAccount(request, env)) : null,
         "/api/account": account,
       };
       const handler = handlers[pathname];

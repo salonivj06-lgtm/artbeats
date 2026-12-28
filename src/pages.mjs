@@ -573,6 +573,7 @@ export function artworkPage(settings, item, works = []) {
   const emailShareUrl = `mailto:?subject=${encodeURIComponent(item.title)}&body=${encodeURIComponent(shareUrl)}`;
   const artist = item.artist || settings.artist;
   const sharePreview = item.sharePreview || sharePreviewPath(item);
+  const detailImageSizes = "(max-width: 800px) 84vw, min(42vw, 550px)";
   const index = works.findIndex((work) => work.id === item.id);
   const next = index === -1 || works.length < 2 ? null : works[(index + 1) % works.length];
   return {
@@ -611,13 +612,13 @@ export function artworkPage(settings, item, works = []) {
           <div class="art-viewer-tools">
             <button type="button" class="button share-icon share-frame-button" data-share-artwork aria-label="Share painting" title="Share painting" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-2"/></svg></button>
           </div>
-          <div class="detail-image tilt" data-tilt>${artworkImage(item, { sizes: "(max-width: 800px) 84vw, min(42vw, 550px)", priority: true })}</div>
+          <div class="detail-image tilt" data-tilt>${artworkImage(item, { sizes: detailImageSizes, priority: true })}</div>
           <button type="button" class="button outline view-button" data-zoom>View artwork up close</button>
           <a class="button cream-button view-button" href="${wallUrl(item)}">View on your wall</a>
           <dialog class="share-dialog" aria-label="Share this painting">
             <form class="share-dialog-close" method="dialog"><button type="submit" class="button outline share-icon" aria-label="Close sharing" autofocus>×</button></form>
             <a class="share-card" href="${esc(shareUrl)}" data-share-card>
-              <img src="${sharePreview}" alt="${esc(item.alt)}" width="${sharePreviewSize}" height="${sharePreviewSize}" loading="lazy" decoding="async">
+              ${artworkImage(item, { sizes: detailImageSizes })}
               <div class="share-card-details">
                 <h2 data-share-title>${esc(item.title)}</h2>
                 <span data-share-url>${esc(shareUrl)}</span>

@@ -447,7 +447,7 @@ textarea { resize: vertical; min-height: 5rem; }
 .share-dialog::backdrop { background: #13110fee; }
 .share-dialog-close { display: flex; justify-content: flex-end; margin-bottom: .65rem; }
 .share-card { display: block; overflow: hidden; border: 1px solid var(--control-border); border-radius: 8px; color: var(--ink); text-decoration: none; }
-.share-card img { display: block; width: 100%; max-height: 45dvh; height: auto; object-fit: contain; background: #f1e8db; }
+.share-card img { display: block; width: 100%; height: min(45dvh, 26rem); object-fit: contain; background: #f1e8db; }
 .share-card-details { padding: .7rem .85rem; }
 .share-card-details h2 { margin: 0 0 .3rem; font-size: clamp(1.75rem, 5vw, 2.3rem); }
 .share-card-details span { color: var(--copper); font-size: .85rem; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .16em; }

@@ -1,5 +1,5 @@
 import { body, json, sameOrigin } from "./inbox.js";
-import { displaySource, slug, visibleCatalog } from "./site-content.mjs";
+import { cartThumbnail, displaySource, slug, visibleCatalog } from "./site-content.mjs";
 import { artworkDiscount, listPrice } from "./pricing.mjs";
 
 export const cartLimit = 8;
@@ -34,15 +34,15 @@ function findCoupon(input, configuredCoupons) {
 const formatTotals = (amounts) => Object.entries(amounts)
   .map(([currency, cents]) => `${currency} ${(cents / 100).toFixed(2)}`).join(" + ");
 
-export async function quoteCart(request, studio, catalog, configuredCoupons) {
+export async function quoteCart(request, studio, catalog, configuredCoupons, loadAccount) {
   if (!sameOrigin(request)) return json({ error: "Open your cart on the studio website." }, 403);
   const input = await body(request);
-  if (!validCart(input?.items)) {
-    return json({ error: "Check the items in your cart." }, 400);
-  }
   try {
+    const account = input?.includeAccount === true && loadAccount ? await loadAccount() : undefined;
+    const cart = account?.email ? account.items : input?.items;
+    if (!validCart(cart)) return json({ error: "Check the items in your cart." }, 400);
     const { settings, works } = visibleCatalog(studio, catalog);
-    const items = input.items.map(({ id, size, quantity }) => {
+    const items = cart.map(({ id, size, quantity }) => {
       const artwork = works.find((item) => item.id === id);
       const edition = size ? artwork?.prints?.find((variant) => variant.size.trim() === size) : artwork;
       const available = Boolean(edition && (size || artwork.status === "available"));
@@ -52,6 +52,7 @@ export async function quoteCart(request, studio, catalog, configuredCoupons) {
         id, size, quantity, url, available,
         title: artwork?.title || id.replaceAll("-", " "),
         image: artwork ? displaySource(artwork) : "",
+        thumbnail: artwork ? cartThumbnail(artwork) : "",
         dimensions: size || artwork?.size || "",
         artist: artwork?.artist || settings.artist,
         price,
@@ -114,7 +115,7 @@ export async function quoteCart(request, studio, catalog, configuredCoupons) {
         checkoutNote = "WhatsApp checkout is unavailable. Please contact the studio.";
       }
     }
-    return json({ items, artworkDiscount, subtotals, discounts, totals, coupon, couponError, url, checkoutNote });
+    return json({ items, artworkDiscount, subtotals, discounts, totals, coupon, couponError, url, checkoutNote, account });
   } catch {
     return json({ error: "The cart couldn’t check availability. Please try again." }, 503);
   }

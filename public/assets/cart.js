@@ -94,11 +94,15 @@ function syncAccount() {
   if (syncing) return syncing;
   syncing = (async () => {
     try {
-      const result = await accountRequest();
+      const firstCart = list && !accountReady;
+      const guestSnapshot = firstCart ? JSON.stringify(items) : null;
+      const data = firstCart ? await getQuote(undefined, true) : null;
+      const result = data?.account ?? await accountRequest();
       if (writing) return;
       accountReady = true;
       applyAccount(result);
-      if (list) refresh();
+      if (data?.account && (email || guestSnapshot === JSON.stringify(items))) render(data);
+      else if (list) refresh();
     } catch (error) {
       if (!accountReady) {
         if (accountStatus) accountStatus.textContent = error.message;
@@ -288,9 +292,9 @@ function money(price, currency) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 2 }).format(price);
 }
 
-async function getQuote(signal) {
+async function getQuote(signal, includeAccount = false) {
   const response = await fetch("/api/cart", {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items, couponCode }), signal,
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items, couponCode, includeAccount }), signal,
   });
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) throw new Error(data?.error || "The cart couldn’t connect. Please try again.");
@@ -310,8 +314,11 @@ function render(data) {
     const row = node("article", "", "cart-line");
     if (item.image) {
       const image = node("img");
-      image.src = item.image;
+      image.src = item.thumbnail || item.image;
       image.alt = "";
+      image.width = image.height = 80;
+      image.decoding = "async";
+      image.loading = "lazy";
       row.append(image);
     }
     const copy = node("div");

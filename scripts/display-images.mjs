@@ -2,10 +2,11 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { displaySource } from "../src/site-content.mjs";
+import { cartThumbnail, displaySource } from "../src/site-content.mjs";
 
 export async function buildDisplayImages(works, root, dist) {
   await mkdir(new URL("art/display/", dist), { recursive: true });
+  await mkdir(new URL("art/thumbnails/", dist), { recursive: true });
   for (const [index, item] of works.entries()) {
     let source = sharp(fileURLToPath(new URL("public" + item.image, root))).autoOrient();
     if (item.imageDimensions) {
@@ -26,6 +27,8 @@ export async function buildDisplayImages(works, root, dist) {
     };
     const [small, large, backdrop] = await Promise.all([
       render(640, 81), render(1280, 86), index === 0 ? render(96, 70, true) : null,
+      source.clone().resize(160, 160, { fit: "cover" }).webp({ quality: 82 })
+        .toFile(fileURLToPath(new URL(cartThumbnail(item).slice(1), dist))),
     ]);
     item.displayImage = { small, large, backdrop };
   }
