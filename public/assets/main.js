@@ -1,11 +1,20 @@
 document.documentElement.classList.add("js");
 
 const header = document.querySelector(".site-header");
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+let scrollFrame = 0;
 function syncHeaderShape() {
+  scrollFrame = 0;
   header.classList.toggle("is-scrolled", window.scrollY > 0);
+  const distance = document.documentElement.scrollHeight - window.innerHeight;
+  header.style.setProperty("--page-progress", distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0);
 }
 syncHeaderShape();
-window.addEventListener("scroll", syncHeaderShape, { passive: true });
+function scheduleHeader() {
+  if (!scrollFrame) scrollFrame = requestAnimationFrame(syncHeaderShape);
+}
+window.addEventListener("scroll", scheduleHeader, { passive: true });
+window.addEventListener("resize", scheduleHeader, { passive: true });
 window.addEventListener("pageshow", syncHeaderShape);
 
 const menu = document.querySelector(".menu-toggle");
@@ -51,7 +60,13 @@ if (carousel) {
   const counter = carousel.querySelector("[data-carousel-counter]");
   const status = carousel.querySelector("[data-carousel-status]");
   const playback = carousel.querySelector("[data-carousel-playback]");
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedMotion = motionPreference;
+  const slideDuration = 4800;
+  const timeline = document.createElement("span");
+  timeline.className = "hero-timeline";
+  timeline.setAttribute("aria-hidden", "true");
+  carousel.querySelector(".hero-controls").append(timeline);
+  let progressAnimation;
   let current = 0;
   let touchStart;
   let timer;
@@ -83,8 +98,14 @@ if (carousel) {
 
   function scheduleNextPainting() {
     clearTimeout(timer);
+    progressAnimation?.cancel();
+    timeline.hidden = true;
     if (playing && inView && !mouseOverStage && !document.hidden) {
-      timer = setTimeout(() => showPainting(current + 1, false), 3200);
+      if (!reducedMotion.matches && timeline.animate) {
+        timeline.hidden = false;
+        progressAnimation = timeline.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: slideDuration, fill: "forwards" });
+      }
+      timer = setTimeout(() => showPainting(current + 1, false), slideDuration);
     }
   }
 
@@ -142,45 +163,79 @@ if (carousel) {
 
 const tiltEffects = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
 for (const item of document.querySelectorAll("[data-tilt]")) {
-  let bounds;
+  const surface = item.closest(".art-image, .hero-art") || item;
+  let active = false;
   let frame;
-  item.addEventListener("pointerenter", (event) => {
+  surface.addEventListener("pointerenter", (event) => {
     if (!tiltEffects.matches || event.pointerType === "touch") return;
-    bounds = item.getBoundingClientRect();
+    active = true;
     item.classList.add("is-moving");
   });
-  item.addEventListener("pointermove", (event) => {
-    if (!bounds || !tiltEffects.matches || event.pointerType === "touch") return;
-    const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
-    const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+  surface.addEventListener("pointermove", (event) => {
+    if (!active || !tiltEffects.matches || event.pointerType === "touch") return;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      item.style.setProperty("--tilt-x", (-(y - .5) * 11).toFixed(2) + "deg");
-      item.style.setProperty("--tilt-y", ((x - .5) * 11).toFixed(2) + "deg");
+      const bounds = surface.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+      const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+      item.style.setProperty("--tilt-x", (-(y - .5) * 10).toFixed(2) + "deg");
+      item.style.setProperty("--tilt-y", ((x - .5) * 12).toFixed(2) + "deg");
       item.style.setProperty("--light-x", (x * 100).toFixed(1) + "%");
       item.style.setProperty("--light-y", (y * 100).toFixed(1) + "%");
     });
   });
   function resetTilt() {
     cancelAnimationFrame(frame);
-    bounds = null;
+    active = false;
     item.classList.remove("is-moving");
     item.style.removeProperty("--tilt-x");
     item.style.removeProperty("--tilt-y");
   }
-  item.addEventListener("pointerleave", resetTilt);
-  item.addEventListener("pointercancel", resetTilt);
+  surface.addEventListener("pointerleave", resetTilt);
+  surface.addEventListener("pointercancel", resetTilt);
+  tiltEffects.addEventListener("change", resetTilt);
 }
 
-if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+const heroStage = document.querySelector(".hero-stage");
+if (heroStage) {
+  let lightFrame;
+  heroStage.addEventListener("pointermove", (event) => {
+    if (!tiltEffects.matches || event.pointerType === "touch") return;
+    cancelAnimationFrame(lightFrame);
+    lightFrame = requestAnimationFrame(() => {
+      const rect = heroStage.getBoundingClientRect();
+      heroStage.style.setProperty("--spot-x", `${Math.min(100, Math.max(0, (event.clientX - rect.left) / rect.width * 100))}%`);
+      heroStage.style.setProperty("--spot-y", `${Math.min(100, Math.max(0, (event.clientY - rect.top) / rect.height * 100))}%`);
+    });
+  });
+  const resetLight = () => {
+    cancelAnimationFrame(lightFrame);
+    heroStage.style.removeProperty("--spot-x");
+    heroStage.style.removeProperty("--spot-y");
+  };
+  heroStage.addEventListener("pointerleave", resetLight);
+  tiltEffects.addEventListener("change", resetLight);
+}
+
+if ("IntersectionObserver" in window && !motionPreference.matches) {
+  const targets = document.querySelectorAll("[data-reveal], .section-head, .artist-feature-copy, .artist-portrait, .artist-intro > div, .wall-feature-copy, .wall-feature .wall-scene, .page-intro, .detail-copy, .art-viewer, .artwork-next, .form-card, .side-panel, .empty-panel, .account-panel, .wall-visual, .wall-controls, .post-figure, .post-body > section, .footer-inner");
   const reveal = new IntersectionObserver((entries, observer) => {
+    let stagger = 0;
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      if (!entry.target.matches(":focus-within")) entry.target.classList.add("is-revealed");
+      if (!motionPreference.matches && !entry.target.matches(":focus-within")) {
+        entry.target.style.setProperty("--reveal-delay", `${Math.min(stagger++, 3) * 65}ms`);
+        entry.target.classList.add("is-revealed");
+      }
       observer.unobserve(entry.target);
     }
-  }, { threshold: .12 });
-  document.querySelectorAll("[data-reveal]").forEach((item) => reveal.observe(item));
+  }, { threshold: .08, rootMargin: "0px 0px -20px" });
+  for (const target of targets) {
+    if (target.closest('[data-page="studio"], dialog')) continue;
+    target.classList.add("motion-reveal");
+    reveal.observe(target);
+  }
 }
 
 for (const catalog of document.querySelectorAll("[data-catalog]")) {
@@ -191,7 +246,16 @@ for (const catalog of document.querySelectorAll("[data-catalog]")) {
     button.addEventListener("click", () => {
       const category = button.dataset.filter;
       for (const filter of filters) filter.setAttribute("aria-pressed", String(filter === button));
-      for (const card of cards) card.hidden = Boolean(category) && card.dataset.category !== category;
+      let index = 0;
+      for (const card of cards) {
+        const wasHidden = card.hidden;
+        card.hidden = Boolean(category) && card.dataset.category !== category;
+        if (!card.hidden && wasHidden && !motionPreference.matches && card.animate) {
+          card.animate([{ opacity: .4, translate: "0 9px" }, { opacity: 1, translate: "0 0" }], {
+            duration: 360, delay: Math.min(index++, 3) * 45, easing: "cubic-bezier(.22,.7,.25,1)", fill: "backwards"
+          });
+        }
+      }
       const count = cards.filter((card) => !card.hidden).length;
       status.textContent = count + (count === 1 ? " result shown." : " results shown.");
     });

@@ -462,6 +462,13 @@ for (const button of document.querySelectorAll("[data-add-artwork]")) {
       const link = node("a", "View cart");
       link.href = "/cart/";
       notice.append(link);
+      if (!message && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        button.classList.remove("cart-confirmed");
+        requestAnimationFrame(() => {
+          button.classList.add("cart-confirmed");
+          button.addEventListener("animationend", () => button.classList.remove("cart-confirmed"), { once: true });
+        });
+      }
     } catch (error) {
       notice.textContent = error.message;
     } finally {
