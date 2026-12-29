@@ -251,18 +251,21 @@ body[data-page="home"] { background: radial-gradient(ellipse at 50% 0%, #392d24,
 .filters button[aria-pressed="true"] { background: var(--copper); color: var(--accent-ink); border-color: var(--copper); }
 .preview-note { font-size: .9rem; color: var(--muted); margin: 0 0 1.1rem; }
 .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.5rem; }
-.art-link, .print-card { display: grid; align-content: start; height: 100%; padding: .7rem; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(145deg, #312922, var(--panel) 58%); box-shadow: var(--surface-shadow); transition: border-color .22s ease, box-shadow .26s ease; }
-.art-link { text-decoration: none; }
-.art-link:is(:hover, :focus-visible), .print-card:focus-within { border-color: var(--control-border); box-shadow: var(--artwork-shadow); }
+.art-card { display: flex; flex-direction: column; min-width: 0; padding: .7rem; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(145deg, #312922, var(--panel) 58%); box-shadow: var(--surface-shadow); transition: border-color .22s ease, box-shadow .26s ease; }
+.art-link { display: flex; flex: 1; flex-direction: column; min-width: 0; text-decoration: none; }
+.art-link > .art-image { flex-shrink: 0; }
+.art-link > .art-card-copy { flex: 1; }
+.art-card:is(:hover, :focus-within) { border-color: var(--control-border); box-shadow: var(--artwork-shadow); }
 .art-image { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; aspect-ratio: 1.06; padding: clamp(.75rem, 2.8vw, 1.65rem); border: 1px solid #b6a48b; border-radius: 6px; background: #f1e8db url("/assets/gallery-wall.webp") center / cover; }
 .art-mount { min-width: 0; min-height: 0; }
 .art-image img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(3px 6px 6px #34251747); }
 .art-image:has(.availability) { padding-top: clamp(2rem, 4.6vw, 3.15rem); }
 .availability { position: absolute; inset-inline-end: .65rem; top: .55rem; padding: .23rem .55rem; border: 1px solid #87654c; border-radius: 40px; color: var(--ink); background: #211d19ed; font-size: .7rem; font-weight: 700; }
 .art-card-copy { display: flex; align-items: start; justify-content: space-between; gap: .4rem 1rem; padding: .8rem .18rem .32rem; }
+.art-card-copy > div { min-width: 0; overflow-wrap: anywhere; }
 .art-card h3 { font-size: clamp(1.8rem, 2.6vw, 2.5rem); line-height: 1; }
 .art-card p { margin-top: .38rem; color: var(--muted); font-size: .88rem; }
-.art-price { flex: 0 0 auto; color: var(--copper); font-size: .78rem; align-self: center; font-weight: 700; text-align: end; }
+.art-price { flex: 0 0 auto; color: var(--copper); font-size: .78rem; align-self: flex-start; padding-top: .12rem; font-weight: 700; text-align: end; }
 .list-price { color: var(--muted); font-size: .88em; font-weight: 400; }
 .sale-rate { color: var(--copper); font-size: .8em; font-weight: 700; white-space: nowrap; }
 .art-price del, .art-price strong { display: block; }
@@ -270,7 +273,7 @@ body[data-page="home"] { background: radial-gradient(ellipse at 50% 0%, #392d24,
 .art-link:hover .art-price { text-decoration: underline; }
 .art-link:is(:hover, :focus-visible) .art-price span { transform: translate(2px, -2px); }
 .print-grid { margin-top: 1.1rem; }
-.print-card { scroll-margin-top: .75rem; }
+.print-card { display: grid; align-content: start; scroll-margin-top: .75rem; }
 .print-options { margin: .5rem 0 0; padding: 0 .18rem; list-style: none; }
 .print-options li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem .75rem; padding-block: .65rem; border-top: 1px solid var(--line); }
 .print-price { display: block; }
@@ -470,8 +473,9 @@ textarea { resize: vertical; min-height: 5rem; }
 .art-dialog img { object-fit: contain; width: auto; height: auto; max-height: calc(100vh - 115px); margin-inline: auto; }
 
 .studio-login { max-width: 30rem; }
-.art-cart-action { padding: 0 .7rem .8rem; }
-.art-cart-action .button { min-height: 42px; }
+.art-cart-action { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .5rem; margin-top: .65rem; padding: 0 .18rem .1rem; }
+.art-cart-action .button { min-height: 44px; padding-inline: .75rem; }
+.art-cart-action .cart-notice { margin-inline: 0; overflow-wrap: anywhere; }
 .cart-notice { display: inline-block; margin-inline: .45rem; color: var(--copper); font-size: .85rem; }
 [data-cart-items] { display: grid; gap: .8rem; max-width: 55rem; }
 .cart-line { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: .8rem; }
@@ -510,7 +514,7 @@ body:has(.whatsapp-float) .footer-bottom { padding-inline-end: 3rem; }
 
 @media (max-width: 1050px) {
   :root { --page-inset: 31px; }
-  .art-card-copy { flex-wrap: wrap; }
+  .art-card-copy { column-gap: .5rem; }
 }
 @media (max-width: 1280px) {
   :root { --header-height: 88px; --header-scrolled-height: 64px; }
@@ -559,14 +563,16 @@ body:has(.whatsapp-float) .footer-bottom { padding-inline-end: 3rem; }
   .header-inner { width: calc(100% - 16px); padding-inline: .85rem; }
   .home-secondary, .form-row { grid-template-columns: minmax(0, 1fr); }
   .gallery-grid, .post-grid { gap: .65rem; }
-  .art-link, .print-card { padding: .4rem; }
+  .art-card { padding: .4rem; }
   .art-image { padding: .45rem; }
   .art-image:has(.availability) { padding-top: 1.8rem; }
   .availability { top: .3rem; inset-inline-end: .3rem; padding: .1rem .35rem; }
   .art-card-copy { flex-direction: column; gap: .3rem; padding: .5rem .12rem .15rem; }
   .art-card h3 { font-size: clamp(1.25rem, 4.5vw, 1.65rem); }
   .art-card p { margin-top: .25rem; font-size: .8rem; line-height: 1.35; }
-  .art-price { align-self: flex-start; }
+  .art-price { align-self: flex-start; margin-top: auto; text-align: start; }
+  .art-cart-action { padding-inline: .12rem; }
+  .art-cart-action .button { padding-inline: .45rem; }
   .art-card-copy, .print-options { overflow-wrap: anywhere; }
   .print-options li { gap: .25rem; font-size: .85rem; }
   .print-options .button { padding-inline: .45rem; }
