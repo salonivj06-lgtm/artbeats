@@ -4,3 +4,14 @@ node_modules/
 .dev.vars*
 .env*
 !.dev.vars.example
+
+# Local-only artwork exports, planning documents, and temporary working files.
+/output/
+/outputs/
+/tmp/
+/Jaipur-Instagram.csv
+/Jaipur-Instagram.html
+/Jaipur.csv
+/Jaipur.html
+/scripts/pinterest-closeups.mjs
+/scripts/pinterest-pins.mjs
