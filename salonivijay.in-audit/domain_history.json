@@ -1,0 +1,16 @@
+﻿{
+  "domain": "salonivijay.in",
+  "whois_source": "fallback",
+  "created": "2026-12-10",
+  "updated": "2026-12-15",
+  "expires": "2029-12-10",
+  "registrar": "GoDaddy",
+  "years_registered": 0.06,
+  "notes": [
+    "supply --baseline-topic to enable shift detection"
+  ],
+  "current_topic": null,
+  "baseline_topic": null,
+  "topical_shift": null,
+  "risk": "unknown"
+}

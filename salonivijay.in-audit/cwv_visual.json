@@ -1,0 +1,1521 @@
+[
+  {
+    "name": "home_desktop",
+    "url": "https://salonivijay.in/",
+    "status": 200,
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "console_errors": [
+      "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' https://www.googletagmanager.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+    ],
+    "failed_requests": [
+      {
+        "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "failure": "csp"
+      },
+      {
+        "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-06XFF83792&gtm=45je6cg1v9328876728za208zd9328876728xf1&_p=1798877818396&gcd=13l3l3l3l1l1&npa=0&dma=0&are=1&cid=826384482.1798877827&frm=0&ngs=1&pscdl=noapi&rcb=19&sr=1440x900&uaa=x86&uab=64&uafvl=Chromium%3B148.0.7778.96%7CHeadlessChrome%3B148.0.7778.96%7CNot%252FA)Brand%3B99.0.0.0&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-gb&_s=1&tag_exp=115938466~115938469~120385422~121049589~125040403~125040411&sid=1798877827&sct=1&seg=0&dl=https%3A%2F%2Fsalonivijay.in%2F&dt=Art%20Beats%20by%20Saloni%20Vijay%20%7C%20Original%20Art%20%26%20Custom%20Paintings&en=page_view&_fv=1&_nsi=1&_ss=1&tfd=13382",
+        "failure": "net::ERR_ABORTED"
+      }
+    ],
+    "metrics": {
+      "cwv": {
+        "lcp": 4668,
+        "lcpEl": "H1",
+        "cls": 0.5169880350859405,
+        "inpProxy": null,
+        "fcp": 4668
+      },
+      "ttfb": 396,
+      "dcl": 4673,
+      "load": 8761,
+      "htmlTransfer": 8280,
+      "resourceCount": 26,
+      "totalTransfer": 1422372,
+      "totalDecoded": 1489647,
+      "byType": {
+        "script": {
+          "count": 7,
+          "transfer": 14245
+        },
+        "link": {
+          "count": 1,
+          "transfer": 13043
+        },
+        "img": {
+          "count": 13,
+          "transfer": 1313778
+        },
+        "css": {
+          "count": 3,
+          "transfer": 80992
+        },
+        "fetch": {
+          "count": 2,
+          "transfer": 314
+        }
+      },
+      "topResources": [
+        {
+          "name": "https://salonivijay.in/assets/saloni-vijay-portrait.jpg",
+          "type": "img",
+          "transfer": 290736,
+          "decoded": 290436,
+          "duration": 4122
+        },
+        {
+          "name": "https://salonivijay.in/art/display/garlands-of-gold-640-c9cbfee01c97.webp",
+          "type": "img",
+          "transfer": 212630,
+          "decoded": 212330,
+          "duration": 3305
+        },
+        {
+          "name": "https://salonivijay.in/art/display/hanuman-in-prayer-640-4c6150015ed5.webp",
+          "type": "img",
+          "transfer": 166660,
+          "decoded": 166360,
+          "duration": 2325
+        },
+        {
+          "name": "https://salonivijay.in/art/display/leaves-in-gold-640-849e3404e273.webp",
+          "type": "img",
+          "transfer": 140198,
+          "decoded": 139898,
+          "duration": 3117
+        },
+        {
+          "name": "https://salonivijay.in/art/display/across-the-desk-640-76b642f13de6.webp",
+          "type": "img",
+          "transfer": 125304,
+          "decoded": 125004,
+          "duration": 2799
+        },
+        {
+          "name": "https://salonivijay.in/art/display/a-turban-of-many-colours-640-4e53fea4e4b0.webp",
+          "type": "img",
+          "transfer": 123802,
+          "decoded": 123502,
+          "duration": 2599
+        },
+        {
+          "name": "https://salonivijay.in/art/display/into-the-blue-640-c7357cd3095a.webp",
+          "type": "img",
+          "transfer": 99966,
+          "decoded": 99666,
+          "duration": 2326
+        },
+        {
+          "name": "https://salonivijay.in/art/display/beneath-a-gilded-veil-640-1a5dda890f0e.webp",
+          "type": "img",
+          "transfer": 97360,
+          "decoded": 97060,
+          "duration": 876
+        }
+      ],
+      "overflowX": false,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "smallTargets": [
+        {
+          "tag": "A",
+          "text": "Artwork details \u2197",
+          "w": 105,
+          "h": 21
+        },
+        {
+          "tag": "A",
+          "text": "Ask a question \u2193",
+          "w": 127,
+          "h": 26
+        },
+        {
+          "tag": "INPUT",
+          "text": "",
+          "w": 18,
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "text": "salonivj06@gmail.com",
+          "w": 154,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "+91 82909 44789",
+          "w": 118,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "@art._beats._",
+          "w": 98,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "39, Nandani Heights, Shyam Nagar, Jaipur",
+          "w": 631,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "Gallery",
+          "w": 48,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "For Interior Designers",
+          "w": 145,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Commissions",
+          "w": 91,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Workshops",
+          "w": 75,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "About",
+          "w": 42,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Blog",
+          "w": 29,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Contact",
+          "w": 55,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "FAQ",
+          "w": 24,
+          "h": 21
+        }
+      ],
+      "h1Font": "\"Instrument Serif\", Georgia, serif 93.6px",
+      "bodyFont": "\"DM Sans\", \"Segoe UI\", sans-serif 16px",
+      "brokenImgs": [
+        {
+          "src": "https://salonivijay.in/assets/brand-mark.webp",
+          "natW": 256,
+          "natH": 256,
+          "renW": 64,
+          "renH": 64,
+          "alt": "",
+          "loading": "lazy",
+          "complete": false
+        }
+      ],
+      "oversizedImgs": [
+        {
+          "src": "https://salonivijay.in/assets/saloni-vijay-portrait.jpg",
+          "natW": 1080,
+          "natH": 1440,
+          "renW": 288,
+          "renH": 383,
+          "alt": "Saloni Vijay smiling in a burgundy dress.",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/art/display/beneath-a-gilded-veil-640-1a5dda890f0e.webp",
+          "natW": 640,
+          "natH": 640,
+          "renW": 215,
+          "renH": 215,
+          "alt": "",
+          "loading": "lazy",
+          "complete": true
+        }
+      ],
+      "imgCount": 20
+    },
+    "screenshot": "salonivijay.in-audit/screenshots/home_desktop.png"
+  },
+  {
+    "name": "home_mobile",
+    "url": "https://salonivijay.in/",
+    "status": 200,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "console_errors": [
+      "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' https://www.googletagmanager.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+    ],
+    "failed_requests": [
+      {
+        "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "failure": "csp"
+      },
+      {
+        "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-06XFF83792&gtm=45je6cg1v9328876728za208zd9328876728xf1&_p=1798877835359&gcd=13l3l3l3l1l1&npa=0&dma=0&are=1&cid=1111453038.1798877842&frm=0&ngs=1&pscdl=noapi&rcb=6&sr=390x844&uaa=x86&uab=64&uafvl=Chromium%3B148.0.7778.96%7CHeadlessChrome%3B148.0.7778.96%7CNot%252FA)Brand%3B99.0.0.0&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-gb&_s=1&tag_exp=115938465~115938468~120385423~121049589~124411064~124896444~125040403~125040411&sid=1798877841&sct=1&seg=0&dl=https%3A%2F%2Fsalonivijay.in%2F&dt=Art%20Beats%20by%20Saloni%20Vijay%20%7C%20Original%20Art%20%26%20Custom%20Paintings&en=page_view&_fv=1&_nsi=1&_ss=1&tfd=9871",
+        "failure": "net::ERR_ABORTED"
+      }
+    ],
+    "metrics": {
+      "cwv": {
+        "lcp": 3112,
+        "lcpEl": "DIV.hero-art [gallery-wall.webp]",
+        "cls": 0.32871674362313996,
+        "inpProxy": null,
+        "fcp": 2496
+      },
+      "ttfb": 514,
+      "dcl": 3299,
+      "load": 6726,
+      "htmlTransfer": 8279,
+      "resourceCount": 27,
+      "totalTransfer": 1506488,
+      "totalDecoded": 1573463,
+      "byType": {
+        "script": {
+          "count": 7,
+          "transfer": 14245
+        },
+        "link": {
+          "count": 1,
+          "transfer": 13043
+        },
+        "img": {
+          "count": 14,
+          "transfer": 1397894
+        },
+        "css": {
+          "count": 3,
+          "transfer": 80992
+        },
+        "fetch": {
+          "count": 2,
+          "transfer": 314
+        }
+      },
+      "topResources": [
+        {
+          "name": "https://salonivijay.in/assets/saloni-vijay-portrait.jpg",
+          "type": "img",
+          "transfer": 290736,
+          "decoded": 290436,
+          "duration": 4240
+        },
+        {
+          "name": "https://salonivijay.in/art/display/garlands-of-gold-640-c9cbfee01c97.webp",
+          "type": "img",
+          "transfer": 212630,
+          "decoded": 212330,
+          "duration": 2187
+        },
+        {
+          "name": "https://salonivijay.in/art/display/hanuman-in-prayer-640-4c6150015ed5.webp",
+          "type": "img",
+          "transfer": 166660,
+          "decoded": 166360,
+          "duration": 3508
+        },
+        {
+          "name": "https://salonivijay.in/art/display/leaves-in-gold-640-849e3404e273.webp",
+          "type": "img",
+          "transfer": 140198,
+          "decoded": 139898,
+          "duration": 3398
+        },
+        {
+          "name": "https://salonivijay.in/art/display/across-the-desk-640-76b642f13de6.webp",
+          "type": "img",
+          "transfer": 125304,
+          "decoded": 125004,
+          "duration": 4034
+        },
+        {
+          "name": "https://salonivijay.in/art/display/a-turban-of-many-colours-640-4e53fea4e4b0.webp",
+          "type": "img",
+          "transfer": 123802,
+          "decoded": 123502,
+          "duration": 3171
+        },
+        {
+          "name": "https://salonivijay.in/art/display/into-the-blue-640-c7357cd3095a.webp",
+          "type": "img",
+          "transfer": 99966,
+          "decoded": 99666,
+          "duration": 4034
+        },
+        {
+          "name": "https://salonivijay.in/art/display/beneath-a-gilded-veil-640-1a5dda890f0e.webp",
+          "type": "img",
+          "transfer": 97360,
+          "decoded": 97060,
+          "duration": 1654
+        }
+      ],
+      "overflowX": false,
+      "scrollW": 390,
+      "innerW": 390,
+      "smallTargets": [
+        {
+          "tag": "A",
+          "text": "Artwork details \u2197",
+          "w": 105,
+          "h": 21
+        },
+        {
+          "tag": "A",
+          "text": "Ask a question \u2193",
+          "w": 127,
+          "h": 26
+        },
+        {
+          "tag": "INPUT",
+          "text": "",
+          "w": 18,
+          "h": 18
+        },
+        {
+          "tag": "A",
+          "text": "salonivj06@gmail.com",
+          "w": 154,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "+91 82909 44789",
+          "w": 118,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "@art._beats._",
+          "w": 98,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "Gallery",
+          "w": 48,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "For Interior Designers",
+          "w": 145,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Commissions",
+          "w": 91,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Workshops",
+          "w": 75,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "About",
+          "w": 42,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Blog",
+          "w": 29,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Contact",
+          "w": 55,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "FAQ",
+          "w": 24,
+          "h": 21
+        },
+        {
+          "tag": "A",
+          "text": "Privacy",
+          "w": 44,
+          "h": 21
+        }
+      ],
+      "h1Font": "\"Instrument Serif\", Georgia, serif 50.4px",
+      "bodyFont": "\"DM Sans\", \"Segoe UI\", sans-serif 16px",
+      "brokenImgs": [
+        {
+          "src": "https://salonivijay.in/art/display/beneath-a-gilded-veil-640-1a5dda890f0e.webp",
+          "natW": 640,
+          "natH": 640,
+          "renW": 109,
+          "renH": 109,
+          "alt": "",
+          "loading": "lazy",
+          "complete": false
+        },
+        {
+          "src": "https://salonivijay.in/assets/brand-mark.webp",
+          "natW": 256,
+          "natH": 256,
+          "renW": 64,
+          "renH": 64,
+          "alt": "",
+          "loading": "lazy",
+          "complete": false
+        }
+      ],
+      "oversizedImgs": [
+        {
+          "src": "https://salonivijay.in/art/display/beneath-a-gilded-veil-640-1a5dda890f0e.webp",
+          "natW": 640,
+          "natH": 640,
+          "renW": 144,
+          "renH": 113,
+          "alt": "Monochrome portrait with a raised gold and silver-grey veil ",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/art/display/in-good-stripes-640-c18165014239.webp",
+          "natW": 640,
+          "natH": 320,
+          "renW": 144,
+          "renH": 113,
+          "alt": "Two figures in black wide-brimmed hats and contrasting black",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/art/display/a-turban-of-many-colours-640-4e53fea4e4b0.webp",
+          "natW": 640,
+          "natH": 640,
+          "renW": 144,
+          "renH": 113,
+          "alt": "Monochrome portrait of a man wearing a brightly striped mult",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/art/display/leaves-in-gold-640-849e3404e273.webp",
+          "natW": 640,
+          "natH": 640,
+          "renW": 144,
+          "renH": 113,
+          "alt": "Overlapping grey and silver leaves with textured veins and g",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/art/display/garlands-of-gold-640-c9cbfee01c97.webp",
+          "natW": 640,
+          "natH": 960,
+          "renW": 144,
+          "renH": 113,
+          "alt": "Devotional portrait under a golden arch, surrounded by colou",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/art/display/hanuman-in-prayer-640-4c6150015ed5.webp",
+          "natW": 640,
+          "natH": 768,
+          "renW": 144,
+          "renH": 113,
+          "alt": "Hanuman with bowed head and folded hands beside pink blossom",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/art/display/where-the-land-folds-640-6d02e5ff0f99.webp",
+          "natW": 640,
+          "natH": 320,
+          "renW": 144,
+          "renH": 113,
+          "alt": "Wide textured abstract painting with bands of ivory, taupe a",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/art/display/into-the-blue-640-c7357cd3095a.webp",
+          "natW": 640,
+          "natH": 854,
+          "renW": 144,
+          "renH": 113,
+          "alt": "Layers of swirling blue texture surround a small golden-brow",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/art/display/across-the-desk-640-76b642f13de6.webp",
+          "natW": 640,
+          "natH": 640,
+          "renW": 144,
+          "renH": 113,
+          "alt": "Two chartered accountants at a desk under the painted words ",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/assets/saloni-vijay-portrait.jpg",
+          "natW": 1080,
+          "natH": 1440,
+          "renW": 304,
+          "renH": 405,
+          "alt": "Saloni Vijay smiling in a burgundy dress.",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/assets/gallery-wall.webp",
+          "natW": 900,
+          "natH": 600,
+          "renW": 358,
+          "renH": 238,
+          "alt": "",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/art/display/beneath-a-gilded-veil-640-1a5dda890f0e.webp",
+          "natW": 640,
+          "natH": 640,
+          "renW": 109,
+          "renH": 109,
+          "alt": "",
+          "loading": "lazy",
+          "complete": false
+        }
+      ],
+      "imgCount": 20
+    },
+    "screenshot": "salonivijay.in-audit/screenshots/home_mobile.png"
+  },
+  {
+    "name": "artwork_desktop",
+    "url": "https://salonivijay.in/artwork/beneath-a-gilded-veil/",
+    "status": 200,
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "console_errors": [
+      "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' https://www.googletagmanager.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+    ],
+    "failed_requests": [
+      {
+        "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "failure": "csp"
+      },
+      {
+        "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-06XFF83792&gtm=45je6cg1v9328876728za208zd9328876728xf1&_p=1798877848049&gcd=13l3l3l3l1l1&npa=0&dma=0&are=1&cid=1193817512.1798877851&frm=0&ngs=1&pscdl=noapi&rcb=5&sr=1440x900&uaa=x86&uab=64&uafvl=Chromium%3B148.0.7778.96%7CHeadlessChrome%3B148.0.7778.96%7CNot%252FA)Brand%3B99.0.0.0&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-gb&_s=1&tag_exp=115616985~115938465~115938469~120385423~121049589~124411063~125040403~125040411&sid=1798877851&sct=1&seg=0&dl=https%3A%2F%2Fsalonivijay.in%2Fartwork%2Fbeneath-a-gilded-veil%2F&dt=Beneath%20a%20Gilded%20Veil%20%7C%20Art%20Beats%20by%20Saloni%20Vijay&en=page_view&_fv=1&_nsi=1&_ss=1&tfd=5600",
+        "failure": "net::ERR_ABORTED"
+      }
+    ],
+    "metrics": {
+      "cwv": {
+        "lcp": 2588,
+        "lcpEl": "IMG [beneath-a-gilded-veil-640-1a5dda890f0e.webp]",
+        "cls": 0.0011382719565811471,
+        "inpProxy": null,
+        "fcp": 2196
+      },
+      "ttfb": 527,
+      "dcl": 2569,
+      "load": 2936,
+      "htmlTransfer": 4981,
+      "resourceCount": 17,
+      "totalTransfer": 226570,
+      "totalDecoded": 297721,
+      "byType": {
+        "script": {
+          "count": 8,
+          "transfer": 15187
+        },
+        "link": {
+          "count": 1,
+          "transfer": 13043
+        },
+        "img": {
+          "count": 2,
+          "transfer": 114478
+        },
+        "css": {
+          "count": 4,
+          "transfer": 83548
+        },
+        "fetch": {
+          "count": 2,
+          "transfer": 314
+        }
+      },
+      "topResources": [
+        {
+          "name": "https://salonivijay.in/art/display/beneath-a-gilded-veil-640-1a5dda890f0e.webp",
+          "type": "img",
+          "transfer": 97360,
+          "decoded": 97060,
+          "duration": 1175
+        },
+        {
+          "name": "https://salonivijay.in/assets/fonts/dm-sans-v17.woff2",
+          "type": "css",
+          "transfer": 37232,
+          "decoded": 36932,
+          "duration": 674
+        },
+        {
+          "name": "https://salonivijay.in/assets/fonts/instrument-serif-italic-v5.woff2",
+          "type": "css",
+          "transfer": 22428,
+          "decoded": 22128,
+          "duration": 718
+        },
+        {
+          "name": "https://salonivijay.in/assets/fonts/instrument-serif-v5.woff2",
+          "type": "css",
+          "transfer": 21332,
+          "decoded": 21032,
+          "duration": 592
+        },
+        {
+          "name": "https://salonivijay.in/assets/brand-mark.webp",
+          "type": "img",
+          "transfer": 17118,
+          "decoded": 16818,
+          "duration": 1503
+        },
+        {
+          "name": "https://salonivijay.in/assets/style.css?v=f77d2718a370",
+          "type": "link",
+          "transfer": 13043,
+          "decoded": 55174,
+          "duration": 727
+        },
+        {
+          "name": "https://salonivijay.in/assets/main.js?v=f77d2718a370",
+          "type": "script",
+          "transfer": 6911,
+          "decoded": 23057,
+          "duration": 709
+        },
+        {
+          "name": "https://salonivijay.in/assets/cart.js?v=f77d2718a370",
+          "type": "script",
+          "transfer": 5790,
+          "decoded": 19562,
+          "duration": 1178
+        }
+      ],
+      "overflowX": false,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "smallTargets": [
+        {
+          "tag": "A",
+          "text": "Back to the gallery",
+          "w": 129,
+          "h": 23
+        },
+        {
+          "tag": "A",
+          "text": "salonivj06@gmail.com",
+          "w": 154,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "+91 82909 44789",
+          "w": 118,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "@art._beats._",
+          "w": 98,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "39, Nandani Heights, Shyam Nagar, Jaipur",
+          "w": 631,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "Gallery",
+          "w": 48,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "For Interior Designers",
+          "w": 145,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Commissions",
+          "w": 91,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Workshops",
+          "w": 75,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "About",
+          "w": 42,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Blog",
+          "w": 29,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Contact",
+          "w": 55,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "FAQ",
+          "w": 24,
+          "h": 21
+        },
+        {
+          "tag": "A",
+          "text": "Privacy",
+          "w": 44,
+          "h": 21
+        }
+      ],
+      "h1Font": "\"Instrument Serif\", Georgia, serif 112px",
+      "bodyFont": "\"DM Sans\", \"Segoe UI\", sans-serif 16px",
+      "brokenImgs": [
+        {
+          "src": "https://salonivijay.in/art/display/beneath-a-gilded-veil-640-1a5dda890f0e.webp",
+          "natW": 550,
+          "natH": 550,
+          "renW": 0,
+          "renH": 0,
+          "alt": "Monochrome portrait with a raised gold and silver-grey veil ",
+          "loading": "lazy",
+          "complete": false
+        },
+        {
+          "src": "",
+          "natW": 0,
+          "natH": 0,
+          "renW": 0,
+          "renH": 0,
+          "alt": "Monochrome portrait with a raised gold and silver-grey veil ",
+          "loading": "auto",
+          "complete": true
+        }
+      ],
+      "oversizedImgs": [],
+      "imgCount": 5
+    },
+    "screenshot": "salonivijay.in-audit/screenshots/artwork_desktop.png"
+  },
+  {
+    "name": "artwork_mobile",
+    "url": "https://salonivijay.in/artwork/beneath-a-gilded-veil/",
+    "status": 200,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "console_errors": [
+      "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' https://www.googletagmanager.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+    ],
+    "failed_requests": [
+      {
+        "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "failure": "csp"
+      },
+      {
+        "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-06XFF83792&gtm=45je6cg1v9328876728za208zd9328876728xf1&_p=1798877862537&gcd=13l3l3l3l1l1&npa=0&dma=0&are=1&cid=907418766.1798877866&frm=0&ngs=1&pscdl=noapi&rcb=13&sr=390x844&uaa=x86&uab=64&uafvl=Chromium%3B148.0.7778.96%7CHeadlessChrome%3B148.0.7778.96%7CNot%252FA)Brand%3B99.0.0.0&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-gb&_s=1&tag_exp=115616986~115938465~115938468~119860443~120385422~121049589~124411064~125040403~125040411&sid=1798877865&sct=1&seg=0&dl=https%3A%2F%2Fsalonivijay.in%2Fartwork%2Fbeneath-a-gilded-veil%2F&dt=Beneath%20a%20Gilded%20Veil%20%7C%20Art%20Beats%20by%20Saloni%20Vijay&en=page_view&_fv=1&_nsi=1&_ss=1&tfd=10972",
+        "failure": "net::ERR_ABORTED"
+      }
+    ],
+    "metrics": {
+      "cwv": {
+        "lcp": 3572,
+        "lcpEl": "DIV.art-viewer [gallery-wall.webp]",
+        "cls": 0.14502895902733023,
+        "inpProxy": null,
+        "fcp": 2740
+      },
+      "ttfb": 550,
+      "dcl": 7634,
+      "load": 8900,
+      "htmlTransfer": 4981,
+      "resourceCount": 17,
+      "totalTransfer": 505774,
+      "totalDecoded": 576925,
+      "byType": {
+        "script": {
+          "count": 8,
+          "transfer": 15187
+        },
+        "link": {
+          "count": 1,
+          "transfer": 13043
+        },
+        "img": {
+          "count": 2,
+          "transfer": 393682
+        },
+        "css": {
+          "count": 4,
+          "transfer": 83548
+        },
+        "fetch": {
+          "count": 2,
+          "transfer": 314
+        }
+      },
+      "topResources": [
+        {
+          "name": "https://salonivijay.in/art/display/beneath-a-gilded-veil-1280-89f124a3ca1d.webp",
+          "type": "img",
+          "transfer": 376564,
+          "decoded": 376264,
+          "duration": 7925
+        },
+        {
+          "name": "https://salonivijay.in/assets/fonts/dm-sans-v17.woff2",
+          "type": "css",
+          "transfer": 37232,
+          "decoded": 36932,
+          "duration": 911
+        },
+        {
+          "name": "https://salonivijay.in/assets/fonts/instrument-serif-italic-v5.woff2",
+          "type": "css",
+          "transfer": 22428,
+          "decoded": 22128,
+          "duration": 792
+        },
+        {
+          "name": "https://salonivijay.in/assets/fonts/instrument-serif-v5.woff2",
+          "type": "css",
+          "transfer": 21332,
+          "decoded": 21032,
+          "duration": 1901
+        },
+        {
+          "name": "https://salonivijay.in/assets/brand-mark.webp",
+          "type": "img",
+          "transfer": 17118,
+          "decoded": 16818,
+          "duration": 2630
+        },
+        {
+          "name": "https://salonivijay.in/assets/style.css?v=f77d2718a370",
+          "type": "link",
+          "transfer": 13043,
+          "decoded": 55174,
+          "duration": 1651
+        },
+        {
+          "name": "https://salonivijay.in/assets/main.js?v=f77d2718a370",
+          "type": "script",
+          "transfer": 6911,
+          "decoded": 23057,
+          "duration": 3556
+        },
+        {
+          "name": "https://salonivijay.in/assets/cart.js?v=f77d2718a370",
+          "type": "script",
+          "transfer": 5790,
+          "decoded": 19562,
+          "duration": 3554
+        }
+      ],
+      "overflowX": false,
+      "scrollW": 390,
+      "innerW": 390,
+      "smallTargets": [
+        {
+          "tag": "A",
+          "text": "Back to the gallery",
+          "w": 129,
+          "h": 23
+        },
+        {
+          "tag": "A",
+          "text": "salonivj06@gmail.com",
+          "w": 154,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "+91 82909 44789",
+          "w": 118,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "@art._beats._",
+          "w": 98,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "Gallery",
+          "w": 48,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "For Interior Designers",
+          "w": 145,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Commissions",
+          "w": 91,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Workshops",
+          "w": 75,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "About",
+          "w": 42,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Blog",
+          "w": 29,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Contact",
+          "w": 55,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "FAQ",
+          "w": 24,
+          "h": 21
+        },
+        {
+          "tag": "A",
+          "text": "Privacy",
+          "w": 44,
+          "h": 21
+        }
+      ],
+      "h1Font": "\"Instrument Serif\", Georgia, serif 58.5px",
+      "bodyFont": "\"DM Sans\", \"Segoe UI\", sans-serif 16px",
+      "brokenImgs": [
+        {
+          "src": "https://salonivijay.in/art/display/beneath-a-gilded-veil-1280-89f124a3ca1d.webp",
+          "natW": 327,
+          "natH": 327,
+          "renW": 0,
+          "renH": 0,
+          "alt": "Monochrome portrait with a raised gold and silver-grey veil ",
+          "loading": "lazy",
+          "complete": false
+        },
+        {
+          "src": "",
+          "natW": 0,
+          "natH": 0,
+          "renW": 0,
+          "renH": 0,
+          "alt": "Monochrome portrait with a raised gold and silver-grey veil ",
+          "loading": "auto",
+          "complete": true
+        }
+      ],
+      "oversizedImgs": [],
+      "imgCount": 5
+    },
+    "screenshot": "salonivijay.in-audit/screenshots/artwork_mobile.png"
+  },
+  {
+    "name": "commissions_mobile",
+    "url": "https://salonivijay.in/commissions/",
+    "status": 200,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "console_errors": [
+      "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' https://www.googletagmanager.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+    ],
+    "failed_requests": [
+      {
+        "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "failure": "csp"
+      },
+      {
+        "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-06XFF83792&gtm=45je6cg1v9328876728za208zd9328876728xf1&_p=1798877870627&gcd=13l3l3l3l1l1&npa=0&dma=0&are=1&cid=1926376146.1798877873&frm=0&ngs=1&pscdl=noapi&rcb=2&sr=390x844&uaa=x86&uab=64&uafvl=Chromium%3B148.0.7778.96%7CHeadlessChrome%3B148.0.7778.96%7CNot%252FA)Brand%3B99.0.0.0&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-gb&_s=1&tag_exp=115938466~115938468~119205317~120385423~121049589~124896445~125040403~125040411&sid=1798877873&sct=1&seg=0&dl=https%3A%2F%2Fsalonivijay.in%2Fcommissions%2F&dt=Custom%20Painting%20Commissions%20%7C%20Art%20Beats%20by%20Saloni%20Vijay&en=page_view&_fv=1&_nsi=1&_ss=1&tfd=4029",
+        "failure": "net::ERR_ABORTED"
+      }
+    ],
+    "metrics": {
+      "cwv": {
+        "lcp": 1624,
+        "lcpEl": "H1",
+        "cls": 0.000899100338129111,
+        "inpProxy": null,
+        "fcp": 1624
+      },
+      "ttfb": 474,
+      "dcl": 1629,
+      "load": 2703,
+      "htmlTransfer": 4806,
+      "resourceCount": 17,
+      "totalTransfer": 369480,
+      "totalDecoded": 439455,
+      "byType": {
+        "script": {
+          "count": 7,
+          "transfer": 14245
+        },
+        "link": {
+          "count": 1,
+          "transfer": 13043
+        },
+        "img": {
+          "count": 4,
+          "transfer": 260886
+        },
+        "css": {
+          "count": 3,
+          "transfer": 80992
+        },
+        "fetch": {
+          "count": 2,
+          "transfer": 314
+        }
+      },
+      "topResources": [
+        {
+          "name": "https://salonivijay.in/art/display/a-turban-of-many-colours-640-4e53fea4e4b0.webp",
+          "type": "img",
+          "transfer": 123802,
+          "decoded": 123502,
+          "duration": 1078
+        },
+        {
+          "name": "https://salonivijay.in/art/display/beneath-a-gilded-veil-640-1a5dda890f0e.webp",
+          "type": "img",
+          "transfer": 97360,
+          "decoded": 97060,
+          "duration": 1080
+        },
+        {
+          "name": "https://salonivijay.in/assets/fonts/dm-sans-v17.woff2",
+          "type": "css",
+          "transfer": 37232,
+          "decoded": 36932,
+          "duration": 373
+        },
+        {
+          "name": "https://salonivijay.in/art/display/in-good-stripes-640-c18165014239.webp",
+          "type": "img",
+          "transfer": 22606,
+          "decoded": 22306,
+          "duration": 670
+        },
+        {
+          "name": "https://salonivijay.in/assets/fonts/instrument-serif-italic-v5.woff2",
+          "type": "css",
+          "transfer": 22428,
+          "decoded": 22128,
+          "duration": 1170
+        },
+        {
+          "name": "https://salonivijay.in/assets/fonts/instrument-serif-v5.woff2",
+          "type": "css",
+          "transfer": 21332,
+          "decoded": 21032,
+          "duration": 378
+        },
+        {
+          "name": "https://salonivijay.in/assets/brand-mark.webp",
+          "type": "img",
+          "transfer": 17118,
+          "decoded": 16818,
+          "duration": 615
+        },
+        {
+          "name": "https://salonivijay.in/assets/style.css?v=f77d2718a370",
+          "type": "link",
+          "transfer": 13043,
+          "decoded": 55174,
+          "duration": 430
+        }
+      ],
+      "overflowX": false,
+      "scrollW": 390,
+      "innerW": 390,
+      "smallTargets": [
+        {
+          "tag": "A",
+          "text": "salonivj06@gmail.com",
+          "w": 154,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "+91 82909 44789",
+          "w": 118,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "@art._beats._",
+          "w": 98,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "Gallery",
+          "w": 48,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "For Interior Designers",
+          "w": 145,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Commissions",
+          "w": 91,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Workshops",
+          "w": 75,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "About",
+          "w": 42,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Blog",
+          "w": 29,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Contact",
+          "w": 55,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "FAQ",
+          "w": 24,
+          "h": 21
+        },
+        {
+          "tag": "A",
+          "text": "Privacy",
+          "w": 44,
+          "h": 21
+        }
+      ],
+      "h1Font": "\"Instrument Serif\", Georgia, serif 58.5px",
+      "bodyFont": "\"DM Sans\", \"Segoe UI\", sans-serif 16px",
+      "brokenImgs": [],
+      "oversizedImgs": [
+        {
+          "src": "https://salonivijay.in/art/display/beneath-a-gilded-veil-640-1a5dda890f0e.webp",
+          "natW": 640,
+          "natH": 640,
+          "renW": 89,
+          "renH": 89,
+          "alt": "",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/art/display/in-good-stripes-640-c18165014239.webp",
+          "natW": 640,
+          "natH": 320,
+          "renW": 89,
+          "renH": 89,
+          "alt": "",
+          "loading": "lazy",
+          "complete": true
+        },
+        {
+          "src": "https://salonivijay.in/art/display/a-turban-of-many-colours-640-4e53fea4e4b0.webp",
+          "natW": 640,
+          "natH": 640,
+          "renW": 89,
+          "renH": 89,
+          "alt": "",
+          "loading": "lazy",
+          "complete": true
+        }
+      ],
+      "imgCount": 5
+    },
+    "screenshot": "salonivijay.in-audit/screenshots/commissions_mobile.png"
+  },
+  {
+    "name": "blog_post_desktop",
+    "url": "https://salonivijay.in/blog/choosing-a-painting-for-your-space/",
+    "status": 200,
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "console_errors": [
+      "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self' https://www.googletagmanager.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+    ],
+    "failed_requests": [
+      {
+        "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "failure": "csp"
+      },
+      {
+        "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-06XFF83792&gtm=45je6cg1h1v9328876728za208zd9328876728xf1&_p=1798877876712&gcd=13l3l3l3l1l1&npa=0&dma=0&are=1&cid=464319787.1798877879&frm=0&ngs=1&pscdl=noapi&rcb=12&sr=1440x900&uaa=x86&uab=64&uafvl=Chromium%3B148.0.7778.96%7CHeadlessChrome%3B148.0.7778.96%7CNot%252FA)Brand%3B99.0.0.0&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-gb&_s=1&tag_exp=115938466~115938468~120385423~121049589~125040403~125040411&sid=1798877878&sct=1&seg=0&dl=https%3A%2F%2Fsalonivijay.in%2Fblog%2Fchoosing-a-painting-for-your-space%2F&dt=Choosing%20a%20painting%20for%20your%20space%20%7C%20Art%20Beats%20by%20Saloni%20Vijay&en=page_view&_fv=1&_nsi=1&_ss=1&tfd=3166",
+        "failure": "net::ERR_ABORTED"
+      }
+    ],
+    "metrics": {
+      "cwv": {
+        "lcp": 1212,
+        "lcpEl": "H1",
+        "cls": 0.003296593216842421,
+        "inpProxy": null,
+        "fcp": 1212
+      },
+      "ttfb": 263,
+      "dcl": 1205,
+      "load": 1877,
+      "htmlTransfer": 4052,
+      "resourceCount": 14,
+      "totalTransfer": 125712,
+      "totalDecoded": 196587,
+      "byType": {
+        "script": {
+          "count": 7,
+          "transfer": 14245
+        },
+        "link": {
+          "count": 1,
+          "transfer": 13043
+        },
+        "img": {
+          "count": 1,
+          "transfer": 17118
+        },
+        "css": {
+          "count": 3,
+          "transfer": 80992
+        },
+        "fetch": {
+          "count": 2,
+          "transfer": 314
+        }
+      },
+      "topResources": [
+        {
+          "name": "https://salonivijay.in/assets/fonts/dm-sans-v17.woff2",
+          "type": "css",
+          "transfer": 37232,
+          "decoded": 36932,
+          "duration": 701
+        },
+        {
+          "name": "https://salonivijay.in/assets/fonts/instrument-serif-italic-v5.woff2",
+          "type": "css",
+          "transfer": 22428,
+          "decoded": 22128,
+          "duration": 372
+        },
+        {
+          "name": "https://salonivijay.in/assets/fonts/instrument-serif-v5.woff2",
+          "type": "css",
+          "transfer": 21332,
+          "decoded": 21032,
+          "duration": 371
+        },
+        {
+          "name": "https://salonivijay.in/assets/brand-mark.webp",
+          "type": "img",
+          "transfer": 17118,
+          "decoded": 16818,
+          "duration": 877
+        },
+        {
+          "name": "https://salonivijay.in/assets/style.css?v=f77d2718a370",
+          "type": "link",
+          "transfer": 13043,
+          "decoded": 55174,
+          "duration": 157
+        },
+        {
+          "name": "https://salonivijay.in/assets/main.js?v=f77d2718a370",
+          "type": "script",
+          "transfer": 6911,
+          "decoded": 23057,
+          "duration": 213
+        },
+        {
+          "name": "https://salonivijay.in/assets/cart.js?v=f77d2718a370",
+          "type": "script",
+          "transfer": 5790,
+          "decoded": 19562,
+          "duration": 159
+        },
+        {
+          "name": "https://salonivijay.in/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js",
+          "type": "script",
+          "transfer": 911,
+          "decoded": 1239,
+          "duration": 109
+        }
+      ],
+      "overflowX": false,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "smallTargets": [
+        {
+          "tag": "A",
+          "text": "Back to the blog",
+          "w": 112,
+          "h": 23
+        },
+        {
+          "tag": "A",
+          "text": "salonivj06@gmail.com",
+          "w": 154,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "+91 82909 44789",
+          "w": 118,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "@art._beats._",
+          "w": 98,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "39, Nandani Heights, Shyam Nagar, Jaipur",
+          "w": 631,
+          "h": 24
+        },
+        {
+          "tag": "A",
+          "text": "Gallery",
+          "w": 48,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "For Interior Designers",
+          "w": 145,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Commissions",
+          "w": 91,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Workshops",
+          "w": 75,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "About",
+          "w": 42,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Blog",
+          "w": 29,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "Contact",
+          "w": 55,
+          "h": 22
+        },
+        {
+          "tag": "A",
+          "text": "FAQ",
+          "w": 24,
+          "h": 21
+        },
+        {
+          "tag": "A",
+          "text": "Privacy",
+          "w": 44,
+          "h": 21
+        }
+      ],
+      "h1Font": "\"Instrument Serif\", Georgia, serif 96px",
+      "bodyFont": "\"DM Sans\", \"Segoe UI\", sans-serif 16px",
+      "brokenImgs": [],
+      "oversizedImgs": [],
+      "imgCount": 2
+    },
+    "screenshot": "salonivijay.in-audit/screenshots/blog_post_desktop.png"
+  }
+]

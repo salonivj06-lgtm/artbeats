@@ -1,0 +1,308 @@
+{
+  "summary": {
+    "health_score": 58,
+    "business_type": "Hybrid Art Studio / E-commerce / Local Service (Jaipur, India)",
+    "top_findings": [
+      "Severe CLS = 0.517 (desktop) and 0.329 (mobile) \u2014 threshold is \u2264 0.10. PerformanceObserver confirms shifts come from FIGURE.hero-slide animating layout properties (left, width) during carousel auto-advance.",
+      "Visual bug confirmed in home_mobile.png: landscape slide ('In Good Stripes') overflows off the left edge and clips right into the next slide ('A Turban of Many Colours'), truncating both artwork titles.",
+      "BOTH published blog posts have NO cover image rendered in body AND fall back to 608\u00d7608 logo.png (400 KB) for og:image / twitter:image. Root cause: coverArtwork references 'wild-bloom' and 'quiet-in-rose', which have status='preview' and get stripped by visibleCatalog().",
+      "CSP console error on EVERY page tested (6/6 Playwright runs): Cloudflare auto-injects `static.cloudflareinsights.com/beacon.min.js`, which is blocked by `script-src 'self' https://www.googletagmanager.com`.",
+      "Missing `Strict-Transport-Security` (HSTS) response header on all pages (confirmed on /, /about/, /artwork/*/, /view-on-your-wall/)."
+    ],
+    "quick_wins": [
+      "1. Fix blog coverArtwork ('wild-bloom'/'quiet-in-rose' \u2192 live originals) [SEO-03] \u2014 10 min",
+      "2. Fix mobile hero landscape clipping + left/width CLS transition [SEO-01, SEO-02] \u2014 1\u20132 hrs",
+      "3. Preload self-hosted fonts + disable CF Web Analytics CSP conflict + add HSTS [SEO-04, 05, 06] \u2014 30 min",
+      "4. Trim all 9 artwork metas \u2264155 chars, fix 2 blog titles \u226460 chars, expand 4 short metas [SEO-08, 09, 26] \u2014 1 hr",
+      "5. Verify GSC + Bing Webmaster + submit sitemap + add ArtGallery/LocalBusiness schema [SEO-10, 27] \u2014 45 min"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 68,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "SEO-04: All public pages",
+          "severity": "High",
+          "description": "CSP console error on EVERY page tested (6/6 Playwright runs): Cloudflare auto-injects `static.cloudflareinsights.com/beacon.min.js`, which is blocked by `script-src 'self' https://www.googletagmanager.com`.",
+          "recommendation": "Choose ONE: (A - Recommended) Disable Cloudflare Web Analytics auto-injection in Cloudflare Dashboard \u2192 Analytics & Logs \u2192 Web Analytics (since GA4 G-06XFF83792 is already active), avoiding extra JS overhead; OR (B) add `https://static.cloudflareinsights.com` to `script-src` and `https://cloudflareinsights.com` to `connect-src` in public/_headers."
+        },
+        {
+          "title": "SEO-05: All pages (HTTP headers)",
+          "severity": "High",
+          "description": "Missing `Strict-Transport-Security` (HSTS) response header on all pages (confirmed on /, /about/, /artwork/*/, /view-on-your-wall/).",
+          "recommendation": "Add `Strict-Transport-Security: max-age=31536000; includeSubDomains` under `/*` in public/_headers (or enable HSTS in Cloudflare Dashboard \u2192 SSL/TLS \u2192 Edge Certificates). Only add `; preload` once you confirm all subdomains use HTTPS."
+        },
+        {
+          "title": "SEO-15: Cloudflare Email Obfuscation (/cdn-cgi/l/email-protection)",
+          "severity": "High",
+          "description": "Cloudflare Email Address Obfuscation rewrites `mailto:` links on 23 pages into `/cdn-cgi/l/email-protection`, which returns 404 on direct crawl, injects extra Cloudflare JS, and hides the email address from AI/non-JS crawlers (even though robots.txt disallows /cdn-cgi/).",
+          "recommendation": "Evaluate disabling Email Address Obfuscation in Cloudflare Dashboard \u2192 Scrape Shield (Wait: only if comfortable with spam; alternatively keep it on for spam protection and ensure visible contact forms & WhatsApp stay prominent, while noting it hides email from AI crawlers). If disabled, `mailto:salonivj06@gmail.com` renders cleanly in HTML and JSON-LD `email` stays consistent."
+        },
+        {
+          "title": "SEO-20: sitemap.xml",
+          "severity": "Medium",
+          "description": "18 of 20 URLs in sitemap.xml lack `<lastmod>` dates (only 2 blog posts have them). Also `hanuman-in-prayer` points to `hanuman-in-prayer-1150x1380.webp` while the other 8 artworks point to `*-artwork.jpg` (inconsistent + 681 KB).",
+          "recommendation": "Add optional `updatedAt` / `dateModified` metadata in content/artworks.json and core pages, emitting ISO `YYYY-MM-DD` `<lastmod>` on every sitemap `<url>` (never fake today's date on unchanged pages \u2014 tie to real file/content edit date or git commit date at build time). Normalize all 9 artwork `<image:loc>` URLs to optimized WebP/JPEG variants."
+        },
+        {
+          "title": "SEO-21: Caching Headers (public/_headers) & Homepage Cache",
+          "severity": "Medium",
+          "description": "All 13 non-hashed image assets (`*-artwork.jpg`, `saloni-vijay-portrait.jpg`, `logo.png`, `brand-mark.webp`, `gallery-wall.webp`) return `Cache-Control: public, max-age=14400, must-revalidate` (only 4 hours!). Homepage returns `no-store` due to functions/index.js fetching D1 FAQ on every GET.",
+          "recommendation": "1) Add `/assets/*` and `/art/*.jpg` (or hash asset URLs with `?v=`) with `Cache-Control: public, max-age=2592000` (30 days) \u2014 or 1 year immutable for versioned files. 2) In `functions/index.js`, consider edge-caching homepage HTML for 5\u201315 min via Cloudflare Cache API (`caches.default`) and purging/invalidating only when Saloni publishes an FAQ answer \u2014 drops homepage TTFB from 170\u2013514ms to < 50ms globally."
+        },
+        {
+          "title": "SEO-27: Google Search Console, Bing Webmaster & IndexNow",
+          "severity": "Medium",
+          "description": "No Google Search Console / GA4 / Bing Webmaster credentials configured locally; `INDEXNOW_KEY` build hook exists in scripts/build.mjs but key file presence on live site should be verified.",
+          "recommendation": "1) Verify `https://salonivijay.in` Domain Property in **Google Search Console**, submit `https://salonivijay.in/sitemap.xml`, and inspect all 20 URLs (note: top search results currently omit individual artwork & blog URLs \u2014 manually request indexing!). 2) Verify in **Bing Webmaster Tools** (imports from GSC; powers ChatGPT/Copilot search!). 3) Set `INDEXNOW_KEY` env var in Cloudflare Pages and submit URLs on deploy."
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 50,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "SEO-12: All 9 artwork pages (/artwork/*/)",
+          "severity": "High",
+          "description": "Thin product content: 90\u2013109 words of main text per artwork page (recommended minimum for Product pages is 400+ words, 80%+ unique). Low semantic depth prevents ranking for descriptive art queries (e.g., 'textured gold monochrome portrait canvas India').",
+          "recommendation": "Expand each artwork page to 350\u2013500 unique words by adding structured collector sections: (1) Inspiration & Story (100w), (2) Texture, Finish & Framing Details (80w), (3) Where It Fits / Room Styling Ideas (80w \u2014 link to /view-on-your-wall/ and /paintings-for-interior-designers/), (4) Shipping, Care & Authenticity (60w), plus (5) Related Artworks in the same/adjacent style (3 internal links instead of 1 'Next artwork')."
+        },
+        {
+          "title": "SEO-13: 2 Blog Posts + Content Hub (/blog/*/)",
+          "severity": "High",
+          "description": "Severe thin content on blog: 190 words ('choosing-a-painting-for-your-space') and 178 words ('references-for-a-portrait-commission') vs 1,500-word benchmark for evergreen informational blog posts. Only 1 CTA link per post; no inline paintings or author bio.",
+          "recommendation": "Expand both posts to 1,200\u20131,600 words with actionable guides, size/furniture proportion tables (e.g., sofa width \u2192 canvas cm/in), lighting checklists, real painting examples embedded inline, FAQ mini-section, author byline card linking to /about/, and 5\u20138 contextual internal links (artworks, /commissions/, /view-on-your-wall/, /paintings-for-interior-designers/). Publish 2 new high-intent guides/month (see 'Content & Keyword Plan' tab)."
+        },
+        {
+          "title": "SEO-17: /workshops/ & /prints/ (navigation dead ends)",
+          "severity": "High",
+          "description": "/prints/ is linked globally in the Header Gallery dropdown across ALL 22 pages, yet it is empty (25 words, `noindex, nofollow`). /workshops/ is indexed in sitemap with only 52 words ('New dates coming soon').",
+          "recommendation": "For /prints/: Either (A) populate `prints` arrays for 3\u20135 popular originals in content/artworks.json and remove `noindex`, OR (B) temporarily turn /prints/ into a 'Prints Waitlist / Request a Print' landing page (150\u2013250 words + email notify CTA) OR remove from top nav until live. For /workshops/: add 350\u2013500 words describing workshop formats (1-on-1, group, corporate, Jaipur studio & online), skill levels, materials included, past student count (~50 taught), and inquiry CTA."
+        },
+        {
+          "title": "SEO-18: /commissions/, /paintings-for-interior-designers/, /about/",
+          "severity": "Medium",
+          "description": "Key conversion/authority pages fall below quality-gate word counts: /commissions/ = 198w (target 800w), /paintings-for-interior-designers/ = 248w (target 800w), /about/ = 299w (target 400w).",
+          "recommendation": "Expand: (1) /commissions/: add starting price table by canvas size (e.g., 12\u00d712\" \u20b93,999+, 2\u00d73 ft \u20b910,999+), typical timeline (2\u20134 weeks), progress-photo approval workflow, international shipping notes, and 2\u20133 past commission before/after examples. (2) /paintings-for-interior-designers/: add trade process, multi-room curation, framing/palette matching, sample MOQs/lead times. (3) /about/: add BVA Applied Arts details, artistic influences, studio photos, milestones, and collector testimonials."
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 66,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "SEO-08: All 9 artwork pages (/artwork/*/)",
+          "severity": "High",
+          "description": "ALL 9 artwork pages have meta descriptions of 161\u2013200 chars (truncated in Google SERPs; target 120\u2013155 chars). See 'Page-by-Page Audit' sheet for exact ready-to-paste copy for all 9 pages.",
+          "recommendation": "Add a dedicated `metaDescription` field (120\u2013155 chars, natural keyword + price/medium + CTA) to artworkPage() \u2014 fallback to smart word-boundary truncation \u2264155 chars. See 'Page-by-Page Audit' tab for exact rewrites per painting (e.g. include 'acrylic painting by Saloni Vijay', size, availability/price, 'Shop at Art Beats.')."
+        },
+        {
+          "title": "SEO-09: 2 Blog Posts (/blog/*/)",
+          "severity": "High",
+          "description": "Both blog post titles exceed 60 chars ('Choosing a painting for your space | Art Beats by Saloni Vijay' = 62 chars; 'What to share for a portrait commission | Art Beats by Saloni Vijay' = 67 chars) and meta descriptions are too short (85 & 79 chars vs 120\u2013155).",
+          "recommendation": "In layout(), use shorter brand suffix ` | Saloni Vijay` or ` | Art Beats` when `page.title.length + 28 > 60` (e.g. 'Choosing a Painting for Your Space | Art Beats' = 46 chars; 'Portrait Commission Photo Guide | Art Beats' = 43 chars). Expand blog `summary` or add `metaDescription` (135\u2013155 chars). Exact copy provided in 'Page-by-Page Audit'."
+        },
+        {
+          "title": "SEO-14: / (Homepage H1 & above-the-fold copy)",
+          "severity": "High",
+          "description": "Homepage H1 'Art that feels like home.' is emotionally strong but contains zero descriptive keywords (no 'original paintings', 'acrylic', 'custom commissions', 'Jaipur', or 'Saloni Vijay').",
+          "recommendation": "Keep the editorial aesthetic while adding keyword clarity directly in a concise subtitle/tagline right below H1 (or tighten H1 + subtitle pair): e.g., keep H1 'Art that feels like home.' and add a visible `<p class='hero-lead'>Original textured acrylic paintings & custom commissions by Saloni Vijay, handcrafted in Jaipur for homes across India & worldwide.</p>`. Alternatively test H1 'Original paintings that feel like home.'"
+        },
+        {
+          "title": "SEO-22: /blog/ (Heading hierarchy)",
+          "severity": "Medium",
+          "description": "Heading hierarchy skip on `/blog/`: jumps directly from `<h1>` ('Notes on art & making.') to `<h3>` inside `postCard()` (no `<h2>`). Minor accessibility & semantic structure issue.",
+          "recommendation": "Pass a heading level parameter `postCard(post, works, level = 'h3')` and render `<h2>` on `/blog/` (while keeping `<h3>` on homepage)."
+        },
+        {
+          "title": "SEO-23: Internal Linking & /gallery/ + Category Hubs",
+          "severity": "Medium",
+          "description": "Artwork pages only have 2\u20133 incoming links (homepage + 1 'Next artwork' link). BreadcrumbList Position 2 links to fragment URL `/#gallery` instead of a real crawlable page. `/gallery/` returns 404. No category landing pages exist for Portrait, Devotional, Botanical, Abstract, Figurative, Seascape.",
+          "recommendation": "1) Add a 'Related paintings' grid (3 cards) on every artwork page. 2) Cross-link the 2 blog posts from /commissions/, /paintings-for-interior-designers/, and relevant artwork pages. 3) Once catalog grows to 15+ originals, create crawlable `/gallery/` and category hub pages (`/gallery/portraits/`, `/gallery/devotional/`, `/gallery/textured-abstract/`), and update BreadcrumbList Position 2 from `/#gallery` to `/gallery/`. (Right now with 9 pieces, start with `/gallery/` + related links to avoid thin categories.)"
+        },
+        {
+          "title": "SEO-26: Short Meta Descriptions (/workshops/, /contact/, /view-on-your-wall/, /blog/)",
+          "severity": "Medium",
+          "description": "4 indexable core pages have short meta descriptions (< 120 chars): /workshops/ (76 chars), /view-on-your-wall/ (98 chars), /contact/ (105 chars), /blog/ (110 chars). Missed CTR & keyword opportunities.",
+          "recommendation": "Rewrite all 4 to 130\u2013155 chars with primary keyword + value prop + CTA. Exact copy included in 'Page-by-Page Audit' sheet."
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 64,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "SEO-10: Global (@graph) \u2014 Local SEO entity",
+          "severity": "High",
+          "description": "Missing `ArtGallery` / `LocalBusiness` schema despite full physical NAP address (`39, Nandani Heights, Shyam Nagar, Jaipur, Rajasthan 302019, IN`), phone `+918290944789`, and Google Maps link in footer & /contact/.",
+          "recommendation": "Upgrade the organization node (or add alongside) to `@type: ['Organization', 'ArtGallery']` (valid Schema.org subtype of LocalBusiness). Add: `telephone`, `priceRange: '\u20b9\u20b9'`, `address` (PostalAddress), `geo` (lat/lng of Shyam Nagar, Jaipur), `areaServed: ['Jaipur', 'India', 'Worldwide']`, `openingHoursSpecification` (confirm visit-by-appointment / reply hours 17:00\u201318:00 IST), and `hasMap` (Google Maps URL). Verify in Google Rich Results Test."
+        },
+        {
+          "title": "SEO-11: All 9 artwork pages (/artwork/*/)",
+          "severity": "High",
+          "description": "Artwork pages output only `VisualArtwork` with basic `Offer` (missing on sold items). Google Merchant/Shopping rich results require `Product` properties (`brand`, `sku`, `itemCondition`, `availability` including `SoldOut`, `shippingDetails`, `hasMerchantReturnPolicy`, `priceValidUntil`).",
+          "recommendation": "Emit dual-typed `['VisualArtwork', 'Product']` (or linked `Product` node) in artworkPage() schema. Include: `sku: item.id`, `brand: { '@id': orgId }`, `material: item.medium`, `Offers` for ALL pieces (`InStock` for available, `SoldOut` for sold, `LimitedAvailability` for reserved), `itemCondition: 'https://schema.org/NewCondition'`, plus `shippingDetails` (`OfferShippingDetails` for IN) and `hasMerchantReturnPolicy` (`MerchantReturnPolicy` with required `returnPolicyCountry: 'IN'`). Note: verify actual return/no-return policy before publishing."
+        },
+        {
+          "title": "SEO-28: Homepage FAQPage Microdata & May 2026 Policy",
+          "severity": "Low",
+          "description": "Homepage FAQ uses inline HTML Microdata (`itemscope itemtype='https://schema.org/FAQPage'`). Note: Google retired FAQ rich results for ALL sites on May 7, 2026 \u2014 NO SERP dropdown anymore, but keep FAQPage markup because AI Overviews/LLMs still use it for entity verification & citation.",
+          "recommendation": "DO NOT delete FAQPage markup (valuable AI/LLM citation signal). Optionally mirror the static + published FAQ items as JSON-LD inside `@graph` on `/` for cleaner tooling parity and unified validation alongside Organization/ArtGallery/WebSite."
+        },
+        {
+          "title": "SEO-29: Organization `alternateName: 'Arbits'` & Metadata Hygiene",
+          "severity": "Low",
+          "description": "`buildStructuredData()` includes `alternateName: ['Art Beats by Saloni', 'Arbits']` and `/about/` notes 'If you searched for Arbits...'. Also `Organization` lacks `description` and `email` (verify `STUDIO_CONTACT_EMAIL` is set in CF Pages so `contactPoint.email` populates cleanly).",
+          "recommendation": "Confirm whether 'Arbits' is an intentional historical/phonetic brand alias (if helpful for voice search/typos, keep; if unrelated, remove to avoid entity confusion). Add `description` & `knowsAbout: ['Acrylic Painting', 'Textured Canvas Art', 'Portrait Commissions', 'Botanical Art', 'Devotional Paintings']` to `Person` schema for E-E-A-T."
+        }
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": 42,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "SEO-01: / (Homepage)",
+          "severity": "Critical",
+          "description": "Severe CLS = 0.517 (desktop) and 0.329 (mobile) \u2014 threshold is \u2264 0.10. PerformanceObserver confirms shifts come from FIGURE.hero-slide animating layout properties (left, width) during carousel auto-advance.",
+          "recommendation": "Refactor .hero-slide positioning to a fixed responsive card width and animate ONLY GPU-composited `transform: translateX(...) scale(...)` and `opacity`. Remove `left` and `width` from CSS `transition`. Set explicit `aspect-ratio` on .hero-stage and .hero-art."
+        },
+        {
+          "title": "SEO-02: / (Homepage, 390px mobile)",
+          "severity": "Critical",
+          "description": "Visual bug confirmed in home_mobile.png: landscape slide ('In Good Stripes') overflows off the left edge and clips right into the next slide ('A Turban of Many Colours'), truncating both artwork titles.",
+          "recommendation": "On `@media (max-width: 640px)`, set active .hero-slide width to `min(82vw, 320px)` centered at `left: 50%; transform: translateX(-50%)` and shift prev/next slides fully off-stage (`translateX(\u00b1120%)`) or hide them visually (`opacity: 0; pointer-events: none`). Apply `max-width: 100%` to landscape orientation override on mobile."
+        },
+        {
+          "title": "SEO-06: / (Homepage desktop & mobile)",
+          "severity": "High",
+          "description": "Homepage LCP = 4,668 ms desktop (Poor, H1 font-blocked) and 3,112 ms mobile (Needs Improvement). Load time 8.76s desktop / 6.73s mobile. Total page transfer ~1.40\u20131.48 MB.",
+          "recommendation": "In `src/pages.mjs` `<head>`, add `<link rel='preload' href='/assets/fonts/instrument-serif-v5.woff2' as='font' type='font/woff2' crossorigin>` and `<link rel='preload' href='/assets/fonts/dm-sans-v17.woff2' as='font' type='font/woff2' crossorigin>`. On homepage, also preload the first hero artwork 640w WebP (`imagesrcset`/`imagesizes`). Consider adding italic serif preload only if above the fold (it is \u2014 'home.')."
+        },
+        {
+          "title": "SEO-30: Image formats (AVIF) & Artwork `artCard` srcset",
+          "severity": "Low",
+          "description": "Homepage gallery cards (`artCard()`) render 640w WebP with no `srcset` or `sizes`, causing mobile browsers to download full 640\u00d7960 images (e.g., garlands-of-gold 207 KB) for ~144px wide slots (especially noticeable on commissions & home gallery grid). `artwork_mobile` LCP = 3,572 ms / CLS = 0.145.",
+          "recommendation": "1) Add a `320w` WebP variant in `scripts/display-images.mjs` and pass `sizes='(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 380px'` inside `artCard()` \u2014 cuts mobile gallery weight by ~50%. 2) Add optional AVIF output in `<picture>` for hero/artwork detail (saves another 25\u201335%). 3) Check `artwork_mobile` CLS (0.145) after fixing `motion-reveal` or adding explicit `aspect-ratio` on `.detail-image`."
+        }
+      ]
+    },
+    {
+      "name": "AI Search / GEO",
+      "score": 58,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "SEO-24: /llms.txt & /llms-full.txt",
+          "severity": "Medium",
+          "description": "Both `/llms.txt` and `/llms-full.txt` return 404. While optional, a clean `llms.txt` helps AI assistants (ChatGPT, Claude, Perplexity) accurately summarize Saloni Vijay, Art Beats pricing, commission process, Jaipur location, and artwork links.",
+          "recommendation": "Generate `dist/llms.txt` automatically inside `scripts/build.mjs` from `content/studio.json`, `artworks.json`, and `blog.json` (~40 lines: studio summary, Jaipur location, India + international shipping, services, pricing range, top artworks with URLs, contact details, FAQ summary). Keep facts identical to live HTML."
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 46,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "SEO-03: /blog/choosing-a-painting-for-your-space/ & /blog/references-for-a-portrait-commission/",
+          "severity": "Critical",
+          "description": "BOTH published blog posts have NO cover image rendered in body AND fall back to 608\u00d7608 logo.png (400 KB) for og:image / twitter:image. Root cause: coverArtwork references 'wild-bloom' and 'quiet-in-rose', which have status='preview' and get stripped by visibleCatalog().",
+          "recommendation": "Change `coverArtwork` in content/blog.json to live published originals: e.g., `'where-the-land-folds'` (or `'in-good-stripes'`) for 'choosing-a-painting-for-your-space', and `'beneath-a-gilded-veil'` (or `'a-turban-of-many-colours'`) for 'references-for-a-portrait-commission'. Add a build assertion in scripts/build.mjs failing if a blog post's coverArtwork is missing from `display.works`."
+        },
+        {
+          "title": "SEO-07: All 9 raw artwork JPEGs & hanuman-in-prayer WebP",
+          "severity": "High",
+          "description": "Unoptimized source images served as sitemap `<image:loc>` and homepage `og:image`: leaves-in-gold (1,221.8 KB), across-the-desk (1,033.4 KB), garlands-of-gold (1,003.5 KB), beneath-a-gilded-veil (973.0 KB), a-turban-of-many-colours (773.8 KB), hanuman-in-prayer-1150x1380.webp (680.6 KB), into-the-blue (402.5 KB), in-good-stripes (309.6 KB).",
+          "recommendation": "1) Re-encode public/art/*-artwork.jpg to max 1600px wide progressive JPEG at quality 80\u201382 (target 150\u2013300 KB each) \u2014 keeping quality crisp for zoom modal. 2) Lower hanuman-in-prayer WebP quality from 93 to 82 in display-images.mjs. 3) Point `sitemapImage` in artworkPage() to `item.displayImage?.large?.src` (or compressed 1200w JPEG) for consistent fast indexing. 4) Point homepage `og:image` to compressed share preview / 1200\u00d7630 card instead of 973 KB JPEG."
+        },
+        {
+          "title": "SEO-16: Open Graph / Social Preview Images (8 indexable pages)",
+          "severity": "High",
+          "description": "8 indexable pages (/commissions/, /paintings-for-interior-designers/, /blog/, both blog posts, /workshops/, /contact/, /privacy/) use 608\u00d7608 `/assets/logo.png` (399.6 KB PNG!) as `og:image` with `twitter:card='summary_large_image'`. Homepage uses 973 KB JPEG without width/height.",
+          "recommendation": "1) Create a crisp 1200\u00d7630 landscape default brand OG image (`/assets/og-default.jpg`, \u2264 150 KB) showing 3 signature paintings + 'Art Beats by Saloni Vijay \u00b7 Original Art & Commissions'. 2) Set unique OG images for /commissions/, /paintings-for-interior-designers/, /workshops/, and blog posts. 3) Compress /assets/logo.png (399.6 KB \u2192 < 60 KB via pngquant/WebP/Resize) and add explicit `og:image:width` and `og:image:height` on all pages. 4) Optional: upgrade artwork share cards to 1200\u00d7630 or 1200\u00d71200."
+        },
+        {
+          "title": "SEO-19: saloni-vijay-portrait.jpg & /commissions/ thumbnails & zoom/wall dims",
+          "severity": "Medium",
+          "description": "Oversized downloads on rendered elements: saloni-vijay-portrait.jpg is 1080\u00d71440 (283.6 KB JPEG) rendered at 288\u00d7383 on homepage; /commissions/ loads 3\u00d7640px WebPs (~238 KB total) for 89\u00d789 px reference buttons; artwork zoom `<img>`, `wall-hanging`, and hero backdrop lack `width`/`height` attributes.",
+          "recommendation": "1) Generate WebP variants (400w, 800w) for saloni-vijay-portrait.jpg and serve via `srcset`/`sizes` (saves ~220 KB on homepage!). 2) Use existing 160w `/art/thumbnails/{id}.webp` on /commissions/ reference buttons (saves ~200 KB on mobile!). 3) Add explicit `width`/`height` on `data-zoom-image` (populate from artwork dims), `wall-hanging`, and hero backdrop `<img>` in src/pages.mjs."
+        }
+      ]
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Phase 1: Critical & Quick Fixes",
+        "timeframe": "Week 1 (Days 1\u20137)",
+        "items": [
+          "SEO-01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10",
+          "14",
+          "26",
+          "27"
+        ]
+      },
+      {
+        "name": "Phase 2: High-Impact Expansion",
+        "timeframe": "Weeks 2\u20133",
+        "items": [
+          "SEO-11",
+          "12",
+          "13",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "24"
+        ]
+      },
+      {
+        "name": "Phase 3: Authority, Hubs & Local",
+        "timeframe": "Month 2",
+        "items": [
+          "SEO-23",
+          "25",
+          "29",
+          "30 + New Blogs #3\u2013#4"
+        ]
+      },
+      {
+        "name": "Phase 4: Monitoring & Iteration",
+        "timeframe": "Ongoing (Monthly)",
+        "items": [
+          "SEO-28 + New Blogs #5\u2013#6 + Drift Checks"
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "excel": "salonivijay.in-seo-audit.xlsx",
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/"
+  }
+}

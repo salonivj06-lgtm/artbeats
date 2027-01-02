@@ -1,9 +1,10 @@
 import { authorized, body, configured, json, requestIdPattern, sameOrigin } from "../../../src/inbox.js";
+import { purgeHomepageCache } from "../../../src/faq.mjs";
 
 const pageSize = 25;
 const fields = "id, kind, name, email, subject, message, details, created_at, read_at";
 
-export async function onRequest({ request, env }) {
+export async function onRequest({ request, env, waitUntil }) {
   if (!configured(env)) return json({ error: "Connect the Cloudflare D1 binding and configure the studio access key." }, 503);
   if (!sameOrigin(request) || !await authorized(request, env.STUDIO_ADMIN_TOKEN)) {
     return json({ error: "Enter a valid studio access key." }, 401);
@@ -30,7 +31,9 @@ export async function onRequest({ request, env }) {
           : env.STUDIO_DB.prepare(`UPDATE inquiries SET details = json_remove(details, '$.publicQuestion', '$.publicAnswer')
               WHERE id = ? AND json_extract(details, '$.faq') = 1`).bind(input.id);
         const result = await query.run();
-        return result.meta.changes ? json({ ok: true }) : json({ error: "This FAQ question is unavailable for that action." }, 404);
+        if (!result.meta.changes) return json({ error: "This FAQ question is unavailable for that action." }, 404);
+        await purgeHomepageCache(request, waitUntil);
+        return json({ ok: true });
       }
       const result = await env.STUDIO_DB.prepare(`
         UPDATE inquiries SET read_at = coalesce(read_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))

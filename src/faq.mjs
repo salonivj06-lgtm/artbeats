@@ -27,3 +27,27 @@ export async function publishedFaq(database) {
   `).bind().all();
   return results.map(({ question, answer }) => [question, answer]);
 }
+
+export const HOMEPAGE_CACHE_CONTROL = "public, max-age=60, s-maxage=300, stale-while-revalidate=600";
+
+export function homepageCacheKey(request) {
+  return new Request(new URL("/", request.url).href, { method: "GET" });
+}
+
+export function getEdgeCache() {
+  return typeof caches !== "undefined" && caches.default ? caches.default : null;
+}
+
+export async function purgeHomepageCache(request, waitUntil) {
+  const cache = getEdgeCache();
+  if (!cache) return false;
+  const deletion = cache.delete(homepageCacheKey(request)).catch((error) => {
+    console.error("Could not purge homepage cache", error);
+    return false;
+  });
+  if (typeof waitUntil === "function") {
+    waitUntil(deletion);
+    return true;
+  }
+  return deletion;
+}
