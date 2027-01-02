@@ -13,7 +13,7 @@ export async function buildDisplayImages(works, root, dist) {
       const [width, height] = item.imageDimensions;
       const corrected = await source.resize(width, height, { fit: "fill" }).png().toBuffer();
       item.image = displaySource(item);
-      await sharp(corrected).webp({ quality: 93 }).toFile(fileURLToPath(new URL(item.image.slice(1), dist)));
+      await sharp(corrected).webp({ quality: 82 }).toFile(fileURLToPath(new URL(item.image.slice(1), dist)));
       source = sharp(corrected);
     }
     const render = async (width, quality, backdrop = false) => {
@@ -25,11 +25,20 @@ export async function buildDisplayImages(works, root, dist) {
       await writeFile(new URL(src.slice(1), dist), data);
       return { src, width: info.width, height: info.height };
     };
-    const [small, large, backdrop] = await Promise.all([
-      render(640, 81), render(1280, 86), index === 0 ? render(96, 70, true) : null,
+    const [xs, small, large, backdrop] = await Promise.all([
+      render(320, 78), render(640, 81), render(1280, 86), index === 0 ? render(96, 70, true) : null,
       source.clone().resize(160, 160, { fit: "cover" }).webp({ quality: 82 })
         .toFile(fileURLToPath(new URL(cartThumbnail(item).slice(1), dist))),
     ]);
-    item.displayImage = { small, large, backdrop };
+    item.displayImage = { xs, small, large, backdrop };
   }
+
+  // Responsive WebP variants for the artist portrait (avoids serving 284 KB 1080×1440 JPEG in small slots)
+  const portraitSrc = sharp(fileURLToPath(new URL("public/assets/saloni-vijay-portrait.jpg", root))).autoOrient();
+  await Promise.all([
+    portraitSrc.clone().resize(400, 640, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 })
+      .toFile(fileURLToPath(new URL("assets/saloni-vijay-portrait-400.webp", dist))),
+    portraitSrc.clone().resize(800, 1280, { fit: "inside", withoutEnlargement: true }).webp({ quality: 82 })
+      .toFile(fileURLToPath(new URL("assets/saloni-vijay-portrait-800.webp", dist))),
+  ]);
 }

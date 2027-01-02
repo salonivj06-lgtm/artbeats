@@ -1,6 +1,7 @@
 import { faqEntries } from "./faq.mjs";
 import { artworkDiscount, listPrice } from "./pricing.mjs";
 import { sharePreviewPath, sharePreviewSize } from "./share-preview.mjs";
+import { cartThumbnail } from "./site-content.mjs";
 
 const esc = (value = "") => String(value).replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -37,15 +38,19 @@ const interiorsPath = "/paintings-for-interior-designers/";
 const artistPath = "/about/";
 const artistPhoto = "/assets/saloni-vijay-portrait.jpg";
 const artistPhotoAlt = "Saloni Vijay smiling in a burgundy dress.";
-const artistPortrait = (lazy = false) => `<img class="artist-portrait" src="${artistPhoto}" alt="${artistPhotoAlt}" width="1080" height="1440" decoding="async"${lazy ? ' loading="lazy"' : ""}>`;
+const artistPortrait = (lazy = false) => `<picture><source type="image/webp" srcset="/assets/saloni-vijay-portrait-400.webp 400w, /assets/saloni-vijay-portrait-800.webp 800w" sizes="(max-width: 800px) 84vw, 360px"><img class="artist-portrait" src="${artistPhoto}" alt="${artistPhotoAlt}" width="1080" height="1440" decoding="async"${lazy ? ' loading="lazy"' : ""}></picture>`;
 const wallUrl = (item, variantIndex) => wallPath + "?artwork=" + item.id +
   (variantIndex === undefined ? "" : "&print=" + (variantIndex + 1));
 const wallTitle = "How It Looks on Your Wall";
 const sampleWall = "/assets/gallery-wall.webp";
 function artworkImage(item, { alt = item.alt, sizes, priority = false, hidden = false } = {}) {
-  const { small, large } = item.displayImage || {};
-  const variants = sizes && large?.width > small?.width
-    ? ` srcset="${small.src} ${small.width}w, ${large.src} ${large.width}w" sizes="${sizes}"` : "";
+  const { xs, small, large } = item.displayImage || {};
+  const candidates = [];
+  if (xs?.width) candidates.push(`${xs.src} ${xs.width}w`);
+  if (small?.width && small.width !== xs?.width) candidates.push(`${small.src} ${small.width}w`);
+  if (large?.width && large.width > (small?.width || 0)) candidates.push(`${large.src} ${large.width}w`);
+  const variants = sizes && candidates.length > 1
+    ? ` srcset="${candidates.join(", ")}" sizes="${sizes}"` : "";
   return `<img src="${esc(small?.src || item.image)}"${variants} alt="${esc(alt)}" width="${small?.width || 600}" height="${small?.height || 650}" data-artwork-image="${esc(item.id)}" ${priority ? 'fetchpriority="high"' : 'loading="lazy" decoding="async" fetchpriority="low"'}${hidden ? ' aria-hidden="true"' : ""}>`;
 }
 const postUrl = (post) => "/blog/" + post.id + "/";
@@ -94,7 +99,7 @@ function buildStructuredData(settings, page, route, canonical, ogImage) {
 
   const graph = [
     {
-      "@type": "Organization",
+      "@type": ["Organization", "ArtGallery"],
       "@id": orgId,
       name: settings.name,
       alternateName: ["Art Beats by Saloni", "Arbits"],
@@ -110,15 +115,24 @@ function buildStructuredData(settings, page, route, canonical, ogImage) {
       },
       image: { "@id": logoId },
       founder: { "@id": personId },
+      priceRange: "₹₹",
+      areaServed: [
+        { "@type": "City", name: settings.address?.addressLocality || "Jaipur" },
+        { "@type": "Country", name: "India" },
+        "Worldwide",
+      ],
+      ...(settings.whatsapp ? { telephone: `+${settings.whatsapp}` } : {}),
       ...(sameAs.length ? { sameAs } : {}),
       ...(settings.whatsapp || settings.email ? { contactPoint } : {}),
-      ...(settings.address ? { address: { "@type": "PostalAddress", ...settings.address } } : {}),
+      ...(settings.address ? { address: { "@type": "PostalAddress", ...settings.address }, hasMap: mapsUrl(settings.address) } : {}),
     },
     {
       "@type": "Person",
       "@id": personId,
       name: settings.artist,
       jobTitle: "Artist",
+      image: new URL(artistPhoto, settings.domain).href,
+      knowsAbout: ["Acrylic Painting", "Textured Canvas Art", "Portrait Commissions", "Botanical Art", "Devotional Paintings"],
       url: new URL(artistPath, settings.domain).href,
       worksFor: { "@id": orgId },
     },
@@ -156,15 +170,39 @@ function buildStructuredData(settings, page, route, canonical, ogImage) {
   return `<script type="application/ld+json">${json}</script>`;
 }
 
+function resolvePageTitle(settings, page) {
+  if (page.type === "home") return settings.name + " | Original Paintings Jaipur";
+  const full = page.title + " | " + settings.name;
+  if (full.length <= 60) return full;
+  const shortBrand = settings.name.replace(/ by .+$/i, "");
+  const compact = page.title + " | " + shortBrand;
+  return compact.length <= 60 ? compact : page.title;
+}
+
+function clampMeta(text = "", max = 155) {
+  const clean = String(text).replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return (space > 100 ? cut.slice(0, space) : cut).replace(/[,:;—–-]+$/, "") + "…";
+}
+
 export function layout(settings, page, route) {
-  const title = page.type === "home" ? settings.name + " | Original Art & Custom Paintings" : page.title + " | " + settings.name;
+  const title = resolvePageTitle(settings, page);
+  const metaDesc = clampMeta(page.metaDescription || page.description);
   const canonical = new URL(route, settings.domain);
   const ogImage = new URL(page.shareImage || page.image || (settings.previewArt ? "/art/studio-hero.webp" : "/assets/logo.png"), settings.domain);
+  const ogImageDims = page.type === "artwork"
+    ? { width: sharePreviewSize, height: sharePreviewSize, type: "image/jpeg" }
+    : page.ogImageDims || (ogImage.pathname === "/assets/logo.png" ? { width: 608, height: 608, type: "image/png" } : ogImage.pathname === artistPhoto ? { width: 1080, height: 1440, type: "image/jpeg" } : null);
   const ogType = page.ogType || "website";
   const wordmark = `<span>${esc(settings.name.replace(/ by .+$/i, ""))} <i>by ${esc(settings.artist)}</i></span>`;
   const assetVersion = settings.assetVersion ? `?v=${encodeURIComponent(settings.assetVersion)}` : "";
   const structuredData = buildStructuredData(settings, page, route, canonical, ogImage);
   const accountLink = (placement) => `<a class="button outline ${placement}" href="/account/?next=${encodeURIComponent(route)}"${route === "/account/" ? ' aria-current="page"' : ""} data-account-link><span data-account-label>Log in / Sign up</span></a>`;
+  const preloadHero = page.preloadHero
+    ? `<link rel="preload" as="image" href="${esc(page.preloadHero.href)}"${page.preloadHero.srcset ? ` imagesrcset="${esc(page.preloadHero.srcset)}" imagesizes="${esc(page.preloadHero.sizes)}"` : ""} fetchpriority="high">`
+    : "";
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -175,25 +213,28 @@ export function layout(settings, page, route) {
   <meta name="theme-color" content="#171817">
   <title>${esc(title)}</title>
   <meta name="author" content="${esc(settings.artist)}">
-  <meta name="description" content="${esc(page.description)}">
+  <meta name="description" content="${esc(metaDesc)}">
   ${page.noIndex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="robots" content="index, follow, max-image-preview:large">\n  <link rel="canonical" href="' + esc(canonical) + '">'}
   <meta property="og:site_name" content="${esc(settings.name)}">
   <meta property="og:locale" content="en_IN">
   <meta property="og:title" content="${esc(page.type === "artwork" ? page.title : title)}">
-  <meta property="og:description" content="${esc(page.description)}">
+  <meta property="og:description" content="${esc(metaDesc)}">
   <meta property="og:type" content="${esc(ogType)}">
   <meta property="og:url" content="${esc(canonical)}">
   <meta property="og:image" content="${esc(ogImage)}">
-  ${page.type === "artwork" ? `<meta property="og:image:secure_url" content="${esc(ogImage)}">
-  <meta property="og:image:width" content="${sharePreviewSize}">
-  <meta property="og:image:height" content="${sharePreviewSize}">
-  <meta property="og:image:type" content="image/jpeg">` : ""}
+  ${ogImageDims ? `<meta property="og:image:secure_url" content="${esc(ogImage)}">
+  <meta property="og:image:width" content="${ogImageDims.width}">
+  <meta property="og:image:height" content="${ogImageDims.height}">${ogImageDims.type ? `\n  <meta property="og:image:type" content="${ogImageDims.type}">` : ""}` : ""}
   <meta property="og:image:alt" content="${esc(page.shareImageAlt || page.imageAlt || title)}">
   ${page.publishedTime ? '<meta property="article:published_time" content="' + esc(page.publishedTime) + '">' : ""}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
-  <meta name="twitter:description" content="${esc(page.description)}">
+  <meta name="twitter:description" content="${esc(metaDesc)}">
   <meta name="twitter:image" content="${esc(ogImage)}">
+  <link rel="preload" href="/assets/fonts/instrument-serif-v5.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/instrument-serif-italic-v5.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/dm-sans-v17.woff2" as="font" type="font/woff2" crossorigin>
+  ${preloadHero}
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/assets/logo-48.png" type="image/png" sizes="48x48">
   <link rel="icon" href="/assets/logo-96.png" type="image/png" sizes="96x96">
@@ -248,9 +289,10 @@ export function layout(settings, page, route) {
 }
 
 function artCard(item) {
+  const cardSizes = "(max-width: 640px) 46vw, (max-width: 1024px) 32vw, 380px";
   return `<article class="art-card" data-art-card data-reveal data-category="${esc(item.category)}">
     <a href="${artworkUrl(item)}" class="art-link">
-      <div class="art-image"><div class="art-mount tilt" data-tilt>${artworkImage(item)}</div><span class="availability">${availability[item.status]}</span></div>
+      <div class="art-image"><div class="art-mount tilt" data-tilt>${artworkImage(item, { sizes: cardSizes })}</div><span class="availability">${availability[item.status]}</span></div>
       <div class="art-card-copy"><div><h3>${esc(item.title)}</h3><p>${esc(item.category)} · ${esc(item.medium)}</p></div><span class="art-price">${item.status === "available" ? salePrice(item.price, item.currency) : "View artwork"}<span aria-hidden="true"> ↗</span></span></div>
     </a>
     ${item.status === "available" ? `<div class="art-cart-action">${cartButton(item, "", "outline")}</div>` : ""}
@@ -269,14 +311,27 @@ function catalogFilters(items, label) {
 export function home(settings, works, posts = []) {
   const originals = works.filter((item) => item.status !== "preview");
   const featured = (originals.length ? originals : works).slice(0, 5);
-  const backdrop = originals[0]?.image || (settings.previewArt && featured.length ? "/art/studio-hero.webp" : "");
-  const backdropDisplay = featured[0]?.displayImage?.backdrop?.src || backdrop;
+  const firstFeatured = featured[0];
+  const heroOg = firstFeatured?.displayImage?.large || null;
+  const backdrop = firstFeatured?.displayImage?.large?.src || originals[0]?.image || (settings.previewArt && featured.length ? "/art/studio-hero.webp" : "");
+  const backdropInfo = firstFeatured?.displayImage?.backdrop;
+  const backdropDisplay = backdropInfo?.src || backdrop;
+  const firstLandscape = firstFeatured?.displayImage?.small && firstFeatured.displayImage.small.width > firstFeatured.displayImage.small.height;
+  const firstSizes = firstLandscape ? "(max-width: 800px) min(86vw, 29rem), min(38vw, 34rem)" : "(max-width: 800px) min(74vw, 21rem), 350px";
+  const preloadHero = firstFeatured?.displayImage?.small ? {
+    href: firstFeatured.displayImage.small.src,
+    srcset: [firstFeatured.displayImage.xs, firstFeatured.displayImage.small, firstFeatured.displayImage.large]
+      .filter(Boolean).map((v) => `${v.src} ${v.width}w`).join(", "),
+    sizes: firstSizes,
+  } : null;
   return {
     type: "home",
-    description: "Explore original art and custom paintings by Saloni Vijay. Inquire about artwork for your home or interior design project in India or internationally.",
+    description: "Shop original textured acrylic paintings & custom commissions by Saloni Vijay, Jaipur. Portraits, florals & devotional art. India & global shipping.",
     image: backdrop,
+    ...(heroOg ? { ogImageDims: { width: heroOg.width, height: heroOg.height, type: "image/webp" } } : {}),
+    preloadHero,
     body: `<section class="hero" aria-labelledby="home-title">
-      <div class="hero-background" aria-hidden="true">${backdropDisplay ? `<img class="hero-backdrop" src="${esc(backdropDisplay)}" alt="" decoding="async" fetchpriority="low">` : ""}</div>
+      <div class="hero-background" aria-hidden="true">${backdropDisplay ? `<img class="hero-backdrop" src="${esc(backdropDisplay)}" alt=""${backdropInfo ? ` width="${backdropInfo.width}" height="${backdropInfo.height}"` : ""} decoding="async" fetchpriority="low">` : ""}</div>
       <div class="wrap hero-copy">
         <p class="eyebrow"><span></span> The studio of ${esc(settings.artist)}</p>
         <h1 id="home-title">${esc(settings.heroTitle || "Art that feels like")} <em>${esc(settings.heroAccent ?? "home.")}</em></h1>
@@ -465,9 +520,10 @@ export function prints(works) {
 }
 
 function wallRoom(item, lazy = false) {
+  const small = item.displayImage?.small;
   return `<div class="wall-scene" aria-hidden="true">
     <img class="wall-room" src="${sampleWall}" alt="" width="900" height="600"${lazy ? ' loading="lazy" decoding="async"' : ""}>
-    <img class="wall-hanging" src="${esc(item.displayImage?.small.src || item.image)}" data-artwork-image="${esc(item.id)}" alt=""${lazy ? ' loading="lazy" decoding="async"' : ""}>
+    <img class="wall-hanging" src="${esc(small?.src || item.image)}" data-artwork-image="${esc(item.id)}" alt="" width="${small?.width || 600}" height="${small?.height || 650}"${lazy ? ' loading="lazy" decoding="async"' : ""}>
   </div>`;
 }
 
@@ -487,7 +543,7 @@ export function wallPreview(works) {
   return {
     title: wallTitle,
     type: first ? "wall" : undefined,
-    description: "Preview Saloni’s original paintings and prints on your own wall using your camera or a room photo.",
+    description: "Preview Saloni Vijay’s original paintings on your own wall using your phone camera or a room photo. Resize, move, and find the right canvas size.",
     image: sampleWall,
     body: `<section class="wrap page-shell wall-page" aria-labelledby="wall-title">
       <div class="page-intro wall-intro"><h1 id="wall-title">How It Looks on <em>Your Wall</em></h1>
@@ -576,32 +632,44 @@ export function artworkPage(settings, item, works = []) {
   const detailImageSizes = "(max-width: 800px) 84vw, min(42vw, 550px)";
   const index = works.findIndex((work) => work.id === item.id);
   const next = index === -1 || works.length < 2 ? null : works[(index + 1) % works.length];
+  const availabilityUrl = item.status === "available"
+    ? "https://schema.org/InStock"
+    : item.status === "reserved"
+      ? "https://schema.org/LimitedAvailability"
+      : "https://schema.org/SoldOut";
+  const sitemapImg = item.displayImage?.large?.src || item.image;
   return {
     title: item.title,
     description: item.description,
+    metaDescription: item.metaDescription,
     image: item.image,
     shareImage: sharePreview,
     shareImageAlt: `${item.title}. Painting by ${artist}. ${item.alt}`,
     imageAlt: item.alt,
     noIndex: preview,
-    sitemapImage: item.image,
+    sitemapImage: sitemapImg,
     type: "artwork",
-    schema: preview ? undefined : ({ canonical, personId }) => ({
-      "@type": "VisualArtwork",
+    schema: preview ? undefined : ({ canonical, orgId, personId }) => ({
+      "@type": ["VisualArtwork", "Product"],
       name: item.title,
       description: item.description,
       url: canonical.href,
-      image: new URL(item.image, settings.domain).href,
+      sku: item.id,
+      brand: { "@id": orgId },
+      image: new URL(sitemapImg, settings.domain).href,
       artMedium: item.medium,
+      material: item.medium,
       genre: item.category,
       creator: item.artist && item.artist !== settings.artist ? { "@type": "Person", name: item.artist } : { "@id": personId },
-      ...(canBuy && item.price != null ? {
+      ...(item.price != null ? {
         offers: {
           "@type": "Offer",
           price: item.price,
           priceCurrency: item.currency || "INR",
-          availability: "https://schema.org/InStock",
+          itemCondition: "https://schema.org/NewCondition",
+          availability: availabilityUrl,
           url: canonical.href,
+          seller: { "@id": orgId },
         },
       } : {}),
     }),
@@ -643,7 +711,7 @@ export function artworkPage(settings, item, works = []) {
         </section>
       </div>
       ${next ? `<nav class="artwork-next" aria-label="Keep exploring"><div><p class="eyebrow"><span></span> Next artwork</p><h2>${esc(next.title)}</h2></div><a class="button outline" href="${artworkUrl(next)}">View next artwork</a></nav>` : ""}
-      <dialog class="art-dialog" aria-label="${esc(item.title)} close-up"><form method="dialog"><button class="button cream-button" autofocus>Close</button></form><img data-zoom-image="${esc(item.image)}" alt="${esc(item.alt)}"></dialog>
+      <dialog class="art-dialog" aria-label="${esc(item.title)} close-up"><form method="dialog"><button class="button cream-button" autofocus>Close</button></form><img data-zoom-image="${esc(item.image)}" alt="${esc(item.alt)}" width="${item.displayImage?.large?.width || 1200}" height="${item.displayImage?.large?.height || 1200}"></dialog>
     </div>`,
   };
 }
@@ -664,7 +732,7 @@ export function commission(works, settings) {
           <div data-commission-chat>${chatLink(whatsapp(settings, `Hello Saloni, I’d like to commission a painting with the ${artworkDiscount}% studio offer.\n\nMy idea:\nPreferred size:\nApproximate budget and currency:\nTarget date:\nDelivery city, country and postal code:\nReference photos or links:`), "Discuss a commission on WhatsApp")}</div>` : ""}
           ${settings.whatsapp ? "<h3>Find a starting point</h3>" : "<h2>Find a starting point</h2>"}
           <p>Use a gallery piece as a reference, or bring your own idea.</p>
-          ${examples.length ? '<div class="reference-grid">' + examples.map((item) => '<button class="reference" type="button" data-reference="' + esc(item.title) + '" aria-pressed="false">' + artworkImage(item, { alt: "" }) + '<span>' + esc(item.title) + '</span></button>').join("") + "</div>" : ""}
+          ${examples.length ? '<div class="reference-grid">' + examples.map((item) => '<button class="reference" type="button" data-reference="' + esc(item.title) + '" aria-pressed="false"><img src="' + esc(cartThumbnail(item)) + '" alt="" width="160" height="160" loading="lazy" decoding="async"><span>' + esc(item.title) + '</span></button>').join("") + "</div>" : ""}
           ${examples.some((item) => item.status === "preview") ? '<p class="form-note">Preview references are illustrative studies.</p>' : ""}
           <h3>How it works</h3>
           <ol class="process-list"><li>Share your idea and any reference links.</li><li>Discuss size, materials, timing and price with Saloni.</li><li>Arrange payment and delivery on WhatsApp.</li></ol>
@@ -692,7 +760,7 @@ export function workshops(events, settings) {
     : chatLink(contactUrl("workshop", title), label);
   return {
     title: "Workshops",
-    description: "Find upcoming painting classes and workshops from Art Beats by Saloni Vijay.",
+    description: "Join acrylic painting classes and workshops by Saloni Vijay in Jaipur or online. Beginner-friendly sessions backed by 50+ students taught. Ask for dates.",
     body: `<div class="wrap page-shell">
       ${heading("Classes &amp; workshops", "Make space<br><em>to paint.</em>", "Explore upcoming workshops and painting sessions with Saloni.")}
       ${events.length ? '<div class="event-grid">' + events.map((event) => `<article class="form-card event"><p class="eyebrow"><span></span> ${esc(event.date)}</p><h2>${esc(event.title)}</h2><p class="event-place">${esc(event.location)}</p><p>${esc(event.description)}</p>${workshopLink(event.title, "Ask about this workshop")}</article>`).join("") + "</div>" : `<section class="empty-panel"><span class="empty-icon" aria-hidden="true">✦</span><h2>New dates coming soon</h2><p>Ask about future painting sessions or tell Saloni what you’d like to learn.</p>${workshopLink("upcoming workshops", "Ask about workshops")}</section>`}
@@ -704,7 +772,7 @@ export function workshops(events, settings) {
 export function contact(works, settings) {
   return {
     title: "Contact",
-    description: "Ask Art Beats by Saloni Vijay about paintings, commissions, and workshops by website inquiry or WhatsApp.",
+    description: "Contact Art Beats by Saloni Vijay in Shyam Nagar, Jaipur for original paintings, custom commissions, or workshops via WhatsApp, phone, or email inquiry.",
     schema: ({ canonical, orgId }) => ({
       "@type": "ContactPage",
       name: "Contact Art Beats by Saloni Vijay",
@@ -738,32 +806,35 @@ export function contact(works, settings) {
   };
 }
 
-function postCard(post, works) {
+function postCard(post, works, headingTag = "h3") {
   const cover = post.image ? post : works.find((item) => item.id === post.coverArtwork);
   return `<article class="post-card" data-reveal><a href="${postUrl(post)}" class="post-link">
-    ${cover ? `<div class="post-image">${artworkImage(cover, { alt: "" })}</div>` : ""}
+    ${cover ? `<div class="post-image">${artworkImage(cover, { alt: "", sizes: "(max-width: 760px) 92vw, 560px" })}</div>` : ""}
     <div class="post-copy"><p class="post-meta">${esc(post.category)} <span>·</span> <time datetime="${esc(post.date)}">${dateLabel(post.date)}</time></p>
-    <h3>${esc(post.title)}</h3><p>${esc(post.summary)}</p><span class="post-action">Read article</span></div>
+    <${headingTag}>${esc(post.title)}</${headingTag}><p>${esc(post.summary)}</p><span class="post-action">Read article</span></div>
   </a></article>`;
 }
 
 export function blog(posts, works) {
   return {
     title: "Blog",
-    description: "Notes from Art Beats by Saloni Vijay on choosing paintings, commissioning portraits, and making space for art.",
+    description: "Practical guides from Saloni Vijay on choosing canvas sizes, matching art to room lighting, and commissioning custom portraits for your home or gifts.",
     body: `<div class="wrap page-shell">
       ${heading("The studio blog", "Notes on <em>art &amp; making.</em>", "Ideas for living with paintings, choosing a piece, and planning a commission.")}
-      ${posts.length ? '<div class="post-grid blog-grid">' + posts.map((post) => postCard(post, works)).join("") + '</div>' : '<p>Studio notes are coming soon.</p>'}
+      ${posts.length ? '<div class="post-grid blog-grid">' + posts.map((post) => postCard(post, works, "h2")).join("") + '</div>' : '<p>Studio notes are coming soon.</p>'}
     </div>`,
   };
 }
 
 export function blogPost(post, works) {
   const cover = post.image ? post : works.find((item) => item.id === post.coverArtwork);
+  const coverDisplay = cover?.displayImage?.large || null;
   return {
     title: post.title,
     description: post.summary,
-    image: cover?.image,
+    metaDescription: post.metaDescription,
+    image: coverDisplay?.src || cover?.image,
+    ...(coverDisplay ? { ogImageDims: { width: coverDisplay.width, height: coverDisplay.height, type: "image/webp" } } : {}),
     imageAlt: cover?.alt || post.title,
     ogType: "article",
     publishedTime: post.date,

@@ -1,5 +1,6 @@
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { notFound, layout } from "../src/pages.mjs";
 import { publicPages, sitemap } from "../src/site-routes.mjs";
@@ -89,6 +90,11 @@ for (const item of display.works) {
   await stat(path("public" + item.image));
   if (item.shareImage) await stat(path("public" + item.shareImage));
 }
+for (const post of posts) {
+  if (!post.image && post.coverArtwork && !display.works.some((item) => item.id === post.coverArtwork)) {
+    throw new Error(`Blog post "${post.id}" references coverArtwork "${post.coverArtwork}" which is not visible in the live catalog.`);
+  }
+}
 const dist = path("dist/");
 await rm(dist, { recursive: true, force: true });
 await cp(path("public/"), dist, { recursive: true });
@@ -96,17 +102,96 @@ await writeFile(new URL("assets/style.css", dist), publicStylesheet);
 await buildDisplayImages(display.works, root, dist);
 await buildShareCards(display.works, display.settings, dist);
 
+function gitLastMod(filePath) {
+  try {
+    const out = execFileSync("git", ["log", "-1", "--format=%cs", "--", filePath], {
+      cwd: fileURLToPath(root),
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : "";
+  } catch {
+    return "";
+  }
+}
+
+const coreLastMod = gitLastMod("src/pages.mjs") || gitLastMod("content/studio.json");
+const artworksLastMod = gitLastMod("content/artworks.json") || coreLastMod;
+const workshopsLastMod = gitLastMod("content/workshops.json") || coreLastMod;
+const blogLastMod = gitLastMod("content/blog.json") || coreLastMod;
+
+function resolveLastMod(route, page) {
+  if (page.lastmod) return page.lastmod;
+  if (route.startsWith("/artwork/")) return artworksLastMod;
+  if (route === "/workshops/") return workshopsLastMod;
+  if (route === "/blog/") return blogLastMod;
+  return coreLastMod;
+}
+
+function buildLlmsTxt(settings, works, posts) {
+  const originals = works.filter((item) => item.status !== "preview");
+  const addr = settings.address
+    ? [settings.address.streetAddress, settings.address.addressLocality, `${settings.address.addressRegion} ${settings.address.postalCode}`, settings.address.addressCountry === "IN" ? "India" : settings.address.addressCountry].filter(Boolean).join(", ")
+    : "";
+  const lines = [
+    `# ${settings.name}`,
+    "",
+    `> Painting studio of ${settings.artist} in Jaipur, Rajasthan, India. Original textured acrylic paintings on canvas, custom commissions, and painting workshops. Inquiries welcomed from across India and internationally.`,
+    "",
+    "## Studio Facts",
+    `- Artist: ${settings.artist} (BVA in Applied Arts student, 5 years painting, ~50 students taught)`,
+    `- Website: ${new URL("/", settings.domain).href}`,
+    ...(addr ? [`- Address: ${addr} (ask before planning a visit)`] : []),
+    ...(settings.whatsapp ? [`- Phone / WhatsApp: +${settings.whatsapp}`] : []),
+    ...(settings.email ? [`- Email: ${settings.email}`] : []),
+    ...(settings.instagram ? [`- Instagram: https://www.instagram.com/${settings.instagram}/`] : []),
+    "- Reply hours: Usually 5–6 p.m. IST",
+    "- Ordering: Add available artworks to cart and confirm availability, shipping, and total with Saloni on WhatsApp before payment.",
+    "- Custom commissions: 10% studio offer included in quoted price.",
+    "",
+    "## Key Pages",
+    `- [Home & Gallery](${new URL("/", settings.domain).href}): Featured and available original paintings`,
+    `- [About](${new URL("/about/", settings.domain).href}): Artist background, studies, and teaching`,
+    `- [Commissions](${new URL("/commissions/", settings.domain).href}): Request a custom painting`,
+    `- [Paintings for Interior Designers](${new URL("/paintings-for-interior-designers/", settings.domain).href}): Trade & project artwork sourcing`,
+    `- [How It Looks on Your Wall](${new URL("/view-on-your-wall/", settings.domain).href}): Browser camera & room photo wall preview`,
+    `- [Workshops](${new URL("/workshops/", settings.domain).href}): Upcoming painting classes and sessions`,
+    `- [Blog](${new URL("/blog/", settings.domain).href}): Guides on choosing paintings and commissioning portraits`,
+    `- [Contact](${new URL("/contact/", settings.domain).href}): WhatsApp, phone, email, and Jaipur studio location`,
+  ].filter((line) => line !== null);
+
+  if (originals.length) {
+    lines.push("", "## Original Paintings");
+    for (const item of originals) {
+      const priceLabel = item.price != null ? `INR ${item.price}` : "Price on request";
+      const statusLabel = item.status === "available" ? "Available" : item.status === "reserved" ? "Reserved" : "Sold";
+      lines.push(`- [${item.title}](${new URL(`/artwork/${item.id}/`, settings.domain).href}): ${item.category}, ${item.medium}${item.size ? `, ${item.size}` : ""} — ${statusLabel}${item.status === "available" ? ` (${priceLabel})` : ""}. ${item.description}`);
+    }
+  }
+
+  if (posts.length) {
+    lines.push("", "## Blog Guides");
+    for (const post of posts) {
+      lines.push(`- [${post.title}](${new URL(`/blog/${post.id}/`, settings.domain).href}): ${post.summary}`);
+    }
+  }
+
+  return lines.join("\n") + "\n";
+}
+
 const pages = [
   ...publicPages({ ...display, posts, events }),
   ["/404.html", notFound()],
 ];
 for (const [route, page] of pages) {
+  if (!page.noIndex && !page.lastmod) page.lastmod = resolveLastMod(route, page) || undefined;
   const target = new URL(route.slice(1) + (route.endsWith(".html") ? "" : "index.html"), dist);
   await mkdir(new URL(".", target), { recursive: true });
   await writeFile(target, layout(display.settings, page, route));
 }
 
 await writeFile(new URL("sitemap.xml", dist), sitemap(pages, settings));
+await writeFile(new URL("llms.txt", dist), buildLlmsTxt(display.settings, display.works, posts));
 await writeFile(new URL("robots.txt", dist), "User-agent: *\nDisallow: /studio/\nDisallow: /api/\nDisallow: /cdn-cgi/\nSitemap: " + new URL("sitemap.xml", settings.domain) + "\n");
 if (indexNowKey) await writeFile(new URL(indexNowKey + ".txt", dist), indexNowKey);
 console.log("Built " + pages.length + " pages in " + fileURLToPath(dist));
